@@ -27,12 +27,14 @@ The library has no multi-line text field yet, so the message box is a single lin
 
 ## Source
 
-Load the [package styles and fonts](/guide/installation) once in your application, then add these two files. Set `body { margin: 0 }` so the layout fills the window.
+Load the [package styles and fonts](/guide/installation) once in your application, then add these files. Colors come from `chatTheme.css`, which sets only Material color roles for light and dark. Set `body { margin: 0 }` so the layout fills the window.
 
 ::: code-group
 
 <<< ./Chat.vue
 
 <<< ./chatConversations.js
+
+<<< ./chatTheme.css
 
 :::

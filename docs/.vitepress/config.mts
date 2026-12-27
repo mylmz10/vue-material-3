@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Inbox', link: '/examples/inbox' },
           { text: 'Chat', link: '/examples/chat' },
           { text: 'Stays', link: '/examples/stays' },
+          { text: 'Food Delivery', link: '/examples/food-delivery' },
         ],
       },
       {

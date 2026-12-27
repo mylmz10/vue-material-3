@@ -24,12 +24,14 @@ Each card has one main button that covers it, with the wishlist button beside it
 
 ## Source
 
-Load the [package styles and fonts](/guide/installation) once in your application, then add these two files. Set `body { margin: 0 }` so the layout fills the window. The pictures are drawn in `staysListings.js`; replace them with your own photo URLs.
+Load the [package styles and fonts](/guide/installation) once in your application, then add these files. Colors come from `staysTheme.css`, which sets only Material color roles for light and dark. Set `body { margin: 0 }` so the layout fills the window. The pictures are drawn in `staysListings.js`; replace them with your own photo URLs.
 
 ::: code-group
 
 <<< ./Stays.vue
 
 <<< ./staysListings.js
+
+<<< ./staysTheme.css
 
 :::

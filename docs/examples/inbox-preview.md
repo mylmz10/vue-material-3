@@ -10,11 +10,7 @@ head:
 ---
 
 <script setup>
-import { onMounted } from 'vue';
 import Inbox from './Inbox.vue';
-import { restorePalette } from '../.vitepress/theme/ColorPalette.vue';
-
-onMounted(restorePalette);
 </script>
 
 <Inbox />

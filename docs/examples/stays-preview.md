@@ -10,11 +10,7 @@ head:
 ---
 
 <script setup>
-import { onMounted } from 'vue';
 import Stays from './Stays.vue';
-import { restorePalette } from '../.vitepress/theme/ColorPalette.vue';
-
-onMounted(restorePalette);
 </script>
 
 <Stays />

@@ -1,0 +1,68 @@
+/* Fresh green with an orange accent. Only Material color roles; components read them from here. */
+.food {
+  --md-sys-color-primary: #007e3c;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #b4f5c8;
+  --md-sys-color-on-primary-container: #002109;
+  --md-sys-color-secondary: #3a6845;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #c5f3d2;
+  --md-sys-color-on-secondary-container: #002109;
+  --md-sys-color-tertiary: #984802;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #fedcc8;
+  --md-sys-color-on-tertiary-container: #331200;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-dim: #d5dcd6;
+  --md-sys-color-surface-bright: #ffffff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eff5f0;
+  --md-sys-color-surface-container: #e9efea;
+  --md-sys-color-surface-container-high: #e3eae4;
+  --md-sys-color-surface-container-highest: #dee4df;
+  --md-sys-color-surface-variant: #dee4df;
+  --md-sys-color-background: #ffffff;
+  --md-sys-color-on-surface: #181d19;
+  --md-sys-color-on-background: #181d19;
+  --md-sys-color-on-surface-variant: #434844;
+  --md-sys-color-outline: #737874;
+  --md-sys-color-outline-variant: #c2c8c3;
+  --md-sys-color-inverse-surface: #2d322e;
+  --md-sys-color-inverse-on-surface: #ecf2ed;
+  --md-sys-color-inverse-primary: #48e17a;
+  --md-sys-color-surface-tint: #007e3c;
+}
+
+:is(.dark, [data-theme='dark'], [data-color-scheme='dark']) .food {
+  --md-sys-color-primary: #48e17a;
+  --md-sys-color-on-primary: #003916;
+  --md-sys-color-primary-container: #005323;
+  --md-sys-color-on-primary-container: #6afe95;
+  --md-sys-color-secondary: #a0d2aa;
+  --md-sys-color-on-secondary: #063918;
+  --md-sys-color-secondary-container: #21502e;
+  --md-sys-color-on-secondary-container: #bcefc5;
+  --md-sys-color-tertiary: #feb78c;
+  --md-sys-color-on-tertiary: #522300;
+  --md-sys-color-tertiary-container: #743500;
+  --md-sys-color-on-tertiary-container: #fedcc8;
+  --md-sys-color-surface: #101411;
+  --md-sys-color-surface-dim: #101411;
+  --md-sys-color-surface-bright: #353a36;
+  --md-sys-color-surface-container-lowest: #0b0f0c;
+  --md-sys-color-surface-container-low: #181d19;
+  --md-sys-color-surface-container: #1c211d;
+  --md-sys-color-surface-container-high: #262b27;
+  --md-sys-color-surface-container-highest: #313632;
+  --md-sys-color-surface-variant: #434844;
+  --md-sys-color-background: #101411;
+  --md-sys-color-on-surface: #dee4df;
+  --md-sys-color-on-background: #dee4df;
+  --md-sys-color-on-surface-variant: #c2c8c3;
+  --md-sys-color-outline: #8c928d;
+  --md-sys-color-outline-variant: #434844;
+  --md-sys-color-inverse-surface: #dee4df;
+  --md-sys-color-inverse-on-surface: #2d322e;
+  --md-sys-color-inverse-primary: #006d31;
+  --md-sys-color-surface-tint: #48e17a;
+}

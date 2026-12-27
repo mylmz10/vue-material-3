@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { MdAvatar, MdBadge, MdIcon, MdIconButton, MdList, MdListItem, MdNavigationBar, MdNavigationRail, MdOutlinedTextField, MdSearch, MdSideSheet } from 'vue-material-3';
 import { initialConversations } from './chatConversations';
+import './chatTheme.css';
 
 const destinations = [
   { label: 'Chats', icon: 'chat', activeIcon: 'chat' },

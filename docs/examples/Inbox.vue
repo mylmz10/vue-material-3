@@ -21,6 +21,7 @@ import {
   MdTextButton,
 } from 'vue-material-3';
 import { initialMessages } from './inboxMessages';
+import './inboxTheme.css';
 
 const destinations = [
   { label: 'Inbox', icon: 'inbox', activeIcon: 'inbox' },

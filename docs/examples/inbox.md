@@ -24,12 +24,14 @@ The rail can be expanded or collapsed at any width that shows it. Below 840px, f
 
 ## Source
 
-Load the [package styles and fonts](/guide/installation) once in your application, then add these two files. Set `body { margin: 0 }` so the layout fills the window.
+Load the [package styles and fonts](/guide/installation) once in your application, then add these files. Colors come from `inboxTheme.css`, which sets only Material color roles for light and dark. Set `body { margin: 0 }` so the layout fills the window.
 
 ::: code-group
 
 <<< ./Inbox.vue
 
 <<< ./inboxMessages.js
+
+<<< ./inboxTheme.css
 
 :::

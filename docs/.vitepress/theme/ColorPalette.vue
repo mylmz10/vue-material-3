@@ -39,7 +39,7 @@ function applyPalette(palette) {
   }
 }
 
-export function restorePalette() {
+function restorePalette() {
   try {
     const saved = palettes.find(({ name }) => name === localStorage.getItem(storageKey));
     if (saved) applyPalette(saved);

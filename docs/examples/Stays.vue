@@ -27,6 +27,7 @@ import {
   MdTextButton,
 } from 'vue-material-3';
 import { categories, listings } from './staysListings';
+import './staysTheme.css';
 
 const CLEANING_FEE = 40;
 const DEFAULT_NIGHTS = 5;
@@ -87,13 +88,25 @@ const visibleListings = computed(() => {
 });
 
 const filtersOpen = ref(false);
+function openFilters() {
+  // Filters apply to the Explore results, so show those behind the sheet.
+  destination.value = 0;
+  filtersOpen.value = true;
+}
 function clearFilters() {
+  query.value = '';
+  category.value = 0;
   Object.assign(trip, { dates: null, guests: '' });
   Object.assign(filters, { price: { valueStart: PRICES.min, valueEnd: PRICES.max }, freeCancellation: false });
 }
 
-function toggleWish(id) {
+async function toggleWish(id) {
   wishlist.value = wishlist.value.includes(id) ? wishlist.value.filter((item) => item !== id) : [...wishlist.value, id];
+  // The card leaves the wishlist view together with its focused button.
+  if (destination.value === 1) {
+    await nextTick();
+    heading.value?.focus();
+  }
 }
 
 const detailsOpen = ref(false);
@@ -135,7 +148,7 @@ async function cancelTrip(id) {
         :supporting-text="tripSummary"
         trailing-label="Dates and guests"
         @update:model-value="destination = 0"
-        @trailing-click="(action) => action !== 'close' && (filtersOpen = true)"
+        @trailing-click="(action) => action !== 'close' && openFilters()"
       >
         <template #trailing="{ dirty }">
           <MdIcon>{{ dirty ? 'close' : 'calendar_month' }}</MdIcon>

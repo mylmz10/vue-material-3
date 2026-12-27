@@ -1,0 +1,68 @@
+/* Mail red, with pale blue surfaces and selection. Only Material color roles; components read them from here. */
+.inbox {
+  --md-sys-color-primary: #c5221f;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffdad4;
+  --md-sys-color-on-primary-container: #420000;
+  --md-sys-color-secondary: #2e5daa;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #d3e3fd;
+  --md-sys-color-on-secondary-container: #001d35;
+  --md-sys-color-tertiary: #006e2a;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #8bfaa0;
+  --md-sys-color-on-tertiary-container: #002207;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-dim: #d7dae0;
+  --md-sys-color-surface-bright: #ffffff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f6f8fc;
+  --md-sys-color-surface-container: #f0f4fb;
+  --md-sys-color-surface-container-high: #e9eef6;
+  --md-sys-color-surface-container-highest: #dfe5ee;
+  --md-sys-color-surface-variant: #dfe3e9;
+  --md-sys-color-background: #ffffff;
+  --md-sys-color-on-surface: #191c20;
+  --md-sys-color-on-background: #191c20;
+  --md-sys-color-on-surface-variant: #44474c;
+  --md-sys-color-outline: #74777c;
+  --md-sys-color-outline-variant: #c3c7cc;
+  --md-sys-color-inverse-surface: #2e3135;
+  --md-sys-color-inverse-on-surface: #edf1f7;
+  --md-sys-color-inverse-primary: #ffb4a8;
+  --md-sys-color-surface-tint: #c5221f;
+}
+
+:is(.dark, [data-theme='dark'], [data-color-scheme='dark']) .inbox {
+  --md-sys-color-primary: #ffb4a8;
+  --md-sys-color-on-primary: #690000;
+  --md-sys-color-primary-container: #940000;
+  --md-sys-color-on-primary-container: #ffdad4;
+  --md-sys-color-secondary: #a7c8fe;
+  --md-sys-color-on-secondary: #002c73;
+  --md-sys-color-secondary-container: #15448f;
+  --md-sys-color-on-secondary-container: #d3e4ff;
+  --md-sys-color-tertiary: #6edd85;
+  --md-sys-color-on-tertiary: #003913;
+  --md-sys-color-tertiary-container: #00531e;
+  --md-sys-color-on-tertiary-container: #8bfaa0;
+  --md-sys-color-surface: #111317;
+  --md-sys-color-surface-dim: #111317;
+  --md-sys-color-surface-bright: #36393e;
+  --md-sys-color-surface-container-lowest: #0c0e12;
+  --md-sys-color-surface-container-low: #191c20;
+  --md-sys-color-surface-container: #1d2024;
+  --md-sys-color-surface-container-high: #272a2f;
+  --md-sys-color-surface-container-highest: #323539;
+  --md-sys-color-surface-variant: #44474c;
+  --md-sys-color-background: #111317;
+  --md-sys-color-on-surface: #dfe3e9;
+  --md-sys-color-on-background: #dfe3e9;
+  --md-sys-color-on-surface-variant: #c3c7cc;
+  --md-sys-color-outline: #8d9196;
+  --md-sys-color-outline-variant: #44474c;
+  --md-sys-color-inverse-surface: #dfe3e9;
+  --md-sys-color-inverse-on-surface: #2e3135;
+  --md-sys-color-inverse-primary: #bf0605;
+  --md-sys-color-surface-tint: #ffb4a8;
+}
