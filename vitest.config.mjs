@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      'vue-material-3': path.resolve(__dirname, './src/main.js'),
     },
   },
   test: {

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitepress';
 
 export default defineConfig({
@@ -10,6 +11,8 @@ export default defineConfig({
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;600;700;900&display=swap' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined' }],
   ],
+  // Examples import the package by name so their source can be copied as is.
+  vite: { resolve: { alias: { 'vue-material-3': fileURLToPath(new URL('../../src/main.js', import.meta.url)) } } },
   cleanUrls: true,
   ignoreDeadLinks: [/^\/storybook\//],
   lastUpdated: true,
@@ -17,6 +20,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/installation' },
       { text: 'Components', link: '/components/' },
+      { text: 'Examples', link: '/examples/' },
       { text: 'API', link: '/api/' },
       { text: 'Migration', link: '/migration/' },
       { text: 'Storybook', link: 'https://mylmz10.github.io/vue-material-3/storybook/', target: '_blank' },
@@ -29,6 +33,14 @@ export default defineConfig({
           { text: 'Quick Start', link: '/guide/quick-start' },
           { text: 'Theming', link: '/guide/theming' },
           { text: 'Density', link: '/guide/density' },
+        ],
+      },
+      {
+        text: 'Examples',
+        items: [
+          { text: 'Overview', link: '/examples/' },
+          { text: 'Inbox', link: '/examples/inbox' },
+          { text: 'Chat', link: '/examples/chat' },
         ],
       },
       {

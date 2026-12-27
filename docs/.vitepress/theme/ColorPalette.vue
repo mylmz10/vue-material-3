@@ -25,15 +25,6 @@ const palettes = [
 const storageKey = 'vue-material-3-docs-palette';
 const selected = shallowRef(palettes[0]);
 const swatch = ({ color, hue, chroma }) => color ?? `oklch(58% ${chroma} ${hue})`;
-const quickPalettes = [0, 2, 6, 11, 15, 17].map((index) => palettes[index]);
-</script>
-
-<script setup>
-import { onMounted } from 'vue';
-import MdMenu from '../../../src/components/menu/MdMenu.vue';
-import MdMenuItem from '../../../src/components/menu/MdMenuItem.vue';
-
-defineProps({ inline: Boolean });
 
 function applyPalette(palette) {
   selected.value = palette;
@@ -48,6 +39,24 @@ function applyPalette(palette) {
   }
 }
 
+export function restorePalette() {
+  try {
+    const saved = palettes.find(({ name }) => name === localStorage.getItem(storageKey));
+    if (saved) applyPalette(saved);
+  } catch {
+    // Keep the default palette when storage is unavailable.
+  }
+}
+const quickPalettes = [0, 2, 6, 11, 15, 17].map((index) => palettes[index]);
+</script>
+
+<script setup>
+import { onMounted } from 'vue';
+import MdMenu from '../../../src/components/menu/MdMenu.vue';
+import MdMenuItem from '../../../src/components/menu/MdMenuItem.vue';
+
+defineProps({ inline: Boolean });
+
 function selectPalette(palette) {
   applyPalette(palette);
   try {
@@ -57,14 +66,7 @@ function selectPalette(palette) {
   }
 }
 
-onMounted(() => {
-  try {
-    const saved = palettes.find(({ name }) => name === localStorage.getItem(storageKey));
-    if (saved) applyPalette(saved);
-  } catch {
-    // Keep the default palette when storage is unavailable.
-  }
-});
+onMounted(restorePalette);
 </script>
 
 <template>

@@ -2,14 +2,15 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import ColorPalette from './ColorPalette.vue';
+import { syncFrameTheme } from './syncFrameTheme';
 
 const frame = ref(null);
-let themeObserver;
+let stopThemeSync;
 let sizeObserver;
 let renderObserver;
 
 function disconnectObservers() {
-  themeObserver?.disconnect();
+  stopThemeSync?.();
   sizeObserver?.disconnect();
   renderObserver?.disconnect();
 }
@@ -29,24 +30,12 @@ function connectFrame() {
     return;
   }
 
-  const docsRoot = document.documentElement;
-  const previewRoot = frameDocument.documentElement;
-  function syncTheme() {
-    previewRoot.classList.toggle('dark', docsRoot.classList.contains('dark'));
-    previewRoot.toggleAttribute('data-docs-palette', docsRoot.hasAttribute('data-docs-palette'));
-    for (const token of ['--docs-palette-hue', '--docs-palette-chroma']) {
-      previewRoot.style.setProperty(token, docsRoot.style.getPropertyValue(token));
-    }
-  }
-
   function syncHeight() {
     frame.value.style.height = Math.ceil(preview.getBoundingClientRect().height) + 'px';
   }
 
-  syncTheme();
+  stopThemeSync = syncFrameTheme(frameDocument);
   syncHeight();
-  themeObserver = new MutationObserver(syncTheme);
-  themeObserver.observe(docsRoot, { attributes: true, attributeFilter: ['class', 'data-docs-palette', 'style'] });
   sizeObserver = new ResizeObserver(syncHeight);
   sizeObserver.observe(preview);
 }
