@@ -41,6 +41,7 @@ export default defineConfig({
           { text: 'Overview', link: '/examples/' },
           { text: 'Inbox', link: '/examples/inbox' },
           { text: 'Chat', link: '/examples/chat' },
+          { text: 'Stays', link: '/examples/stays' },
         ],
       },
       {

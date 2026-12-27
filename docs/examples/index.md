@@ -17,6 +17,11 @@ import ExampleFrame from '../.vitepress/theme/ExampleFrame.vue';
     <h2><a href="./chat">Chat</a></h2>
     <p>A messaging app with conversations, message history, and a member side sheet that docks or opens over the page.</p>
   </div>
+  <div class="docs-example-card">
+    <ExampleFrame src="/examples/stays-preview" title="Stays example" thumbnail />
+    <h2><a href="./stays">Stays</a></h2>
+    <p>A booking site with category tabs, listing cards, filters, a photo carousel, and date selection.</p>
+  </div>
 </div>
 
 ## How the examples are built
