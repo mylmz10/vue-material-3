@@ -45,11 +45,12 @@ const query = ref('');
 | `showAvatar`          | `false`          | Display the avatar slot.                     |
 | `supportingText`      | `''`             | Extra text beside the input.                 |
 | `twoLine`             | `false`          | Show the supporting text below the input.    |
+| `trailingIcon`        | `'mic'`          | Trailing action icon. Empty shows only the clear button. |
 | `trailingLabel`       | `'Voice search'` | Accessible label of the voice-search action. |
 
 ### Events
 
-`update:modelValue(text)` reports edits; `searchClick` reports search-icon activation; `trailingClick` reports `close` or `mic`.
+`update:modelValue(text)` reports edits; `searchClick` reports search-icon activation; `trailingClick` reports `close` or the trailing icon name.
 
 ### Slots
 

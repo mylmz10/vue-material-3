@@ -21,6 +21,10 @@ const props = defineProps({
   multiselect: {
     type: Boolean,
   },
+  // Keeps the last selected segment selected when it is pressed again.
+  required: {
+    type: Boolean,
+  },
   items: {
     type: Array,
     default: () => [],
@@ -34,6 +38,9 @@ const selectedIndex = ref(null);
 
 const handleClick = ($event, index) => {
   if (props.items[index].disabled) {
+    return;
+  }
+  if (props.required && isSelected(index) && (!props.multiselect || selectedIndex.value.length === 1)) {
     return;
   }
   if (props.multiselect) {

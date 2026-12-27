@@ -43,6 +43,7 @@ const items = [{ label: 'Day' }, { label: 'Week' }, { label: 'Month' }];
 | `MdSegmentedButtonSet.modelValue`                     | `undefined` | Selected index or index array.                  |
 | `MdSegmentedButtonSet.items`                          | `[]`        | Objects with label, icon, and disabled state.   |
 | `MdSegmentedButtonSet.multiselect`                    | `false`     | Allow multiple selected indices.                |
+| `MdSegmentedButtonSet.required`                       | `false`     | Keep at least one segment selected.             |
 | `MdSegmentedButton.selected / disabled / noCheckmark` | `false`     | Standalone button state and selected indicator. |
 
 ### Events

@@ -7,6 +7,7 @@
 
       <span class="search-text">
         <input
+          ref="inputEl"
           v-bind="getControlAttrs($attrs)"
           :aria-describedby="[$attrs['aria-describedby'], twoLine && supportingText ? supportingTextId : ''].filter(Boolean).join(' ') || undefined"
           :aria-label="$attrs['aria-label'] || 'Search'"
@@ -29,6 +30,7 @@
       </div>
 
       <button
+        v-if="resolvedTrailingIcon"
         :aria-label="inputValue ? 'Clear search' : trailingLabel"
         class="search-action search-action--trailing"
         type="button"
@@ -53,6 +55,8 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
   trailingLabel: { type: String, default: 'Voice search' },
+  // An empty icon leaves only the clear button, shown while there is text.
+  trailingIcon: { type: String, default: 'mic' },
   modelValue: {
     type: String,
     default: '',
@@ -75,6 +79,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'searchClick', 'trailingClick']);
 
+const inputEl = ref(null);
 const inputValue = ref(props.modelValue);
 const supportingTextId = `md-search-${useId()}-supporting-text`;
 
@@ -85,7 +90,7 @@ watch(
   }
 );
 
-const resolvedTrailingIcon = computed(() => (inputValue.value ? 'close' : 'mic'));
+const resolvedTrailingIcon = computed(() => (inputValue.value ? 'close' : props.trailingIcon));
 
 const handleInput = () => {
   emit('update:modelValue', inputValue.value);
@@ -98,6 +103,8 @@ const handleTrailingClick = () => {
   if (action === 'close') {
     inputValue.value = '';
     emit('update:modelValue', '');
+    // Without a trailing icon the clear button disappears, so keep focus here.
+    if (!props.trailingIcon) inputEl.value?.focus();
   }
 
   emit('trailingClick', action);
@@ -182,12 +189,12 @@ $theme: tokens.md-comp-search-bar-values();
 
   .search-input {
     flex: none;
-    padding-block: 0;
+    padding: 0;
   }
 
   .supporting-text {
     overflow: hidden;
-    padding-inline: 2px;
+    padding: 0;
     font-size: 12px;
     line-height: 16px;
     text-overflow: ellipsis;

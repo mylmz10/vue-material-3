@@ -68,4 +68,18 @@ describe('segmented button components', () => {
     expect(wrapper.findAll('.md-segmented-button')[0].classes()).not.toContain('md-segmented-button--selected');
     expect(wrapper.findAll('.md-segmented-button')[1].classes()).toContain('md-segmented-button--selected');
   });
+
+  it('keeps one segment selected when required', async () => {
+    const items = [{ label: 'Delivery' }, { label: 'Pickup' }];
+    const single = mount(MdSegmentedButtonSet, { props: { items, modelValue: 0, required: true } });
+    await single.findAll('button')[0].trigger('click');
+    expect(single.emitted('update:modelValue')).toBeUndefined();
+    await single.findAll('button')[1].trigger('click');
+    expect(single.emitted('update:modelValue')).toEqual([[1]]);
+
+    const multi = mount(MdSegmentedButtonSet, { props: { items, modelValue: [0, 1], multiselect: true, required: true } });
+    await multi.findAll('button')[0].trigger('click');
+    await multi.findAll('button')[1].trigger('click');
+    expect(multi.emitted('update:modelValue')).toEqual([[[1]]]);
+  });
 });

@@ -54,4 +54,14 @@ describe('MdSearch', () => {
     expect(wrapper.get('input').attributes('aria-describedby')).toBe(`hint ${wrapper.get('.supporting-text').attributes('id')}`);
     expect(mount(MdSearch).get('input').attributes('aria-describedby')).toBeUndefined();
   });
+
+  it('shows only a clear button without a trailing icon and returns focus to the input', async () => {
+    const wrapper = mount(MdSearch, { props: { trailingIcon: '' }, attachTo: document.body });
+    expect(wrapper.find('.search-action--trailing').exists()).toBe(false);
+    await wrapper.get('input').setValue('tabs');
+    await wrapper.get('[aria-label="Clear search"]').trigger('click');
+    expect(wrapper.find('.search-action--trailing').exists()).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get('input').element);
+    wrapper.unmount();
+  });
 });
