@@ -3,22 +3,28 @@
   "version": "0.17.0",
   "description": "Material Design 3 styled components for Vue 3",
   "main": "dist/vue-material-3.umd.js",
-  "module": "dist/vue-material-3.es.js",
+  "module": "dist/es/main.mjs",
+  "types": "dist/types/main.d.ts",
   "style": "dist/vue-material-3.css",
   "exports": {
     ".": {
-      "import": "./dist/vue-material-3.es.js",
+      "types": "./dist/types/main.d.ts",
+      "import": "./dist/es/main.mjs",
       "require": "./dist/vue-material-3.umd.js",
-      "default": "./dist/vue-material-3.es.js"
+      "default": "./dist/es/main.mjs"
     },
     "./style.css": "./dist/vue-material-3.css",
     "./package.json": "./package.json"
   },
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --mode umd && npm run build:types",
+    "build:types": "vue-tsc -p tsconfig.types.json",
     "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -32,6 +38,7 @@
     "deploy-storybook": "gh-pages -d storybook-static",
     "prepare": "husky",
     "test:browser": "node tests/browser/run.mjs",
+    "test:accessibility": "node tests/browser/accessibility.mjs",
     "test:visual": "node tests/browser/run.mjs --visual",
     "test:package": "node scripts/package-smoke.mjs"
   },
@@ -54,7 +61,7 @@
   },
   "homepage": "https://mylmz10.github.io/vue-material-3",
   "dependencies": {
-    "dayjs": "1.11.7"
+    "dayjs": "^1.11.7"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
@@ -72,12 +79,14 @@
     "husky": "^9.1.7",
     "jsdom": "^26.1.0",
     "prettier": "^2.5.1",
-    "sass": "^1.50.0",
+    "sass": "^1.97.3",
     "storybook": "^10.6.2",
+    "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vitepress": "^1.6.4",
     "vitest": "^5.0.4",
-    "vue": "^3.5.29"
+    "vue": "^3.5.29",
+    "vue-tsc": "^3.4.5"
   },
   "overrides": {
     "semver": "^7.5.2",
