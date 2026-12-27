@@ -256,8 +256,12 @@ $motion: tokens.md-sys-motion-values();
     background: transparent;
     color: inherit;
     &:focus-visible {
+      outline: none;
+    }
+    // Ring the visible handle; the full-width target would be clipped by the panel.
+    &:focus-visible .md-sheet__handle {
       outline: 3px solid #{theme.value('secondary')};
-      outline-offset: -3px;
+      outline-offset: 4px;
     }
     flex-shrink: 0;
     touch-action: none;
