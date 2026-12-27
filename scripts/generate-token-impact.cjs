@@ -1,12 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const {execSync} = require('child_process');
+const { execSync } = require('child_process');
 
 const repoRoot = process.cwd();
-const components = execSync("rg --files src/components -g '*.vue'", {encoding: 'utf8'})
-  .trim()
-  .split('\n')
-  .filter(Boolean);
+const components = execSync("rg --files src/components -g '*.vue'", { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
 
 function readKeysFromTokenModule(moduleName) {
   const tokenFile = path.join(repoRoot, 'src/styles/tokens', `_${moduleName}.scss`);
@@ -85,7 +82,7 @@ const by = rows.reduce((acc, row) => {
 
 let upstreamSha = 'unknown';
 try {
-  upstreamSha = execSync('git -C /tmp/material-web-v0_192 rev-parse HEAD', {encoding: 'utf8'}).trim();
+  upstreamSha = execSync('git -C /tmp/material-web-v0_192 rev-parse HEAD', { encoding: 'utf8' }).trim();
 } catch {
   // The optional local upstream checkout is not required to generate the report.
 }
@@ -109,7 +106,7 @@ if (!rows.length) {
   }
 }
 
-fs.mkdirSync(path.join(repoRoot, 'docs'), {recursive: true});
+fs.mkdirSync(path.join(repoRoot, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(repoRoot, 'docs/token-upgrade-impact.md'), out);
 
-console.log(JSON.stringify({summary: by, rows: rows.length}, null, 2));
+console.log(JSON.stringify({ summary: by, rows: rows.length }, null, 2));

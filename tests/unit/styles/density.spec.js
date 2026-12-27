@@ -20,8 +20,6 @@ function compileVueStyle(file) {
   const style = readFileSync(file, 'utf8').match(/<style lang="scss">([\s\S]*?)<\/style>/)[1];
   return compileString(style, {
     url: pathToFileURL(file.replace(/\.vue$/, '.scss')),
-    quietDeps: true,
-    silenceDeprecations: ['if-function', 'global-builtin'],
   }).css;
 }
 

@@ -11,12 +11,9 @@
 
 @use './md-comp-assist-chip';
 @use './md-comp-badge';
-@use './md-comp-banner';
-@use './md-comp-bottom-app-bar';
 @use './md-comp-carousel-item';
 @use './md-comp-checkbox';
 @use './md-comp-circular-progress-indicator';
-@use './md-comp-data-table';
 @use './md-comp-date-input-modal';
 @use './md-comp-date-picker-docked';
 @use './md-comp-date-picker-modal';
@@ -32,28 +29,19 @@
 @use './md-comp-fab-branded';
 @use './md-comp-fab-branded-large';
 @use './md-comp-fab-primary';
-@use './md-comp-fab-primary-large';
-@use './md-comp-fab-primary-small';
 @use './md-comp-fab-secondary';
-@use './md-comp-fab-secondary-large';
-@use './md-comp-fab-secondary-small';
 @use './md-comp-fab-surface';
 @use './md-comp-fab-surface-large';
 @use './md-comp-fab-surface-small';
 @use './md-comp-fab-tertiary';
-@use './md-comp-fab-tertiary-large';
-@use './md-comp-fab-tertiary-small';
-@use './md-comp-filled-autocomplete';
 @use './md-comp-filled-button';
 @use './md-comp-filled-card';
 @use './md-comp-filled-icon-button';
-@use './md-comp-filled-menu-button';
 @use './md-comp-filled-select';
 @use './md-comp-filled-text-field';
 @use './md-comp-filled-tonal-button';
 @use './md-comp-filled-tonal-icon-button';
 @use './md-comp-filter-chip';
-@use './md-comp-full-screen-dialog';
 @use './md-comp-icon-button';
 @use './md-comp-input-chip';
 @use './md-comp-linear-progress-indicator';
@@ -62,11 +50,9 @@
 @use './md-comp-navigation-bar';
 @use './md-comp-navigation-drawer';
 @use './md-comp-navigation-rail';
-@use './md-comp-outlined-autocomplete';
 @use './md-comp-outlined-button';
 @use './md-comp-outlined-card';
 @use './md-comp-outlined-icon-button';
-@use './md-comp-outlined-menu-button';
 @use './md-comp-outlined-segmented-button';
 @use './md-comp-outlined-select';
 @use './md-comp-outlined-text-field';
@@ -74,25 +60,15 @@
 @use './md-comp-primary-navigation-tab';
 @use './md-comp-radio-button';
 @use './md-comp-rich-tooltip';
-@use './md-comp-scrim';
 @use './md-comp-search-bar';
-@use './md-comp-search-view';
 @use './md-comp-secondary-navigation-tab';
-@use './md-comp-sheet-bottom';
-@use './md-comp-sheet-floating';
-@use './md-comp-sheet-side';
 @use './md-comp-slider';
 @use './md-comp-snackbar';
-@use './md-comp-standard-menu-button';
 @use './md-comp-suggestion-chip';
 @use './md-comp-switch';
 @use './md-comp-text-button';
 @use './md-comp-time-input';
 @use './md-comp-time-picker';
-@use './md-comp-top-app-bar-large';
-@use './md-comp-top-app-bar-medium';
-@use './md-comp-top-app-bar-small';
-@use './md-comp-top-app-bar-small-centered';
 @use './md-ref-palette';
 @use './md-ref-typeface';
 @use './md-sys-color';
@@ -115,18 +91,6 @@
     }
   }
 
-  @include test.describe('md-comp-banner.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-banner.values());
-    }
-  }
-
-  @include test.describe('md-comp-bottom-app-bar.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-bottom-app-bar.values());
-    }
-  }
-
   @include test.describe('md-comp-carousel-item.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-carousel-item.values());
@@ -142,12 +106,6 @@
   @include test.describe('md-comp-circular-progress-indicator.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-circular-progress-indicator.values());
-    }
-  }
-
-  @include test.describe('md-comp-data-table.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-data-table.values());
     }
   }
 
@@ -241,33 +199,9 @@
     }
   }
 
-  @include test.describe('md-comp-fab-primary-large.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-primary-large.values());
-    }
-  }
-
-  @include test.describe('md-comp-fab-primary-small.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-primary-small.values());
-    }
-  }
-
   @include test.describe('md-comp-fab-secondary.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-fab-secondary.values());
-    }
-  }
-
-  @include test.describe('md-comp-fab-secondary-large.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-secondary-large.values());
-    }
-  }
-
-  @include test.describe('md-comp-fab-secondary-small.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-secondary-small.values());
     }
   }
 
@@ -295,24 +229,6 @@
     }
   }
 
-  @include test.describe('md-comp-fab-tertiary-large.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-tertiary-large.values());
-    }
-  }
-
-  @include test.describe('md-comp-fab-tertiary-small.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-fab-tertiary-small.values());
-    }
-  }
-
-  @include test.describe('md-comp-filled-autocomplete.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-filled-autocomplete.values());
-    }
-  }
-
   @include test.describe('md-comp-filled-button.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-filled-button.values());
@@ -328,12 +244,6 @@
   @include test.describe('md-comp-filled-icon-button.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-filled-icon-button.values());
-    }
-  }
-
-  @include test.describe('md-comp-filled-menu-button.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-filled-menu-button.values());
     }
   }
 
@@ -364,12 +274,6 @@
   @include test.describe('md-comp-filter-chip.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-filter-chip.values());
-    }
-  }
-
-  @include test.describe('md-comp-full-screen-dialog.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-full-screen-dialog.values());
     }
   }
 
@@ -421,12 +325,6 @@
     }
   }
 
-  @include test.describe('md-comp-outlined-autocomplete.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-outlined-autocomplete.values());
-    }
-  }
-
   @include test.describe('md-comp-outlined-button.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-outlined-button.values());
@@ -442,12 +340,6 @@
   @include test.describe('md-comp-outlined-icon-button.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-outlined-icon-button.values());
-    }
-  }
-
-  @include test.describe('md-comp-outlined-menu-button.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-outlined-menu-button.values());
     }
   }
 
@@ -493,45 +385,15 @@
     }
   }
 
-  @include test.describe('md-comp-scrim.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-scrim.values());
-    }
-  }
-
   @include test.describe('md-comp-search-bar.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-search-bar.values());
     }
   }
 
-  @include test.describe('md-comp-search-view.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-search-view.values());
-    }
-  }
-
   @include test.describe('md-comp-secondary-navigation-tab.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-secondary-navigation-tab.values());
-    }
-  }
-
-  @include test.describe('md-comp-sheet-bottom.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-sheet-bottom.values());
-    }
-  }
-
-  @include test.describe('md-comp-sheet-floating.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-sheet-floating.values());
-    }
-  }
-
-  @include test.describe('md-comp-sheet-side.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-sheet-side.values());
     }
   }
 
@@ -544,12 +406,6 @@
   @include test.describe('md-comp-snackbar.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-snackbar.values());
-    }
-  }
-
-  @include test.describe('md-comp-standard-menu-button.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-standard-menu-button.values());
     }
   }
 
@@ -580,30 +436,6 @@
   @include test.describe('md-comp-time-picker.values') {
     @include test.it('should return non-empty map') {
       @include test.assert-true(md-comp-time-picker.values());
-    }
-  }
-
-  @include test.describe('md-comp-top-app-bar-large.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-top-app-bar-large.values());
-    }
-  }
-
-  @include test.describe('md-comp-top-app-bar-medium.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-top-app-bar-medium.values());
-    }
-  }
-
-  @include test.describe('md-comp-top-app-bar-small.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-top-app-bar-small.values());
-    }
-  }
-
-  @include test.describe('md-comp-top-app-bar-small-centered.values') {
-    @include test.it('should return non-empty map') {
-      @include test.assert-true(md-comp-top-app-bar-small-centered.values());
     }
   }
 
