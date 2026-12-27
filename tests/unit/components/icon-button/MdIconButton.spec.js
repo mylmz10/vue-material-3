@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import MdIconButton from '@/components/icon-button/MdIconButton.vue';
 
 describe('MdIconButton', () => {
+  it('does not submit forms unless asked to', () => {
+    expect(mount(MdIconButton, { props: { icon: 'star' } }).attributes('type')).toBe('button');
+    expect(mount(MdIconButton, { props: { icon: 'send', type: 'submit' } }).attributes('type')).toBe('submit');
+  });
+
   it('toggles selected state and emits v-model events', async () => {
     const wrapper = mount(MdIconButton, {
       props: {

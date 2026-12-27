@@ -1,6 +1,6 @@
 <template>
   <div class="md-snackbar__announcement" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</div>
-  <Transition>
+  <Transition name="md-snackbar">
     <div v-if="modelValue" v-bind="$attrs" class="md-snackbar" :class="{ 'md-snackbar--multiline': multiLine, 'md-snackbar--longer-action': longerAction }">
       <div ref="messageEl" class="md-snackbar__supporting-text">
         <slot>{{ text }}</slot>
@@ -267,13 +267,13 @@ $theme: tokens.md-comp-snackbar-values();
   }
 }
 
-.v-enter-active,
-.v-leave-active {
+.md-snackbar-enter-active,
+.md-snackbar-leave-active {
   transition: opacity 0.2s ease;
 }
 
-.v-enter-from,
-.v-leave-to {
+.md-snackbar-enter-from,
+.md-snackbar-leave-to {
   opacity: 0;
 }
 </style>

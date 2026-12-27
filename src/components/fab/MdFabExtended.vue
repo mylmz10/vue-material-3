@@ -1,7 +1,7 @@
 <template>
   <button type="button" class="md-fab--extended" :disabled="disabled">
     <MdRipple></MdRipple>
-    <i class="material-icons md-fab__icon">{{ icon }}</i>
+    <MdIcon class="md-fab__icon">{{ icon }}</MdIcon>
     <span class="md-fab__label">{{ label }}</span>
     <MdElevationOverlay></MdElevationOverlay>
   </button>
@@ -10,6 +10,7 @@
 <script setup>
 import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },

@@ -48,7 +48,7 @@ const selected = ref(false);
 | `toggle / selected`         | `false`     | Enable toggle behavior and bind selection with `v-model:selected`. |
 | `filled / tonal / outlined` | `false`     | Visual variant flags.                                              |
 | `disabled / softDisabled`   | `false`     | Block activation.                                                  |
-| `type`                      | `'submit'`  | Native button type; set `button` for actions inside forms.         |
+| `type`                      | `'button'`  | Native button type; set `submit` to submit the surrounding form.   |
 
 ### Events
 

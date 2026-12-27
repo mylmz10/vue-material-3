@@ -151,6 +151,8 @@ const onFocusout = () => {
       left: var(--md-field-label-offset, 0px);
       padding: 0 16px;
       pointer-events: none;
+      // Scale from the leading edge so the offset does not depend on label length.
+      transform-origin: left center;
       transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
       transition-duration: 0.3s;
       font-size: 16px;
@@ -185,7 +187,7 @@ const onFocusout = () => {
   &--populated {
     #{$this}__middle {
       #{$this}__label {
-        transform: translateY(calc(-27px - var(--md-field-density-shift))) translateX(-15%) scale(0.75);
+        transform: translateY(calc(-27px - var(--md-field-density-shift))) translateX(-3px) scale(0.75);
       }
       #{$this}__content {
       }
@@ -197,7 +199,7 @@ const onFocusout = () => {
     &#{$this}--filled {
       #{$this}__middle {
         #{$this}__label {
-          transform: translateY(calc(-13px - var(--md-field-density-shift))) translateX(-21%) scale(0.75);
+          transform: translateY(calc(-13px - var(--md-field-density-shift))) translateX(4px) scale(0.75);
           background: none;
         }
         #{$this}__content {

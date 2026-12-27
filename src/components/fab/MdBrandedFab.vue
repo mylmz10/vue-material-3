@@ -3,7 +3,7 @@
     <MdRipple></MdRipple>
     <span class="md-branded-fab__icon">
       <slot name="icon">
-        <i class="material-icons">{{ icon }}</i>
+        <MdIcon :aria-hidden="label || $attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
       </slot>
     </span>
     <span v-if="label" class="md-branded-fab__label">{{ label }}</span>
@@ -14,6 +14,7 @@
 <script setup>
 import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },

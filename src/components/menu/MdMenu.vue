@@ -77,7 +77,7 @@ const emit = defineEmits(['update:modelValue', 'open', 'close', 'select']);
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
   modalSurface.value = !!menuEl.value.closest('dialog');
-  usePopover.value = modalSurface.value && typeof contentEl.value?.showPopover === 'function';
+  usePopover.value = typeof contentEl.value?.showPopover === 'function';
   nextTick(() => {
     if (isOpen.value) showSurface();
     if (isOpen.value && props.focusFirstItemOnOpen) focusFirstItem();
@@ -177,35 +177,101 @@ const closeAllSubMenus = () => {
   });
 };
 
+const VIEWPORT_MARGIN = 8;
+const ANCHOR_GAP = 4;
+const NESTED_OVERLAP = 8;
+let surfaceShown = false;
+let naturalHeight = 0;
+
+// Popovers escape clipping ancestors. Without popover support, only dialogs need fixed positioning.
+const isPositioned = () => usePopover.value || modalSurface.value;
+const getAnchor = () => (props.nested ? menuEl.value?.parentElement : activatorEl.value || menuEl.value);
+
+const measureSurface = () => {
+  const content = contentEl.value;
+  const anchor = getAnchor();
+  if (!content || !anchor) return;
+  const isListbox = props.contentRole === 'listbox' || !!content.querySelector('[role="listbox"]');
+  content.style.width = isListbox ? `${anchor.getBoundingClientRect().width}px` : '';
+  // Start from the edge so shrink-to-fit sees the whole viewport.
+  content.style.left = '0';
+  content.style.right = 'auto';
+  content.style.maxHeight = 'none';
+  content.style.removeProperty('--md-menu-available-height');
+  // Offset dimensions ignore the opening transform.
+  naturalHeight = content.offsetHeight;
+};
+
 const positionSurface = () => {
-  if (!modalSurface.value || !isOpen.value || !contentEl.value) return;
-  const anchor = props.nested ? menuEl.value.parentElement : activatorEl.value || menuEl.value;
+  const content = contentEl.value;
+  const anchor = getAnchor();
+  if (!isPositioned() || !isOpen.value || !content || !anchor) return;
+
   const rect = anchor.getBoundingClientRect();
-  const isListbox = props.contentRole === 'listbox' || !!contentEl.value.querySelector('[role="listbox"]');
-  if (isListbox) contentEl.value.style.width = `${rect.width}px`;
-  const surface = contentEl.value.getBoundingClientRect();
+  const width = content.offsetWidth;
+  const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
+  let left = rect.left;
+  let top;
+  let bottom = 'auto';
+  let maxHeight;
+
+  if (props.nested) {
+    const after = rect.right - NESTED_OVERLAP;
+    const before = rect.left - width + NESTED_OVERLAP;
+    left = after > maxLeft && before >= VIEWPORT_MARGIN ? before : after;
+    maxHeight = window.innerHeight - VIEWPORT_MARGIN * 2;
+    top = `${Math.max(VIEWPORT_MARGIN, Math.min(rect.top, window.innerHeight - VIEWPORT_MARGIN - Math.min(naturalHeight, maxHeight)))}px`;
+  } else {
+    const below = window.innerHeight - rect.bottom - ANCHOR_GAP - VIEWPORT_MARGIN;
+    const above = rect.top - ANCHOR_GAP - VIEWPORT_MARGIN;
+    const opensAbove = below < naturalHeight && above > below;
+    maxHeight = Math.max(0, opensAbove ? above : below);
+    top = opensAbove ? 'auto' : `${rect.bottom + ANCHOR_GAP}px`;
+    if (opensAbove) bottom = `${window.innerHeight - rect.top + ANCHOR_GAP}px`;
+  }
+
   surfaceStyle.value = {
-    ...(isListbox ? { width: `${rect.width}px` } : {}),
+    ...(content.style.width ? { width: content.style.width } : {}),
     position: 'fixed',
-    inset: 'auto',
+    right: 'auto',
     margin: '0',
     border: '0',
     padding: '0',
-    left: `${Math.max(0, Math.min(props.nested ? rect.right - 8 : rect.left, window.innerWidth - surface.width))}px`,
-    top: `${Math.max(0, Math.min(props.nested ? rect.top : rect.bottom + 4, window.innerHeight - surface.height))}px`,
+    overflow: 'auto',
+    left: `${Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))}px`,
+    top,
+    bottom,
+    maxHeight: `${maxHeight}px`,
+    '--md-menu-available-height': `${maxHeight}px`,
   };
 };
-const showSurface = () => {
-  if (!modalSurface.value || !isOpen.value || !contentEl.value?.isConnected) return;
-  if (usePopover.value && !contentEl.value.matches(':popover-open')) contentEl.value.showPopover();
+
+const onViewportResize = () => {
+  measureSurface();
   positionSurface();
-  window.addEventListener('resize', positionSurface);
-  window.addEventListener('scroll', positionSurface, true);
+};
+const onViewportScroll = (event) => {
+  // Scrolling the menu itself does not move its anchor.
+  if (event.target instanceof Node && contentEl.value?.contains(event.target)) return;
+  positionSurface();
+};
+
+const showSurface = () => {
+  if (surfaceShown || !isPositioned() || !isOpen.value || !contentEl.value?.isConnected) return;
+  surfaceShown = true;
+  // v-show updates after this post-flush watcher, and a hidden surface cannot be measured.
+  contentEl.value.style.display = '';
+  if (usePopover.value && !contentEl.value.matches(':popover-open')) contentEl.value.showPopover();
+  measureSurface();
+  positionSurface();
+  window.addEventListener('resize', onViewportResize);
+  window.addEventListener('scroll', onViewportScroll, true);
 };
 const hideSurface = () => {
   if (typeof window === 'undefined') return;
-  window.removeEventListener('resize', positionSurface);
-  window.removeEventListener('scroll', positionSurface, true);
+  surfaceShown = false;
+  window.removeEventListener('resize', onViewportResize);
+  window.removeEventListener('scroll', onViewportScroll, true);
   if (usePopover.value && contentEl.value?.matches(':popover-open')) contentEl.value.hidePopover();
 };
 
@@ -454,6 +520,7 @@ $theme: tokens.md-comp-menu-values();
     box-shadow: elevation.resolve-box-shadow(map.get($theme, container-elevation), map.get($theme, container-shadow-color));
     border-radius: inherit;
     background-color: var(--md-menu-container-color);
+    color: inherit;
     transform-origin: top;
     transition: transform 0.25s ease-in-out;
     overflow: visible;

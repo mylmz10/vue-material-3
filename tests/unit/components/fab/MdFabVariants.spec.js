@@ -5,6 +5,24 @@ import MdFab from '@/components/fab/MdFab.vue';
 import MdFabExtended from '@/components/fab/MdFabExtended.vue';
 
 describe('fab variants', () => {
+  it.each([
+    [MdFab, {}],
+    [MdBrandedFab, {}],
+    [MdFabExtended, { label: 'Create' }],
+  ])('renders icons with Material Symbols', (component, props) => {
+    const wrapper = mount(component, { props: { icon: 'add', ...props }, attrs: { 'aria-label': 'Create' } });
+    expect(wrapper.find('.material-icons').exists()).toBe(false);
+    expect(wrapper.get('.material-symbols-outlined').attributes('aria-hidden')).toBe('true');
+  });
+
+  it('keeps the ligature as a fallback name when an icon-only FAB has no label', () => {
+    expect(
+      mount(MdFab, { props: { icon: 'add' } })
+        .get('.md-icon')
+        .attributes('aria-hidden')
+    ).toBeUndefined();
+  });
+
   it('renders fab icon and size modifier', () => {
     const wrapper = mount(MdFab, {
       props: {

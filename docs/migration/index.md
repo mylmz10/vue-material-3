@@ -6,7 +6,7 @@ Use this checklist when upgrading the package. The project is pre-1.0, so review
 
 - Use Vue `^3.5.0`; components use Vue 3.5 APIs.
 - Import `vue-material-3/style.css` once. Component imports do not load CSS.
-- Load Roboto, Material Symbols Outlined, and legacy Material Icons, or self-host equivalent fonts.
+- Load Roboto and Material Symbols Outlined, or self-host equivalent fonts. FABs no longer use the legacy Material Icons font.
 
 See [Installation](/guide/installation) for setup examples.
 
@@ -15,6 +15,8 @@ See [Installation](/guide/installation) for setup examples.
 Use `v-model` for reactive parent-owned state. Text fields and selects retain legacy `value` support with different semantics: text-field `value` remains reactive when no model is supplied, while select `value` supplies the initial selection and reset baseline.
 
 For range sliders, the model is `{ valueStart, valueEnd }`. Standalone date/time picker visibility is a separate `v-model:open`. Navigation drawers use `:opened` with `@change`.
+
+`MdIconButton` now defaults to `type="button"`, like the other buttons. Set `type="submit"` on icon buttons that submit a form.
 
 Check the relevant component's API before changing existing bindings. Preserve accessible names and form labels when updating templates.
 

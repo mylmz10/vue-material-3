@@ -94,7 +94,7 @@ const props = defineProps({
   },
   type: {
     type: String,
-    default: 'submit',
+    default: 'button',
   },
   name: {
     type: String,

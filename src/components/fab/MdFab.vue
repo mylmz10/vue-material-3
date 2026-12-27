@@ -1,7 +1,8 @@
 <template>
   <button type="button" class="md-fab" :class="{ 'md-fab--small': size === 'small', 'md-fab--large': size === 'large' }" :disabled="disabled">
     <MdRipple></MdRipple>
-    <i class="material-icons md-fab__icon">{{ icon }}</i>
+    <!-- Without a consumer label, the ligature stays exposed as the name. -->
+    <MdIcon class="md-fab__icon" :aria-hidden="$attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
     <MdElevationOverlay></MdElevationOverlay>
   </button>
 </template>
@@ -9,6 +10,7 @@
 <script setup>
 import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },

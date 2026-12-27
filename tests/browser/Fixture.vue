@@ -31,6 +31,8 @@ const {
   MdRadio,
   MdMenu,
   MdMenuItem,
+  MdFab,
+  MdFilledTextField,
   MdSubMenu,
 } = components;
 const state = reactive({
@@ -70,6 +72,8 @@ const state = reactive({
   error: false,
   progress: 40,
   loading: false,
+  clippedSelect: 'a',
+  iconSubmits: 0,
 });
 
 function onCarouselSelection(index) {
@@ -228,6 +232,25 @@ window.fixture = { state, mounted, components };
       <MdCircularProgressIndicator :value="state.progress" :indeterminate="state.loading" aria-label="Upload" /><MdLinearProgressIndicator :value="state.progress" :indeterminate="state.loading" />
       <section id="radios"><MdRadio name="fixture-radio" value="a" checked /><MdRadio name="fixture-radio" value="b" /></section>
       <section id="time" class="md-time-picker-dialog"><MdTimePickerDial :hour24="state.dialHour" :minute="30" @select-hour="state.dialHour = $event" /></section>
+      <section id="clipped" style="overflow: hidden; height: 72px; width: 300px">
+        <MdOutlinedSelect v-model="state.clippedSelect" label="Clipped"
+          ><MdSelectOption v-for="value in ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']" :key="value" :value="value">{{ value }}</MdSelectOption></MdOutlinedSelect
+        >
+      </section>
+      <section id="edge-menu" style="display: flex; justify-content: flex-end">
+        <MdMenu
+          ><template #activator="{ onClick, onKeydown }"><button id="edge-menu-open" @click="onClick" @keydown="onKeydown">Edge</button></template
+          ><MdSubMenu label="More"><MdMenuItem label="Edge nested" /></MdSubMenu
+        ></MdMenu>
+      </section>
+      <section id="long-label" style="width: 340px">
+        <MdFilledTextField model-value="Ada" label="Delivery address title for the order" />
+        <MdOutlinedTextField model-value="Ada" label="Delivery address title for the order" />
+        <MdFilledTextField model-value="Ada" label="City" />
+      </section>
+      <form id="icon-form" @submit.prevent="state.iconSubmits++">
+        <MdIconButton aria-label="Default type" icon="star" /><MdIconButton aria-label="Submit type" type="submit" icon="send" /><MdFab icon="add" aria-label="Create" />
+      </form>
       <section id="date"><MdDatePicker v-model="state.date" :min="state.dateMin" variant="docked" /></section>
     </section>
   </main>
