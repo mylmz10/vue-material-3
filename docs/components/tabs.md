@@ -65,6 +65,7 @@ const activeIndex = ref(0);
 | `MdTabs.modelValue`   | `undefined`    | Selected tab index.                                      |
 | `activationMode`      | `'auto'`       | `auto` selects on focus; `manual` selects on activation. |
 | `orientation`         | `'horizontal'` | Horizontal or vertical keyboard navigation.              |
+| `scrollable`          | `false`        | Keep natural tab widths and scroll the row on overflow.  |
 | `loop`                | `true`         | Wrap arrow-key focus at the ends.                        |
 | `panelId`             | `undefined`    | On a tab: ID of its associated content panel.            |
 | `disabled / selected` | `false`        | On a tab: disabled or initial selected state.            |

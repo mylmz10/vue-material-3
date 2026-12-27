@@ -35,6 +35,8 @@ const {
   MdFilledTextField,
   MdSubMenu,
   MdFabExtended,
+  MdOutlinedDatePickerField,
+  MdSearch,
   MdList,
   MdListItem,
 } = components;
@@ -49,6 +51,8 @@ const state = reactive({
   carouselRequests: [],
   segment: 0,
   dialog: false,
+  tripSheet: false,
+  nestedDates: { start: '2026-10-05', end: '2026-10-08' },
   auditDialog: false,
   auditShort: false,
   auditTooltip: false,
@@ -101,6 +105,10 @@ window.fixture = { state, mounted, components };
     <MdSideSheet modal v-model="state.side" headline="Side sheet"
       ><p v-for="i in 40" :key="i">Scrollable content {{ i }}</p></MdSideSheet
     >
+    <button id="open-nested" @click="state.tripSheet = true">Open nested sheet</button>
+    <MdSideSheet id="nested-sheet" modal v-model="state.tripSheet" headline="Trip">
+      <MdOutlinedDatePickerField v-model="state.nestedDates" label="Dates" selection-mode="range" picker-variant="modal" />
+    </MdSideSheet>
     <button id="open-audit-dialog" @click="state.auditDialog = true">Open long dialog</button>
     <button id="open-audit-short" @click="state.auditShort = true">Open short dialog</button>
     <MdDialog v-model="state.auditDialog" aria-label="Audit long dialog">
@@ -265,6 +273,10 @@ window.fixture = { state, mounted, components };
         <MdNavigationRail id="surface-rail" variant="expressive" :items="[{ label: 'Home', icon: 'home' }]" aria-label="Surface check" />
         <MdNavigationRail id="expanded-rail" variant="expressive" expanded :items="[{ label: 'Home', icon: 'home' }]" aria-label="Pill check" />
         <MdSideSheet id="surface-sheet" :model-value="true" headline="Surface check" />
+      </section>
+      <section id="two-line" style="width: 300px"><MdSearch two-line supporting-text="Any week · Add guests, pets, and everything else" /></section>
+      <section id="scroll-tabs" style="width: 300px">
+        <MdTabs scrollable activation-mode="manual"><MdPrimaryTab v-for="n in 8" :key="n" icon="star" :label="`Category ${n}`" /></MdTabs>
       </section>
       <section id="date"><MdDatePicker v-model="state.date" :min="state.dateMin" variant="docked" /></section>
     </section>

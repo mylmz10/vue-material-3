@@ -43,6 +43,8 @@ const query = ref('');
 | `placeholder`         | `'Search...'`    | Placeholder text.                            |
 | `disabled / readonly` | `false`          | Prevent editing.                             |
 | `showAvatar`          | `false`          | Display the avatar slot.                     |
+| `supportingText`      | `''`             | Extra text beside the input.                 |
+| `twoLine`             | `false`          | Show the supporting text below the input.    |
 | `trailingLabel`       | `'Voice search'` | Accessible label of the voice-search action. |
 
 ### Events

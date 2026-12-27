@@ -1,24 +1,27 @@
 <template>
   <div class="search-wrapper" :class="$attrs.class" :style="$attrs.style">
-    <div class="search-container">
+    <div class="search-container" :class="{ 'search-container--two-line': twoLine }">
       <button aria-label="Search" class="search-action search-action--leading" type="button" :disabled="disabled" @click="$emit('searchClick')">
         <MdIcon>search</MdIcon>
       </button>
 
-      <input
-        v-bind="getControlAttrs($attrs)"
-        :aria-label="$attrs['aria-label'] || 'Search'"
-        v-model="inputValue"
-        :disabled="disabled"
-        :readonly="readonly"
-        type="text"
-        :placeholder="placeholder"
-        class="search-input"
-        @input="handleInput"
-      />
+      <span class="search-text">
+        <input
+          v-bind="getControlAttrs($attrs)"
+          :aria-describedby="[$attrs['aria-describedby'], twoLine && supportingText ? supportingTextId : ''].filter(Boolean).join(' ') || undefined"
+          :aria-label="$attrs['aria-label'] || 'Search'"
+          v-model="inputValue"
+          :disabled="disabled"
+          :readonly="readonly"
+          type="text"
+          :placeholder="placeholder"
+          class="search-input"
+          @input="handleInput"
+        />
 
-      <span v-if="supportingText" class="supporting-text">
-        {{ supportingText }}
+        <span v-if="supportingText" :id="supportingTextId" class="supporting-text">
+          {{ supportingText }}
+        </span>
       </span>
 
       <div v-if="showAvatar" class="avatar">
@@ -41,7 +44,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import MdIcon from '../icon/MdIcon.vue';
 import { getControlAttrs } from '../field/fieldAttrs';
 defineOptions({ inheritAttrs: false });
@@ -62,6 +65,8 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // Places the supporting text below the input instead of beside it.
+  twoLine: { type: Boolean, default: false },
   showAvatar: {
     type: Boolean,
     default: false,
@@ -71,6 +76,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'searchClick', 'trailingClick']);
 
 const inputValue = ref(props.modelValue);
+const supportingTextId = `md-search-${useId()}-supporting-text`;
 
 watch(
   () => props.modelValue,
@@ -161,8 +167,36 @@ $theme: tokens.md-comp-search-bar-values();
   color: var(--md-search-leading-icon-color);
 }
 
+.search-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.search-container--two-line .search-text {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+
+  .search-input {
+    flex: none;
+    padding-block: 0;
+  }
+
+  .supporting-text {
+    overflow: hidden;
+    padding-inline: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+  }
+}
+
 .search-input {
   flex: 1;
+  min-inline-size: 0;
   border: none;
   outline: none;
   background: transparent;

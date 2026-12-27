@@ -501,6 +501,41 @@ try {
       assert.notEqual(result.surface, result.primary);
       await click('#list-menu-open');
     });
+    await check('a modal date picker inside a modal sheet keeps its actions clickable', async () => {
+      await click('#open-nested');
+      await waitFor('document.querySelector("#nested-sheet")?.open');
+      await waitFor('document.querySelector("#nested-sheet > .md-sheet__panel").getAnimations().every(a => a.playState === "finished")');
+      await click('#nested-sheet [aria-label="Open date range picker"]');
+      await waitFor('document.querySelectorAll("dialog[open]").length === 2');
+      await ev('new Promise(resolve => setTimeout(resolve, 400))');
+      const ok = await ev(`(() => {
+        const button = Array.from(document.querySelectorAll('#nested-sheet dialog[open] button')).find((item) => item.textContent.trim() === 'OK');
+        button.id = 'nested-ok';
+        const r = button.getBoundingClientRect();
+        return r.width > 0 && button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })()`);
+      assert.equal(ok, true);
+      await click('#nested-ok');
+      await waitFor('document.querySelectorAll("dialog[open]").length === 1');
+      await key('Escape');
+      await waitFor('!document.querySelector("dialog[open]")');
+    });
+    await check('two-line search fits its bar and scrollable tabs reveal the focused tab', async () => {
+      const search = await ev(`(() => {
+        const text = document.querySelector('#two-line .supporting-text').getBoundingClientRect();
+        const input = document.querySelector('#two-line input').getBoundingClientRect();
+        const bar = document.querySelector('#two-line .search-container').getBoundingClientRect();
+        return { stacked: text.top >= input.bottom - 1, height: bar.height, inside: text.right <= bar.right && input.right <= bar.right };
+      })()`);
+      assert.deepEqual(search, { stacked: true, height: 56, inside: true });
+      await focus('#scroll-tabs [role=tab]');
+      await key('End');
+      const tabs = await ev(`(() => {
+        const row = document.querySelector('#scroll-tabs .md-tabs').getBoundingClientRect(), tab = document.activeElement.getBoundingClientRect();
+        return { text: document.activeElement.innerText.includes('Category 8'), visible: tab.right <= row.right + 1 && tab.left >= row.left - 1, width: row.width };
+      })()`);
+      assert.deepEqual(tabs, { text: true, visible: true, width: 300 });
+    });
     await check('floating labels align with the field regardless of label length', async () => {
       const inset = await ev(`Array.from(document.querySelectorAll('#long-label .md-field')).map((field) => {
         const label = field.querySelector('.md-field__label'), r = label.getBoundingClientRect();

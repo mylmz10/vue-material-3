@@ -7,6 +7,7 @@ export default {
     modelValue: '',
     placeholder: 'Search trips',
     supportingText: '',
+    twoLine: false,
     showAvatar: false,
   },
 };
@@ -22,6 +23,7 @@ const Template = (args) => ({
       v-model="value"
       :placeholder="args.placeholder"
       :supporting-text="args.supportingText"
+      :two-line="args.twoLine"
       :show-avatar="args.showAvatar"
     />
   </div>`,

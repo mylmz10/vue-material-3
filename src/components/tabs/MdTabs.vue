@@ -1,5 +1,5 @@
 <template>
-  <div class="md-tabs" role="tablist" :aria-label="ariaLabel || undefined" :aria-orientation="orientation" @keydown="onTabListKeydown">
+  <div class="md-tabs" :class="{ 'md-tabs--scrollable': scrollable }" role="tablist" :aria-label="ariaLabel || undefined" :aria-orientation="orientation" @keydown="onTabListKeydown">
     <slot />
   </div>
 </template>
@@ -18,6 +18,8 @@ const props = defineProps({
     default: 'auto',
     validator: (value) => ['auto', 'manual'].includes(value),
   },
+  // Keeps tabs at their natural width and scrolls the row when they do not fit.
+  scrollable: { type: Boolean, default: false },
   loop: {
     type: Boolean,
     default: true,
@@ -382,5 +384,15 @@ defineExpose({
   display: flex;
   flex-wrap: nowrap;
   width: 100%;
+
+  &--scrollable {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+
+    > * {
+      flex: none;
+    }
+  }
 }
 </style>

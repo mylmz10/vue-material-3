@@ -47,4 +47,11 @@ describe('MdSearch', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['']);
     expect(wrapper.emitted('trailingClick')?.at(-1)).toEqual(['close']);
   });
+
+  it('describes the input with supporting text on its second line', () => {
+    const wrapper = mount(MdSearch, { props: { supportingText: 'Any week', twoLine: true }, attrs: { 'aria-describedby': 'hint' } });
+    expect(wrapper.find('.search-container--two-line').exists()).toBe(true);
+    expect(wrapper.get('input').attributes('aria-describedby')).toBe(`hint ${wrapper.get('.supporting-text').attributes('id')}`);
+    expect(mount(MdSearch).get('input').attributes('aria-describedby')).toBeUndefined();
+  });
 });
