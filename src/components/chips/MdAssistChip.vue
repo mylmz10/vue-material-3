@@ -18,10 +18,10 @@
     @blur="emit('blur', $event)"
   >
     <slot />
-    <template #leading-icon>
+    <template v-if="$slots['leading-icon']" #leading-icon>
       <slot name="leading-icon" />
     </template>
-    <template #trailing-icon>
+    <template v-if="$slots['trailing-icon']" #trailing-icon>
       <slot name="trailing-icon" />
     </template>
   </MdChip>

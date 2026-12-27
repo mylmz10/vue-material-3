@@ -276,10 +276,13 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   display: inline-flex;
   gap: 8px;
   height: var(--md-chip-outer-height);
+  // Keep the negative z-index background above the page behind the chip.
+  isolation: isolate;
+  justify-content: center;
   min-width: 48px;
   outline: none;
   overflow: hidden;
-  padding: 0 12px;
+  padding: 0 16px;
   position: relative;
   text-decoration: none;
   vertical-align: middle;
@@ -318,10 +321,12 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &__leading {
+    margin-inline-start: -8px;
     color: var(--md-chip-leading-icon-color);
   }
 
   &__trailing {
+    margin-inline-end: -8px;
     color: var(--md-chip-trailing-icon-color);
   }
 
@@ -359,7 +364,7 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     display: inline-flex;
     justify-content: center;
     margin-block: calc(var(--md-chip-inset) * -1);
-    margin-inline-end: -12px;
+    margin-inline-end: -16px;
     padding: 0;
     inline-size: var(--md-chip-outer-height);
     block-size: var(--md-chip-outer-height);
@@ -523,6 +528,8 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     );
 
     &.md-chip--selected {
+      --md-chip-outline-width: #{map.get($filter-theme, flat-selected-outline-width)};
+
       .md-ripple {
         --md-ripple-hover-state-layer-color: #{map.get($filter-theme, selected-hover-state-layer-color)};
         --md-ripple-focus-state-layer-color: #{map.get($filter-theme, selected-focus-state-layer-color)};
@@ -567,6 +574,8 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     );
 
     &.md-chip--selected {
+      --md-chip-outline-width: #{map.get($input-theme, selected-outline-width)};
+
       .md-ripple {
         --md-ripple-hover-state-layer-color: #{map.get($input-theme, selected-hover-state-layer-color)};
         --md-ripple-focus-state-layer-color: #{map.get($input-theme, selected-focus-state-layer-color)};

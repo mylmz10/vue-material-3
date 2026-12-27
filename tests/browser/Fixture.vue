@@ -21,6 +21,7 @@ const {
   MdPrimaryTab,
   MdSlider,
   MdChipSet,
+  MdFilterChip,
   MdInputChip,
   MdDatePicker,
   MdOutlinedTextField,
@@ -274,6 +275,7 @@ window.fixture = { state, mounted, components };
         <MdNavigationRail id="expanded-rail" variant="expressive" expanded :items="[{ label: 'Home', icon: 'home' }]" aria-label="Pill check" />
         <MdSideSheet id="surface-sheet" :model-value="true" headline="Surface check" />
       </section>
+      <section id="filter-chip" style="padding: 8px; background: rgb(255, 255, 255)"><MdFilterChip selected label="Selected" /></section>
       <section id="two-line" style="width: 300px"><MdSearch two-line supporting-text="Any week · Add guests, pets, and everything else" /></section>
       <section id="scroll-tabs" style="width: 300px">
         <MdTabs scrollable activation-mode="manual"><MdPrimaryTab v-for="n in 8" :key="n" icon="star" :label="`Category ${n}`" /></MdTabs>

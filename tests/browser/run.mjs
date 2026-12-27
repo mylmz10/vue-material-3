@@ -520,6 +520,27 @@ try {
       await key('Escape');
       await waitFor('!document.querySelector("dialog[open]")');
     });
+    await check('a selected filter chip paints its container above the page background', async () => {
+      const chip = await ev(`(() => {
+        const chip = document.querySelector('#filter-chip .md-chip');
+        chip.scrollIntoView({ block: 'center' });
+        const r = chip.getBoundingClientRect();
+        return { x: r.x + scrollX, y: r.y + scrollY + r.height / 2 - 12, width: r.width, height: 24, check: !!chip.querySelector('.md-chip__leading .md-icon') };
+      })()`);
+      assert.equal(chip.check, true);
+      const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: chip.x, y: chip.y, width: chip.width, height: chip.height, scale: 1 } });
+      // Sample the empty strip near the top edge, left of the label.
+      const pixel = await ev(`(async () => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,${data}';
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return Array.from(context.getImageData(image.width / 2, 2, 1, 1).data).slice(0, 3);
+      })()`);
+      assert.notDeepEqual(pixel, [255, 255, 255]);
+    });
     await check('two-line search fits its bar and scrollable tabs reveal the focused tab', async () => {
       const search = await ev(`(() => {
         const text = document.querySelector('#two-line .supporting-text').getBoundingClientRect();
