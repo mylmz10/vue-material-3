@@ -76,17 +76,69 @@ const value = ref('2026-03-14');
 
 ### Props
 
-| Prop             | Default    | Description                                             |
-| ---------------- | ---------- | ------------------------------------------------------- |
-| `modelValue`     | `null`     | ISO date string; `{ start, end }` for a range.          |
-| `open`           | `false`    | Standalone picker visibility; bind with `v-model:open`. |
-| `selectionMode`  | `'single'` | Standalone picker: `single` or `range`.                 |
-| `variant`        | `'modal'`  | Standalone picker: `modal` or `docked`.                 |
-| `pickerVariant`  | `'docked'` | Field wrapper picker presentation.                      |
-| `min / max`      | `''`       | ISO date bounds.                                        |
-| `isDateDisabled` | `null`     | Function that excludes dates.                           |
+| Prop                       | Default           | Description                                                                 |
+| -------------------------- | ----------------- | --------------------------------------------------------------------------- |
+| `modelValue`               | `null`            | ISO date string; `{ start, end }` for a range.                              |
+| `open`                     | `false`           | Standalone picker visibility; bind with `v-model:open`.                     |
+| `selectionMode`            | `'single'`        | Standalone picker: `single` or `range`.                                     |
+| `variant`                  | `'modal'`         | Standalone picker: `modal` or `docked`.                                     |
+| `pickerVariant`            | `'docked'`        | Field wrapper picker presentation.                                          |
+| `min / max`                | `''`              | ISO date bounds.                                                            |
+| `isDateDisabled`           | `null`            | Function that receives an ISO date string and returns `true` to exclude it. |
+| `locale`                   | `'en-US'`         | Locale of month, weekday, and date names.                                   |
+| `labels`                   | `{}`              | Replaces fixed texts; see [Translate the texts](#translate-the-texts).      |
+| `cancelText / confirmText` | `'Cancel' / 'OK'` | Dialog buttons.                                                             |
 
 Use `min` and `max` to limit month and year navigation. Within those bounds, you can browse months and years that contain only disabled dates. The `isDateDisabled` callback still prevents selecting those dates.
+
+### Translate the texts
+
+`locale` translates names of months and days. The remaining texts are in `labels`. Pass only the keys you want to replace.
+
+```vue
+<MdOutlinedDatePickerField
+  v-model="date"
+  locale="tr-TR"
+  label="Tarih"
+  display-format="DD.MM.YYYY"
+  cancel-text="Vazgeç"
+  confirm-text="Tamam"
+  :labels="{ selectDate: 'Tarih seçin', openPicker: 'Tarih seçiciyi aç', today: 'Bugün' }"
+/>
+```
+
+| Key                | Default                  |
+| ------------------ | ------------------------ |
+| `selectDate`       | Select date              |
+| `selectDates`      | Select dates             |
+| `noDateSelected`   | No date selected         |
+| `enterDates`       | Enter dates              |
+| `date`             | Date                     |
+| `dates`            | Dates                    |
+| `dateRange`        | Date range               |
+| `invalidDate`      | Enter a valid date       |
+| `invalidDateRange` | Enter a valid date range |
+| `openPicker`       | Open date picker         |
+| `openRangePicker`  | Open date range picker   |
+| `switchToInput`    | Switch to text input     |
+| `switchToCalendar` | Switch to calendar view  |
+| `previousMonth`    | Previous month           |
+| `nextMonth`        | Next month               |
+| `previousYear`     | Previous year            |
+| `nextYear`         | Next year                |
+| `months`           | Months                   |
+| `years`            | Years                    |
+| `calendar`         | Calendar                 |
+| `today`            | Today                    |
+| `selected`         | Selected                 |
+| `startDate`        | Start date               |
+| `endDate`          | End date                 |
+| `startAndEndDate`  | Start and end date       |
+| `inRange`          | In selected range        |
+| `unavailable`      | Unavailable              |
+| `outsideMonth`     | Outside current month    |
+
+The first day of the week and typed month names use [Day.js](https://day.js.org/docs/en/i18n/i18n) locale data. English and Turkish are included. Import others once in your application, for example `import 'dayjs/locale/de'`.
 
 ### Events
 

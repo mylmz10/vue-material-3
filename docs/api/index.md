@@ -57,7 +57,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 
 Use kebab-case attributes in templates (`supporting-text`) for camelCase props (`supportingText`). Components with a `modelValue` prop use `v-model`; named models include `v-model:selected` on icon buttons and chips, and `v-model:open` on standalone date/time pickers.
 
-Selection shapes vary: navigation and tabs use indices, selects use option values, and range sliders emit `{ valueStart, valueEnd }`. The navigation drawer uses `:opened` and `@change` rather than `v-model`. See each reference for its exact contract.
+Selection shapes vary: navigation, tabs, and segmented buttons use an item's `value` or, without one, its index; selects use option values; and range sliders emit `{ valueStart, valueEnd }`. See each reference for its exact contract.
 
 ### Events and slots
 

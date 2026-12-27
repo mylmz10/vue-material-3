@@ -48,15 +48,14 @@ $theme: tokens.md-comp-filled-text-field-values();
     #{$this}__outline {
       border-style: solid;
       border-color: var(--md-filled-field-active-indicator-color);
-      border-left: none;
-      border-right: none;
+      border-inline: none;
       border-top: none;
       border-bottom-width: map.get($theme, active-indicator-height);
       border-radius: map.get($theme, container-shape);
       width: 100%;
       height: 100%;
       position: absolute;
-      left: 0;
+      inset-inline-start: 0;
       top: 0;
       box-sizing: border-box;
     }

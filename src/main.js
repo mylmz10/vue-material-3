@@ -63,3 +63,16 @@ export { default as MdTopAppBar } from './components/top-app-bar/MdTopAppBar.vue
 export { default as MdCarousel } from './components/carousel/MdCarousel.vue';
 export { default as MdBottomSheet } from './components/bottom-sheet/MdBottomSheet.vue';
 export { default as MdSideSheet } from './components/side-sheet/MdSideSheet.vue';
+
+// Last, so these rules follow every component's own.
+import './styles/forced-colors/forced-colors.scss';
+
+/** @typedef {import('./types').ItemValue} ItemValue */
+/** @typedef {import('./types').NavigationItem} NavigationItem */
+/** @typedef {import('./types').SegmentedButtonItem} SegmentedButtonItem */
+/** @typedef {import('./types').CarouselItem} CarouselItem */
+/** @typedef {import('./types').TopAppBarAction} TopAppBarAction */
+/** @typedef {import('./types').DateRange} DateRange */
+/** @typedef {import('./types').SliderRange} SliderRange */
+/** @typedef {import('./types').DatePickerLabels} DatePickerLabels */
+/** @typedef {import('./types').TimePickerLabels} TimePickerLabels */

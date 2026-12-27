@@ -1,7 +1,7 @@
 <template>
   <div class="search-wrapper" :class="$attrs.class" :style="$attrs.style">
     <div class="search-container" :class="{ 'search-container--two-line': twoLine }">
-      <button aria-label="Search" class="search-action search-action--leading" type="button" :disabled="disabled" @click="$emit('searchClick')">
+      <button :aria-label="searchLabel" class="search-action search-action--leading" type="button" :disabled="disabled" @click="$emit('searchClick')">
         <MdIcon>search</MdIcon>
       </button>
 
@@ -54,6 +54,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
   disabled: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
+  searchLabel: { type: String, default: 'Search' },
   trailingLabel: { type: String, default: 'Voice search' },
   // An empty icon leaves only the clear button, shown while there is text.
   trailingIcon: { type: String, default: 'mic' },
@@ -116,6 +117,7 @@ const handleTrailingClick = () => {
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-search-bar-values();
 
@@ -155,6 +157,10 @@ $theme: tokens.md-comp-search-bar-values();
   color: var(--md-search-trailing-icon-color);
   cursor: pointer;
   flex: 0 0 auto;
+
+  &:focus-visible {
+    @include focus.ring(-3px);
+  }
 
   .material-symbols-outlined {
     font-size: 24px;

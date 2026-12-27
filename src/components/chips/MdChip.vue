@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, inject, ref, useSlots, watch } from 'vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdRipple from '../ripple/MdRipple.vue';
@@ -87,7 +88,7 @@ const props = defineProps({
   trailingIcon: { type: String, default: '' },
   value: { type: [String, Number, Boolean, Object], default: undefined },
   variant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'assist' | 'filter' | 'input' | 'suggestion'>} */ (String),
     default: 'filter',
     validator: (value) => ['assist', 'filter', 'input', 'suggestion'].includes(value),
   },
@@ -204,7 +205,7 @@ const handleKeydown = (event) => {
       return;
     }
 
-    const rtl = getComputedStyle(chipEl.value).direction === 'rtl';
+    const rtl = isRtl(chipEl.value);
     const toRemove = event.target === chipEl.value && event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
     const toPrimary = event.target === removeEl.value && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
     if (toRemove || toPrimary) {
@@ -236,6 +237,7 @@ const handleKeydown = (event) => {
 @use '../elevation/elevation';
 @use '../ripple/ripple';
 @use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $assist-theme: tokens.md-comp-assist-chip-values(theme.dependencies());
 $filter-theme: tokens.md-comp-filter-chip-values(theme.dependencies());
@@ -286,6 +288,10 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   position: relative;
   text-decoration: none;
   vertical-align: middle;
+
+  &:focus-visible {
+    @include focus.ring(-1px);
+  }
 
   > .md-ripple {
     inset-block: var(--md-chip-inset);

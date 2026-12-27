@@ -63,13 +63,39 @@ const value = ref('07:00');
 
 ### Props
 
-| Prop         | Default   | Description                                             |
-| ------------ | --------- | ------------------------------------------------------- |
-| `modelValue` | `null`    | Time string in `HH:mm` format.                          |
-| `open`       | `false`   | Standalone picker visibility; bind with `v-model:open`. |
-| `entryMode`  | `'dial'`  | `dial` or `input` entry.                                |
-| `hourCycle`  | `12`      | 12- or 24-hour display.                                 |
-| `locale`     | `'en-US'` | Locale used to format labels.                           |
+| Prop                       | Default           | Description                                                            |
+| -------------------------- | ----------------- | ---------------------------------------------------------------------- |
+| `modelValue`               | `null`            | Time string in `HH:mm` format.                                         |
+| `open`                     | `false`           | Standalone picker visibility; bind with `v-model:open`.                |
+| `entryMode`                | `'dial'`          | `dial` or `input` entry.                                               |
+| `hourCycle`                | `12`              | 12- or 24-hour display.                                                |
+| `locale`                   | `'en-US'`         | Locale of the displayed time and AM/PM.                                |
+| `labels`                   | `{}`              | Replaces fixed texts; see [Translate the texts](#translate-the-texts). |
+| `cancelText / confirmText` | `'Cancel' / 'OK'` | Dialog buttons.                                                        |
+
+### Translate the texts
+
+Pass only the keys you want to replace.
+
+```vue
+<MdOutlinedTimePickerField v-model="time" locale="tr-TR" label="Saat" :hour-cycle="24" :labels="{ selectTime: 'Saat seçin', hour: 'Saat', minute: 'Dakika' }" />
+```
+
+| Key              | Default                   |
+| ---------------- | ------------------------- |
+| `selectTime`     | Select time               |
+| `enterTime`      | Enter time                |
+| `time`           | Time                      |
+| `hour`           | Hour                      |
+| `minute`         | Minute                    |
+| `period`         | Period                    |
+| `selectHour`     | Select hour               |
+| `selectMinute`   | Select minute             |
+| `selectedHour`   | `Selected hour {value}`   |
+| `selectedMinute` | `Selected minute {value}` |
+| `openPicker`     | Open time picker          |
+| `switchToInput`  | Switch to text input mode |
+| `switchToDial`   | Switch to dial mode       |
 
 ### Events
 

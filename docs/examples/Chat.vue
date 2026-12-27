@@ -188,9 +188,9 @@ const initials = (name) =>
       </div>
     </main>
 
-    <nav class="chat__bar" aria-label="Conversations">
-      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="selectDestination" />
-    </nav>
+    <div class="chat__bar">
+      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="selectDestination" aria-label="Conversations" />
+    </div>
   </div>
 </template>
 
@@ -401,7 +401,8 @@ const initials = (name) =>
 
   .chat__panes {
     gap: 16px;
-    padding: 16px 16px 16px 0;
+    padding-block: 16px;
+    padding-inline: 0 16px;
   }
 
   .chat__pane {

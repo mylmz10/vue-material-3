@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { launchChrome } from './chrome.mjs';
+import { startFixtureServer, stopFixtureServer } from './server.mjs';
+
+const output = path.resolve('test-results/browser');
+await mkdir(output, { recursive: true });
+const server = await startFixtureServer();
+let browser;
+try {
+  browser = await launchChrome();
+  const { command, evaluate: ev, waitFor, key, click } = browser;
+  await command('Emulation.setDeviceMetricsOverride', { width: 1000, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await command('Page.navigate', { url: `${server.resolvedUrls.local[0]}tests/browser/accessibility.html` });
+  await waitFor('!!window.fixture && !!document.querySelector("#date button")');
+  // Every state is compared at rest.
+  await ev(`(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }'; document.head.append(s); })()`);
+  await ev('document.fonts.ready.then(() => true)');
+  const frame = () => ev('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  const screenshot = async (name) => {
+    const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    await writeFile(path.join(output, `${name}.png`), Buffer.from(shot.data, 'base64'));
+  };
+  const failures = [];
+  const check = async (name, test) => {
+    try {
+      await test();
+      console.log(`PASS ${name}`);
+    } catch (error) {
+      failures.push(name);
+      console.log(`FAIL ${name}\n${error.message}`);
+    }
+  };
+
+  await check('keyboard focus draws a 3:1 ring on every control', async () => {
+    for (const dark of [false, true]) {
+      await ev(`document.documentElement.classList.toggle('dark', ${dark}); document.activeElement.blur(); window.getSelection().removeAllRanges(); window.scrollTo(0, 0)`);
+      await ev(`(() => { const start = document.createElement('button'); start.id = 'start'; document.body.prepend(start); start.focus(); })()`);
+      const seen = [];
+      for (let i = 0; i < 90; i++) {
+        await key('Tab');
+        const result = await ev(`(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body || el.id === 'start' || el.id === 'menu-open' || !el.closest('section')) return null;
+          const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+          const luminance = (color) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = color; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0); };
+          // A thumb's style cannot be computed, so read the rule that Chrome accepted for it.
+          if (el.type === 'range') {
+            const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules));
+            const rule = rules.find((item) => item.selectorText?.endsWith(':focus-visible::-webkit-slider-thumb') && el.matches(item.selectorText.split('::')[0]));
+            return { section: el.closest('section').id, name: 'thumb', style: /outline: 3px solid var\\(--md-focus-ring-color, var\\(--md-sys-color-secondary/.test(rule?.cssText) ? 'solid' : rule?.cssText, width: 3, contrast: 3 };
+          }
+          const host = ['checkbox', 'radio'].includes(el.type) ? el.parentElement : el;
+          const style = getComputedStyle(host);
+          const a = luminance(style.outlineColor), b = luminance(getComputedStyle(document.body).backgroundColor);
+          return { section: el.closest('section').id, name: el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30) || el.className, field: el.matches('input:not([type=checkbox], [type=radio], [type=range]), [role=combobox]'), style: style.outlineStyle, width: parseFloat(style.outlineWidth), contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+        })()`);
+        if (!result) {
+          if (seen.length > 5 && (await ev('!document.activeElement.closest("section")'))) break;
+          continue;
+        }
+        seen.push(result);
+      }
+      await ev(`document.querySelector('#start').remove()`);
+      const sections = new Set(seen.map((item) => item.section));
+      for (const section of ['buttons', 'icon-buttons', 'fabs', 'selection', 'slider', 'range', 'chips', 'tabs', 'bar', 'rail', 'segmented', 'list', 'card', 'date', 'search', 'app-bar', 'select'])
+        assert.ok(sections.has(section), `${section} was not reached`);
+      // Text fields show focus through their own 3px outline.
+      const bad = seen.filter((item) => !item.field && !(item.style === 'solid' && item.width === 3 && item.contrast >= 3));
+      assert.deepEqual(bad, []);
+    }
+    await ev(`document.documentElement.classList.remove('dark')`);
+  });
+
+  // Distances from the leading edge and the leading/trailing box edges. They are equal in both directions when a layout mirrors.
+  const measure = (selector = '.mirror') =>
+    ev(`Array.from(document.querySelectorAll(${JSON.stringify(selector)})).map((section) => {
+      const bounds = section.getBoundingClientRect();
+      const rtl = document.documentElement.dir === 'rtl';
+      return Array.from(section.querySelectorAll('*')).filter((el) => el.getClientRects().length && !el.closest('.md-ripple') && !el.closest('svg')).map((el) => {
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el), [start, end] = rtl ? ['Right', 'Left'] : ['Left', 'Right'];
+        return { name: section.id + ' ' + el.tagName + '.' + el.className, leading: Math.round(rtl ? bounds.right - r.right : r.left - bounds.left), width: Math.round(r.width),
+          edges: ['border' + start + 'Width', 'border' + end + 'Width', 'padding' + start, 'padding' + end, 'borderTop' + start + 'Radius', 'borderTop' + end + 'Radius', 'borderBottom' + start + 'Radius', 'borderBottom' + end + 'Radius'].map((key) => s[key]).join(' ') };
+      });
+    }).flat()`);
+  const notMirrored = (ltr, rtl) => ltr.map((item, index) => ({ ltr: item, rtl: rtl[index] })).filter((pair) => Math.abs(pair.ltr.leading - pair.rtl.leading) > 1 || pair.ltr.edges !== pair.rtl.edges);
+
+  await check('right-to-left mirrors every element and its edges', async () => {
+    const ltr = await measure();
+    await ev('document.documentElement.dir = "rtl"');
+    await frame();
+    const rtl = await measure();
+    await screenshot('accessibility-rtl');
+    assert.equal(rtl.length, ltr.length);
+    assert.ok(ltr.length > 100);
+    assert.deepEqual(notMirrored(ltr, rtl), []);
+  });
+
+  await check('right-to-left mirrors open pickers, sheets, menus and snackbars', async () => {
+    const surfaces = [
+      ['dateOpen', '.md-date-picker-dialog__container'],
+      ['sheet', 'dialog[open] .md-modal__container'],
+      ['bottomSheet', 'dialog[open] .md-modal__container'],
+      ['snackbar', '.md-snackbar'],
+      ['menu', '#menu .md-menu__content'],
+    ];
+    const bad = {};
+    for (const [name, selector] of surfaces) {
+      const sizes = [];
+      for (const dir of ['ltr', 'rtl']) {
+        await ev(`document.documentElement.dir = '${dir}'`);
+        if (name === 'menu') await click('#menu-open');
+        else await ev(`window.fixture.state.${name} = true`);
+        await waitFor(`document.querySelector('${selector}')?.getBoundingClientRect().width > 0`);
+        await frame();
+        sizes.push(await measure(selector));
+        if (name === 'menu') await key('Escape');
+        else await ev(`window.fixture.state.${name} = false`);
+        await waitFor(`!(document.querySelector('${selector}')?.getClientRects().length)`);
+      }
+      assert.ok(sizes[0].length > 1 && sizes[0].length === sizes[1].length, `${name}: ${sizes.map((size) => size.length)}`);
+      const different = notMirrored(...sizes);
+      if (different.length) bad[name] = different;
+    }
+    assert.deepEqual(bad, {});
+  });
+
+  await check('right-to-left slider follows the native thumb, for drawing and for picking a thumb', async () => {
+    const track = await ev(
+      `(() => { const s = document.querySelector('#range .md-slider').getBoundingClientRect(), a = document.querySelector('#range .md-slider__track--active').getBoundingClientRect(); return { start: (s.right - a.right) / s.width, end: (s.right - a.left) / s.width }; })()`
+    );
+    assert.ok(Math.abs(track.start - 0.2) < 0.02 && Math.abs(track.end - 0.6) < 0.02, JSON.stringify(track));
+    await ev(`document.querySelector('#range').scrollIntoView({ block: 'center' })`);
+    const s = await ev(`(() => { const r = document.querySelector('#range input').getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, y: r.top + r.height / 2 }; })()`);
+    const x = s.right - s.width * 0.1;
+    await command('Input.dispatchMouseEvent', { type: 'mousePressed', x, y: s.y, button: 'left', clickCount: 1 });
+    await command('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y: s.y, button: 'left', clickCount: 1 });
+    await waitFor('window.fixture.state.range.valueStart < 15');
+    assert.equal(await ev('window.fixture.state.range.valueEnd'), 60);
+    await ev('window.fixture.state.range = { valueStart: 20, valueEnd: 60 }');
+  });
+
+  await check('right-to-left arrow keys move the way they point', async () => {
+    await ev(`document.querySelector('#tabs [role=tab]').focus()`);
+    await key('ArrowLeft');
+    await waitFor('window.fixture.state.tab === 1');
+    await ev(`document.querySelector('#date [data-iso="2026-10-15"]').focus()`);
+    await key('ArrowLeft');
+    await waitFor(`document.activeElement.dataset.iso === '2026-10-16'`);
+    await click('#menu-open');
+    await waitFor(`document.activeElement.textContent.includes('First')`);
+    const anchor = await ev(
+      `(() => { const a = document.querySelector('#menu .md-menu__activator').getBoundingClientRect(), m = document.querySelector('#menu .md-menu__content').getBoundingClientRect(); return a.right - m.right; })()`
+    );
+    assert.ok(Math.abs(anchor) < 2, String(anchor));
+    await key('ArrowDown');
+    await key('ArrowLeft');
+    await waitFor(`document.activeElement.textContent.includes('Nested')`);
+    assert.ok(await ev(`document.activeElement.getBoundingClientRect().right < document.querySelector('.md-sub-menu__trigger').getBoundingClientRect().left + 20`));
+    await key('ArrowRight');
+    await waitFor(`document.activeElement.matches('.md-sub-menu__trigger')`);
+    await key('Escape');
+    await ev('window.fixture.state.timeOpen = true');
+    await waitFor('!!document.querySelector("dialog[open] .md-time-picker__display-row")');
+    const hours = await ev(
+      `Array.from(document.querySelectorAll('dialog[open] .md-time-picker__time-selector, dialog[open] .md-time-picker__time-field')).map((el) => el.getBoundingClientRect().left)`
+    );
+    assert.ok(hours[0] < hours[1], 'hours come before minutes');
+    await ev('window.fixture.state.timeOpen = false');
+    await waitFor('!document.querySelector("dialog[open]")');
+    await ev('document.documentElement.dir = "ltr"; window.fixture.state.tab = 0');
+  });
+
+  await check('dialogs use their container color without a tint', async () => {
+    await ev('window.fixture.state.dialog = true');
+    await waitFor('!!document.querySelector("dialog[open]")');
+    assert.equal(
+      await ev(
+        `(() => { const p = document.createElement('i'); p.style.color = 'var(--md-sys-color-surface-container-high)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c === getComputedStyle(document.querySelector('dialog[open] .md-modal__container')).backgroundColor && !document.querySelector('.md-elevation-overlay'); })()`
+      ),
+      true
+    );
+    await key('Escape');
+    await waitFor('!document.querySelector("dialog[open]")');
+  });
+
+  await check('high contrast keeps selection and boundaries visible', async () => {
+    await command('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+    await frame();
+    await screenshot('accessibility-forced-colors');
+    const result = await ev(`(() => {
+      const probe = document.createElement('i'); probe.style.cssText = 'forced-color-adjust:none;background:Highlight;color:HighlightText'; document.body.append(probe);
+      const highlight = getComputedStyle(probe).backgroundColor, text = getComputedStyle(probe).color; probe.remove();
+      const background = (selector, pseudo) => { const el = document.querySelector(selector); return el ? getComputedStyle(el, pseudo).backgroundColor : 'missing'; };
+      const selected = ['.md-navigation-tab--selected .md-navigation-tab__active-indicator', '.md-navigation-rail__destination--selected .md-navigation-rail__indicator', '.md-primary-tab--selected .md-primary-tab__indicator', '.md-secondary-tab--selected .md-secondary-tab__indicator', '.md-segmented-button--selected', '.md-list-item--selected', '.md-chip--selected .md-chip__background', '.md-checkbox--checked .md-checkbox__background', '.md-radio--checked .md-radio__inner-circle', '.md-switch--checked .md-switch__track', '.md-slider__track--active', '.md-linear-progress-indicator__indicator', '.md-date-picker-date-table__date-item--selected'];
+      const labels = ['.md-segmented-button--selected .md-segmented-button__label', '.md-list-item--selected .md-list-item__label-text', '.md-chip--selected .md-chip__text', '.md-navigation-tab--selected .md-icon'];
+      const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-date-picker'];
+      return {
+        selected: selected.filter((s) => background(s) !== highlight),
+        labels: labels.filter((s) => getComputedStyle(document.querySelector(s) || document.body).color !== text),
+        bounded: bounded.filter((s) => parseFloat(getComputedStyle(document.querySelector(s) || document.body).borderTopWidth) < 1),
+        plain: ['.md-segmented-button:not(.md-segmented-button--selected)', '.md-list-item:not(.md-list-item--selected)'].filter((s) => background(s) === highlight),
+      };
+    })()`);
+    assert.deepEqual(result, { selected: [], labels: [], bounded: [], plain: [] });
+  });
+
+  if (failures.length) {
+    process.exitCode = 1;
+    console.log(`${failures.length} accessibility check(s) failed`);
+  }
+} finally {
+  await browser?.close();
+  await stopFixtureServer(server);
+}

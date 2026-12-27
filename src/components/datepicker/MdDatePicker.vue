@@ -1,12 +1,9 @@
 <template>
-  <div
-    v-if="isDocked"
-    class="md-date-picker md-date-picker--docked"
-    @keydown="handleCalendarKeydown"
-  >
+  <div v-if="isDocked" class="md-date-picker md-date-picker--docked" @keydown="handleCalendarKeydown">
     <MdDatePickerHeader
       variant="docked"
       :locale="locale"
+      :labels="labels"
       :month="displayedMonth"
       :year="displayedYear"
       :view-mode="viewMode"
@@ -24,27 +21,16 @@
 
     <div ref="bodyEl" class="md-date-picker__body">
       <transition name="fade-grow" mode="out-in">
-        <MdDatePickerList
-          v-if="viewMode === 'months'"
-          key="months"
-          aria-label="Months"
-          :items="monthItems"
-          @select="selectMonth"
-        />
-        <MdDatePickerList
-          v-else-if="viewMode === 'years'"
-          key="years"
-          aria-label="Years"
-          :items="yearItems"
-          @select="selectYear"
-        />
+        <MdDatePickerList v-if="viewMode === 'months'" key="months" :aria-label="text.months" :items="monthItems" @select="selectMonth" />
+        <MdDatePickerList v-else-if="viewMode === 'years'" key="years" :aria-label="text.years" :items="yearItems" @select="selectYear" />
         <div v-else key="days" ref="calendarViewEl" class="md-date-picker__calendar-view">
           <transition :name="monthTransitionName" mode="out-in">
             <MdDatePickerDateTable
               :key="calendarKey"
-              aria-label="Calendar"
+              :aria-label="text.calendar"
               :days="calendarDays"
               :locale="locale"
+              :labels="labels"
               @select="selectDay"
               @focus-date="setFocusedIso"
               @hover-date="setHoveredRangeEndIso"
@@ -53,8 +39,6 @@
         </div>
       </transition>
     </div>
-
-    <MdElevationOverlay />
   </div>
 
   <MdDialog
@@ -81,6 +65,7 @@
           class="md-date-picker__modal-toggle"
           type="button"
           :icon="viewMode === 'input' ? 'calendar_month' : 'edit'"
+          :aria-label="viewMode === 'input' ? text.switchToCalendar : text.switchToInput"
           @click="toggleEntryMode"
         />
       </div>
@@ -102,12 +87,7 @@
               @keydown="handleInputKeydown"
             >
               <template #end>
-                <button
-                  type="button"
-                  class="md-date-picker__field-icon-button"
-                  aria-label="Switch to calendar view"
-                  @click.stop="setViewMode('day')"
-                >
+                <button type="button" class="md-date-picker__field-icon-button" :aria-label="text.switchToCalendar" @click.stop="setViewMode('day')">
                   <MdIcon>calendar_month</MdIcon>
                 </button>
               </template>
@@ -118,6 +98,7 @@
             <MdDatePickerHeader
               variant="modal"
               :locale="locale"
+              :labels="labels"
               :month="displayedMonth"
               :year="displayedYear"
               :view-mode="viewMode"
@@ -130,21 +111,16 @@
             />
 
             <transition name="fade-grow" mode="out-in">
-              <MdDatePickerYearGrid
-                v-if="viewMode === 'years'"
-                key="modal-years"
-                aria-label="Years"
-                :items="yearItems"
-                @select="selectYear"
-              />
+              <MdDatePickerYearGrid v-if="viewMode === 'years'" key="modal-years" :aria-label="text.years" :items="yearItems" @select="selectYear" />
               <div v-else-if="viewMode === 'months'" key="modal-months">
-                <MdDatePickerList aria-label="Months" :items="monthItems" @select="selectMonth" />
+                <MdDatePickerList :aria-label="text.months" :items="monthItems" @select="selectMonth" />
               </div>
               <div v-else key="modal-days" ref="calendarViewEl" class="md-date-picker__calendar-view">
                 <transition :name="monthTransitionName" mode="out-in">
                   <MdDatePickerDateTable
                     :key="calendarKey"
-                    aria-label="Calendar"
+                    :aria-label="text.calendar"
+                    :labels="labels"
                     :days="calendarDays"
                     :locale="locale"
                     @select="selectDay"
@@ -169,9 +145,10 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, nextTick, ref, watch } from 'vue';
+import { DATE_PICKER_LABELS } from './datePickerLabels';
 import MdDialog from '../dialog/MdDialog.vue';
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdIconButton from '../icon-button/MdIconButton.vue';
 import MdOutlinedTextField from '../text-field/MdOutlinedTextField.vue';
@@ -220,7 +197,7 @@ const props = defineProps({
     default: DEFAULT_DISPLAY_FORMAT,
   },
   entryMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'calendar' | 'input'>} */ (String),
     default: 'calendar',
   },
   format: {
@@ -228,8 +205,13 @@ const props = defineProps({
     default: '',
   },
   isDateDisabled: {
-    type: Function,
+    type: /** @type {import('vue').PropType<((isoDate: string) => boolean) | null>} */ (Function),
     default: null,
+  },
+  // Replaces any of the fixed texts, for example `{ selectDate: 'Tarih seçin' }`.
+  labels: {
+    type: /** @type {import('vue').PropType<Partial<import('../../types').DatePickerLabels>>} */ (Object),
+    default: () => ({}),
   },
   locale: {
     type: String,
@@ -244,7 +226,7 @@ const props = defineProps({
     default: '',
   },
   modelValue: {
-    type: [String, Object],
+    type: /** @type {import('vue').PropType<string | import('../../types').DateRange | null>} */ ([String, Object]),
     default: null,
   },
   open: {
@@ -252,7 +234,7 @@ const props = defineProps({
     default: false,
   },
   selectionMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'single' | 'range'>} */ (String),
     default: 'single',
   },
   supportingText: {
@@ -260,21 +242,22 @@ const props = defineProps({
     default: '',
   },
   variant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'modal' | 'docked'>} */ (String),
     default: 'modal',
   },
 });
 
 const emit = defineEmits(['cancel', 'confirm', 'invalid-input', 'month-change', 'update:modelValue', 'update:open', 'view-change', 'year-change']);
 
+const text = computed(() => ({ ...DATE_PICKER_LABELS, ...props.labels }));
 const isDocked = computed(() => props.variant === 'docked');
 const isRangeSelection = computed(() => props.selectionMode === 'range');
 const localeKey = computed(() => resolveDayjsLocale(props.locale));
 const effectiveDisplayFormat = computed(() => props.format || props.displayFormat || DEFAULT_DISPLAY_FORMAT);
-const resolvedSupportingText = computed(() => props.supportingText || (isRangeSelection.value ? 'Select dates' : 'Select date'));
-const inputLabel = computed(() => (isRangeSelection.value ? 'Date range' : 'Date'));
+const resolvedSupportingText = computed(() => props.supportingText || (isRangeSelection.value ? text.value.selectDates : text.value.selectDate));
+const inputLabel = computed(() => (isRangeSelection.value ? text.value.dateRange : text.value.date));
 const inputSupportingText = computed(() => (isRangeSelection.value ? `${effectiveDisplayFormat.value} - ${effectiveDisplayFormat.value}` : effectiveDisplayFormat.value));
-const inputErrorText = computed(() => (isRangeSelection.value ? 'Enter a valid date range' : 'Enter a valid date'));
+const inputErrorText = computed(() => (isRangeSelection.value ? text.value.invalidDateRange : text.value.invalidDate));
 const constraints = computed(() => ({
   min: props.min,
   max: props.max,
@@ -345,33 +328,39 @@ const monthTransitionName = computed(() => (isReversing.value ? 'fade-slide-left
 const headlineText = computed(() => {
   if (isRangeSelection.value) {
     if (draftRange.value.start || draftRange.value.end) {
-      return formatRangeHeadlineDate(draftRange.value, props.locale);
+      return formatRangeHeadlineDate(draftRange.value, props.locale, text.value.enterDates);
     }
 
-    return formatRangeHeadlineDate(currentModelRange.value, props.locale);
+    return formatRangeHeadlineDate(currentModelRange.value, props.locale, text.value.enterDates);
   }
 
-  return formatHeadlineDate(draftDate.value || currentModelDate.value, props.locale);
+  return formatHeadlineDate(draftDate.value || currentModelDate.value, props.locale, text.value.noDateSelected);
 });
-const calendarDays = computed(() => buildMonthGrid({
-  year: displayedYear.value,
-  month: displayedMonth.value,
-  locale: localeKey.value,
-  selectedIso: isRangeSelection.value ? null : toIso(draftDate.value),
-  focusedIso: focusedIso.value,
-  constraints: constraints.value,
-  rangeStartIso: isRangeSelection.value ? toIso(draftRange.value.start) : null,
-  rangeEndIso: isRangeSelection.value ? toIso(draftRange.value.end) : null,
-  previewRangeEndIso: isRangeSelection.value ? hoveredRangeEndIso.value : null,
-}));
-const monthItems = computed(() => getMonthOptions(displayedYear.value, props.locale, constraints.value).map((item) => ({
-  ...item,
-  selected: item.value === displayedMonth.value,
-})));
-const yearItems = computed(() => getYearOptions(displayedYear.value, constraints.value).map((item) => ({
-  ...item,
-  selected: item.value === displayedYear.value,
-})));
+const calendarDays = computed(() =>
+  buildMonthGrid({
+    year: displayedYear.value,
+    month: displayedMonth.value,
+    locale: localeKey.value,
+    selectedIso: isRangeSelection.value ? null : toIso(draftDate.value),
+    focusedIso: focusedIso.value,
+    constraints: constraints.value,
+    rangeStartIso: isRangeSelection.value ? toIso(draftRange.value.start) : null,
+    rangeEndIso: isRangeSelection.value ? toIso(draftRange.value.end) : null,
+    previewRangeEndIso: isRangeSelection.value ? hoveredRangeEndIso.value : null,
+  })
+);
+const monthItems = computed(() =>
+  getMonthOptions(displayedYear.value, props.locale, constraints.value).map((item) => ({
+    ...item,
+    selected: item.value === displayedMonth.value,
+  }))
+);
+const yearItems = computed(() =>
+  getYearOptions(displayedYear.value, constraints.value).map((item) => ({
+    ...item,
+    selected: item.value === displayedYear.value,
+  }))
+);
 const canPrevMonth = computed(() => canNavigateMonth({ year: displayedYear.value, month: displayedMonth.value }, -1, constraints.value));
 const canNextMonth = computed(() => canNavigateMonth({ year: displayedYear.value, month: displayedMonth.value }, 1, constraints.value));
 const canPrevYear = computed(() => canNavigateYear(displayedYear.value, -1, constraints.value));
@@ -401,10 +390,7 @@ const getSelectedFocusIso = () => (isRangeSelection.value ? getRangeFocusIso(dra
 
 const updateFocusedDate = async () => {
   const currentFocusedDate = parseModelValue(focusedIso.value);
-  if (
-    !currentFocusedDate || !isDateAllowed(currentFocusedDate, constraints.value) ||
-    currentFocusedDate.year() !== displayedYear.value || currentFocusedDate.month() !== displayedMonth.value
-  ) {
+  if (!currentFocusedDate || !isDateAllowed(currentFocusedDate, constraints.value) || currentFocusedDate.year() !== displayedYear.value || currentFocusedDate.month() !== displayedMonth.value) {
     focusedIso.value = findFirstFocusableDate({
       year: displayedYear.value,
       month: displayedMonth.value,
@@ -702,9 +688,10 @@ const handleCalendarKeydown = async (event) => {
 
   if (event.key !== 'Escape' && !calendarViewEl.value?.contains(event.target)) return;
 
+  const rtl = isRtl(event.target);
   const focusHandlers = {
-    ArrowLeft: () => moveFocusDate(focusedIso.value, -1, 'day', constraints.value),
-    ArrowRight: () => moveFocusDate(focusedIso.value, 1, 'day', constraints.value),
+    ArrowLeft: () => moveFocusDate(focusedIso.value, rtl ? 1 : -1, 'day', constraints.value),
+    ArrowRight: () => moveFocusDate(focusedIso.value, rtl ? -1 : 1, 'day', constraints.value),
     ArrowUp: () => moveFocusDate(focusedIso.value, -7, 'day', constraints.value),
     ArrowDown: () => moveFocusDate(focusedIso.value, 7, 'day', constraints.value),
     PageUp: () => moveFocusDate(focusedIso.value, -1, event.shiftKey ? 'year' : 'month', constraints.value),
@@ -815,11 +802,7 @@ watch(
     }
 
     if (value === 'months' || value === 'years') {
-      const activeItem = bodyEl.value?.querySelector?.(
-        value === 'years'
-          ? '.md-date-picker-year-grid__item[tabindex="0"]'
-          : '.md-date-picker-list__item[tabindex="0"]'
-      );
+      const activeItem = bodyEl.value?.querySelector?.(value === 'years' ? '.md-date-picker-year-grid__item[tabindex="0"]' : '.md-date-picker-list__item[tabindex="0"]');
       activeItem?.focus?.();
       return;
     }
@@ -881,6 +864,10 @@ $motion: tokens.md-sys-motion-values();
   overflow: hidden;
   position: relative;
   width: var(--container-width);
+
+  &:dir(rtl) {
+    --md-date-picker-direction: -1;
+  }
 
   &--docked {
     --container-color: #{map.get($docked-theme, container-color)};
@@ -1060,7 +1047,8 @@ $motion: tokens.md-sys-motion-values();
     display: flex;
     gap: 8px;
     justify-content: space-between;
-    padding: 16px 12px 10px 24px;
+    padding-block: 16px 10px;
+    padding-inline: 24px 12px;
   }
 
   &__modal-copy {
@@ -1203,13 +1191,13 @@ $motion: tokens.md-sys-motion-values();
   .fade-slide-right-enter-from,
   .fade-slide-left-leave-to {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(calc(24px * var(--md-date-picker-direction, 1)));
   }
 
   .fade-slide-right-leave-to,
   .fade-slide-left-enter-from {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(calc(-24px * var(--md-date-picker-direction, 1)));
   }
 }
 </style>

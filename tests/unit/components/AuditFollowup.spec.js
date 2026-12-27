@@ -103,7 +103,7 @@ it.each([FilledSelect, OutlinedSelect])('selects a focused option exactly once w
 it('preserves a fractional slider step base and ticks', () => {
   const wrapper = mount(Slider, { props: { min: 0.5, max: 5.5, step: 1, modelValue: 0.5, ticks: true } });
   expect(wrapper.get('input').element.value).toBe('0.5');
-  expect(wrapper.findAll('.md-slider__tick')[0].attributes('style')).toContain('left: 0%');
+  expect(wrapper.findAll('.md-slider__tick')[0].attributes('style')).toContain('inset-inline-start: 0%');
 });
 
 it.each([false, true])('restores slider form values without input/change events, range=%s', async (range) => {

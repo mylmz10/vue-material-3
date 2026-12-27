@@ -93,7 +93,7 @@ const props = defineProps({
     default: '',
   },
   type: {
-    type: String,
+    type: /** @type {import('vue').PropType<'button' | 'submit' | 'reset'>} */ (String),
     default: 'button',
   },
   name: {
@@ -215,6 +215,7 @@ const handleClick = (event) => {
 @use '../elevation/surface';
 @use '../ripple/ripple';
 @use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-icon-button-values(theme.dependencies());
 $filled-theme: tokens.md-comp-filled-icon-button-values(theme.dependencies());
@@ -249,6 +250,10 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   overflow: hidden;
   text-decoration: none;
   padding: 0;
+
+  &:focus-visible {
+    @include focus.ring;
+  }
 
   .md-icon-button__icon {
     display: inline-flex;
@@ -609,6 +614,5 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
       }
     }
   }
-
 }
 </style>

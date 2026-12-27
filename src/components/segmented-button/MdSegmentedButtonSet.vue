@@ -2,10 +2,10 @@
   <span class="md-segmented-button-set">
     <MdSegmentedButton
       v-for="(segmentedButton, index) in items"
-      :key="segmentedButton.value ?? segmentedButton.label ?? index"
+      :key="itemValue(segmentedButton, index)"
       :label="segmentedButton.label"
       :disabled="segmentedButton.disabled"
-      :selected="isSelected(index)"
+      :selected="isSelected(itemValue(segmentedButton, index))"
       @click="handleClick($event, index)"
     />
   </span>
@@ -13,6 +13,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import { itemValue } from '../../composables/itemValue';
 import MdSegmentedButton from './MdSegmentedButton.vue';
 
 const emit = defineEmits(['update:modelValue']);
@@ -26,55 +27,39 @@ const props = defineProps({
     type: Boolean,
   },
   items: {
-    type: Array,
+    type: /** @type {import('vue').PropType<import('../../types').SegmentedButtonItem[]>} */ (Array),
     default: () => [],
   },
+  // The selected item's `value`, or its index when items have no value. An array with `multiselect`.
   modelValue: {
-    type: [Number, Array],
+    type: [String, Number, Boolean, Object, Array],
+    default: undefined,
   },
 });
 
-const selectedIndex = ref(null);
+const selection = ref(null);
+
+const isSelected = (key) => (props.multiselect ? selection.value.includes(key) : selection.value === key);
 
 const handleClick = ($event, index) => {
-  if (props.items[index].disabled) {
-    return;
-  }
-  if (props.required && isSelected(index) && (!props.multiselect || selectedIndex.value.length === 1)) {
-    return;
-  }
-  if (props.multiselect) {
-    let nextSelection;
-    if (selectedIndex.value.includes(index)) {
-      nextSelection = selectedIndex.value.filter((value) => value !== index);
-    } else {
-      nextSelection = [...selectedIndex.value, index];
-    }
-    selectedIndex.value = nextSelection;
-    emit('update:modelValue', nextSelection);
-  } else {
-    const nextSelection = selectedIndex.value === index ? null : index;
-    selectedIndex.value = nextSelection;
-    emit('update:modelValue', nextSelection);
-  }
-};
-
-const isSelected = (index) => {
-  if (props.multiselect) {
-    return selectedIndex.value.includes(index);
-  }
-  return selectedIndex.value === index;
+  const item = props.items[index];
+  const key = itemValue(item, index);
+  if (item.disabled) return;
+  if (props.required && isSelected(key) && (!props.multiselect || selection.value.length === 1)) return;
+  if (props.multiselect) selection.value = isSelected(key) ? selection.value.filter((value) => value !== key) : [...selection.value, key];
+  else selection.value = isSelected(key) ? null : key;
+  emit('update:modelValue', selection.value);
 };
 
 watch(
   () => [props.multiselect, props.modelValue],
   ([multiselect, modelValue]) => {
     if (multiselect) {
-      selectedIndex.value = Array.isArray(modelValue) ? [...modelValue] : [];
+      selection.value = Array.isArray(modelValue) ? [...modelValue] : [];
       return;
     }
 
-    selectedIndex.value = typeof modelValue === 'number' ? modelValue : null;
+    selection.value = modelValue ?? null;
   },
   { immediate: true }
 );

@@ -1,28 +1,48 @@
 <template>
-  <div class="md-navigation-bar">
-    <MdElevationOverlay />
-    <MdNavigationTab v-for="(item, index) in items" :key="index" :selected="modelValue === index" :label="item.label" :active-icon="item.activeIcon" @click="onItemClick($event, item, index)" />
-  </div>
+  <nav class="md-navigation-bar" :aria-label="ariaLabel">
+    <MdNavigationTab
+      v-for="(item, index) in items"
+      :key="itemValue(item, index)"
+      :selected="modelValue === itemValue(item, index)"
+      :label="item.label"
+      :icon="item.icon"
+      :active-icon="item.activeIcon"
+      :badge="item.badge"
+      :badge-label="item.badgeLabel"
+      :disabled="item.disabled"
+      :to="item.to"
+      :href="item.href"
+      :target="item.target"
+      @click="onItemClick($event, item, index)"
+    />
+  </nav>
 </template>
 
 <script setup>
+import { itemValue } from '../../composables/itemValue';
+import { opensElsewhere } from '../../composables/link';
 import MdNavigationTab from '../navigation-tab/MdNavigationTab.vue';
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 
 const emit = defineEmits(['update:modelValue']);
 
 defineProps({
   items: {
-    type: Array,
+    type: /** @type {import('vue').PropType<import('../../types').NavigationItem[]>} */ (Array),
     default: () => [],
   },
+  // The selected item's `value`, or its index when items have no value.
   modelValue: {
-    type: Number,
+    type: [String, Number, Boolean, Object],
+    default: undefined,
+  },
+  ariaLabel: {
+    type: String,
+    default: 'Primary navigation',
   },
 });
 
-const onItemClick = ($event, item, index) => {
-  emit('update:modelValue', index);
+const onItemClick = (event, item, index) => {
+  if (!opensElsewhere(event)) emit('update:modelValue', itemValue(item, index));
 };
 </script>
 

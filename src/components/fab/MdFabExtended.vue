@@ -3,12 +3,10 @@
     <MdRipple></MdRipple>
     <MdIcon class="md-fab__icon">{{ icon }}</MdIcon>
     <span class="md-fab__label">{{ label }}</span>
-    <MdElevationOverlay></MdElevationOverlay>
   </button>
 </template>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
 import MdIcon from '../icon/MdIcon.vue';
 
@@ -16,7 +14,11 @@ defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
   label: { type: String },
-  color: { type: String, default: 'surface', validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value) },
+  color: {
+    type: /** @type {import('vue').PropType<'surface' | 'primary' | 'secondary' | 'tertiary'>} */ (String),
+    default: 'surface',
+    validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value),
+  },
 });
 </script>
 
@@ -26,6 +28,7 @@ defineProps({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 @mixin root-static-styles($theme) {
   @include surface.root-static-styles;
@@ -56,6 +59,10 @@ defineProps({
     --mdc-icon-size: map.get($theme, icon-size);
   }
 
+  &:focus-visible {
+    @include focus.ring;
+  }
+
   &:hover {
     cursor: pointer;
   }
@@ -75,16 +82,15 @@ defineProps({
   $theme: tokens.md-comp-extended-fab-surface-values(theme.dependencies());
   @include root-static-styles($theme);
 
+  // Icons are always left to right, so a margin on one would not mirror.
+  gap: 12px;
   padding: 16px;
 
   --md-fab-extended-container-color: #{theme.value('surface-container-high')};
   --md-fab-extended-icon-color: #{theme.value('primary')};
   --md-fab-extended-label-text-color: #{theme.value('primary')};
-  --surface-tint-layer-color: #{theme.value('surface-container-high')};
-  --overlay-opacity: 0.11;
 
   .md-fab__icon {
-    margin-right: 12px;
     width: 28px;
     height: 28px;
     font-size: 28px;
@@ -113,7 +119,6 @@ defineProps({
     --md-fab-extended-container-color: #{map.get($theme, container-color)};
     --md-fab-extended-icon-color: #{map.get($theme, icon-color)};
     --md-fab-extended-label-text-color: #{map.get($theme, label-text-color)};
-    --surface-tint-layer-color: #{map.get($theme, container-color)};
 
     .md-ripple {
       --md-ripple-hover-state-layer-color: #{map.get($theme, hover-state-layer-color)};

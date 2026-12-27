@@ -41,16 +41,23 @@ For a row that performs an action, add `interactive` so it can be reached and ac
 <MdListItem interactive headline="Notifications" @click="$emit('open-notifications')" />
 ```
 
+For a row that opens a page, set `to` or `href`. The whole row becomes a real link, and controls in the `end` slot stay separately clickable.
+
+```vue
+<MdListItem headline="Inbox" icon="inbox" to="/inbox" />
+```
+
 ## API
 
 ### Props
 
-| Prop                                   | Default     | Description                      |
-| -------------------------------------- | ----------- | -------------------------------- |
-| `MdListItem.headline / supportingText` | `undefined` | Primary and supporting row text. |
-| `MdListItem.icon / trailingText`       | `undefined` | Leading icon and trailing text.  |
-| `MdListItem.interactive`               | `false`     | Enable keyboard activation.      |
-| `MdListItem.selected`                  | `false`     | Selected row styling.            |
+| Prop                                   | Default     | Description                                                  |
+| -------------------------------------- | ----------- | ------------------------------------------------------------ |
+| `MdListItem.headline / supportingText` | `undefined` | Primary and supporting row text.                             |
+| `MdListItem.icon / trailingText`       | `undefined` | Leading icon and trailing text.                              |
+| `MdListItem.interactive`               | `false`     | Enable keyboard activation.                                  |
+| `MdListItem.selected`                  | `false`     | Selected row styling. On a link it also sets `aria-current`. |
+| `MdListItem.to / href / target`        | `undefined` | Make the row a link. `to` is a Vue Router location.          |
 
 ### Events
 

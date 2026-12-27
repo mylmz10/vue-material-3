@@ -33,6 +33,7 @@ export default defineConfig({
           { text: 'Quick Start', link: '/guide/quick-start' },
           { text: 'Theming', link: '/guide/theming' },
           { text: 'Density', link: '/guide/density' },
+          { text: 'Accessibility', link: '/guide/accessibility' },
         ],
       },
       {

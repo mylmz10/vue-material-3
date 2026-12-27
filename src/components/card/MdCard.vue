@@ -47,7 +47,7 @@ import MdAvatar from '../avatar/MdAvatar.vue';
 
 const props = defineProps({
   type: {
-    type: String,
+    type: /** @type {import('vue').PropType<'elevated' | 'filled' | 'outlined'>} */ (String),
     default: 'elevated',
   },
   headerTitle: {
@@ -100,6 +100,7 @@ const handleKeydown = (event) => {
 @use '../elevation/elevation';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 .md-card {
   margin: 0 8px;
@@ -132,7 +133,7 @@ const handleKeydown = (event) => {
     display: flex;
 
     .md-avatar {
-      margin-right: 8px;
+      margin-inline-end: 8px;
     }
 
     #{$this}__title-container {
@@ -194,8 +195,7 @@ const handleKeydown = (event) => {
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid #{theme.value('primary')};
-      outline-offset: 2px;
+      @include focus.ring;
     }
   }
 

@@ -66,9 +66,9 @@ $theme: tokens.md-comp-outlined-text-field-values(theme.dependencies());
     }
 
     #{$this}__outline-start {
-      border-left: solid var(--md-field-outline-width) var(--md-field-outline-color);
-      border-bottom-left-radius: map.get($theme, container-shape);
-      border-top-left-radius: map.get($theme, container-shape);
+      border-inline-start: solid var(--md-field-outline-width) var(--md-field-outline-color);
+      border-end-start-radius: map.get($theme, container-shape);
+      border-start-start-radius: map.get($theme, container-shape);
       flex: 0 0 calc(var(--md-field-label-offset, 0px) + 6px);
       min-width: 6px;
     }
@@ -92,9 +92,9 @@ $theme: tokens.md-comp-outlined-text-field-values(theme.dependencies());
     }
 
     #{$this}__outline-end {
-      border-right: solid var(--md-field-outline-width) var(--md-field-outline-color);
-      border-bottom-right-radius: map.get($theme, container-shape);
-      border-top-right-radius: map.get($theme, container-shape);
+      border-inline-end: solid var(--md-field-outline-width) var(--md-field-outline-color);
+      border-end-end-radius: map.get($theme, container-shape);
+      border-start-end-radius: map.get($theme, container-shape);
       flex: 1 1 auto;
       min-width: 8px;
     }
@@ -163,7 +163,7 @@ $theme: tokens.md-comp-outlined-text-field-values(theme.dependencies());
         font-weight: map.get($theme, label-text-weight);
         letter-spacing: map.get($theme, label-text-tracking);
         color: var(--md-field-label-color);
-        left: calc(var(--md-field-label-offset, 0px) + 10px);
+        inset-inline-start: calc(var(--md-field-label-offset, 0px) + 10px);
         padding-inline: 4px;
       }
     }

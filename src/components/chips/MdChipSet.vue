@@ -1,4 +1,5 @@
 <script>
+import { isRtl } from '../../composables/isRtl';
 import { Fragment, h } from 'vue';
 
 export default {
@@ -14,7 +15,7 @@ export default {
       default: undefined,
     },
     selectionMode: {
-      type: String,
+      type: /** @type {import('vue').PropType<'single' | 'multi'>} */ (String),
       default: 'single',
       validator: (value) => ['single', 'multi'].includes(value),
     },
@@ -212,13 +213,14 @@ export default {
       const isChipEventTarget = !!event.target?.closest?.('[data-md-chip="true"]');
       const currentIndex = this.resolveCurrentIndex(chipElements);
 
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      const [forward, back] = isRtl(event.currentTarget) ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+      if (event.key === forward || event.key === 'ArrowDown') {
         event.preventDefault();
         this.focusChip((currentIndex + 1) % chipElements.length);
         return;
       }
 
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      if (event.key === back || event.key === 'ArrowUp') {
         event.preventDefault();
         this.focusChip((currentIndex - 1 + chipElements.length) % chipElements.length);
         return;

@@ -141,11 +141,13 @@ useFormReset(() => inputEl.value, onFormReset);
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-switch-values(theme.dependencies());
 
 .md-switch {
   $this: &;
+  --md-switch-direction: 1;
   position: relative;
   align-items: center;
   background: none;
@@ -159,6 +161,12 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
   width: map.get($theme, track-width);
   height: map.get($theme, track-height);
   border-radius: map.get($theme, track-shape);
+
+  &:dir(rtl) {
+    --md-switch-direction: -1;
+  }
+
+  @include focus.input-ring;
 
   input {
     position: absolute;
@@ -192,7 +200,7 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
       inset-block-start: 50%;
       width: map.get($theme, unselected-handle-width);
       height: map.get($theme, unselected-handle-height);
-      transform: translate(calc((#{map.get($theme, track-height)} - #{map.get($theme, unselected-handle-width)}) / 2), -50%);
+      transform: translate(calc(var(--md-switch-direction) * (#{map.get($theme, track-height)} - #{map.get($theme, unselected-handle-width)}) / 2), -50%);
       transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), width 150ms cubic-bezier(0.4, 0, 0.2, 1), height 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
       #{$this}__handle {
@@ -211,7 +219,7 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
       #{$this}__handle-container {
         width: map.get($theme, pressed-handle-width);
         height: map.get($theme, pressed-handle-height);
-        transform: translate(calc((#{map.get($theme, track-height)} - #{map.get($theme, pressed-handle-width)}) / 2), -50%);
+        transform: translate(calc(var(--md-switch-direction) * (#{map.get($theme, track-height)} - #{map.get($theme, pressed-handle-width)}) / 2), -50%);
         #{$this}__handle {
           background-color: map.get($theme, unselected-pressed-handle-color);
         }
@@ -235,7 +243,10 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
         width: map.get($theme, selected-handle-width);
         height: map.get($theme, selected-handle-height);
         transform: translate(
-          calc((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, selected-handle-width)}) / 2) - 2px),
+          calc(
+            var(--md-switch-direction) *
+              ((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, selected-handle-width)}) / 2) - 2px)
+          ),
           -50%
         );
 
@@ -249,7 +260,10 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
           width: map.get($theme, pressed-handle-width);
           height: map.get($theme, pressed-handle-height);
           transform: translate(
-            calc((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, pressed-handle-width)}) / 2) - 2px),
+            calc(
+              var(--md-switch-direction) *
+                ((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, pressed-handle-width)}) / 2) - 2px)
+            ),
             -50%
           );
 
@@ -302,7 +316,7 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
       #{$this}__handle-container {
         width: map.get($theme, with-icon-handle-width);
         height: map.get($theme, with-icon-handle-height);
-        transform: translate(calc((#{map.get($theme, track-height)} - #{map.get($theme, with-icon-handle-width)}) / 2), -50%);
+        transform: translate(calc(var(--md-switch-direction) * (#{map.get($theme, track-height)} - #{map.get($theme, with-icon-handle-width)}) / 2), -50%);
       }
     }
 
@@ -315,7 +329,10 @@ $theme: tokens.md-comp-switch-values(theme.dependencies());
       #{$this}__track {
         #{$this}__handle-container {
           transform: translate(
-            calc((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, with-icon-handle-width)}) / 2) - 2px),
+            calc(
+              var(--md-switch-direction) *
+                ((#{map.get($theme, track-width)} - #{map.get($theme, track-height)}) + ((#{map.get($theme, track-height)} - #{map.get($theme, with-icon-handle-width)}) / 2) - 2px)
+            ),
             -50%
           );
         }

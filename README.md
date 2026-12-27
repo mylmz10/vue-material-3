@@ -44,14 +44,14 @@ Apply `.dark` or `data-theme="dark"` to an ancestor to switch its color scheme. 
 
 Use Node.js 22 as specified in [`.nvmrc`](.nvmrc), then run `npm install`.
 
-| Task | Command |
-| --- | --- |
-| Run the documentation site | `npm run docs:dev` |
-| Develop components in Storybook | `npm run storybook` |
-| Check lint and run unit tests | `npm run lint:check`, `npm test` |
-| Build the library, docs, and Storybook | `npm run build`, `npm run docs:build`, `npm run build-storybook` |
-| Verify the packed package in a consumer app | `npm run test:package` |
-| Check browser behavior and visual geometry | `npm run test:browser`, `npm run test:visual` |
+| Task                                        | Command                                                                     |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| Run the documentation site                  | `npm run docs:dev`                                                          |
+| Develop components in Storybook             | `npm run storybook`                                                         |
+| Check lint and run unit tests               | `npm run lint:check`, `npm test`                                            |
+| Build the library, docs, and Storybook      | `npm run build`, `npm run docs:build`, `npm run build-storybook`            |
+| Verify the packed package in a consumer app | `npm run test:package`                                                      |
+| Check browser behavior and visual geometry  | `npm run test:browser`, `npm run test:visual`, `npm run test:accessibility` |
 
 The browser, visual, and package checks use a local Chrome or Chromium installation. [Browser and package checks](docs/testing/browser.md)
 

@@ -35,11 +35,19 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MdIconButton from '../icon-button/MdIconButton.vue';
 const props = defineProps({
   title: { type: String, default: '' },
-  variant: { type: String, default: 'small', validator: (value) => ['small', 'center-aligned', 'medium', 'large'].includes(value) },
+  variant: {
+    type: /** @type {import('vue').PropType<'small' | 'center-aligned' | 'medium' | 'large'>} */ (String),
+    default: 'small',
+    validator: (value) => ['small', 'center-aligned', 'medium', 'large'].includes(value),
+  },
   navigationIcon: { type: String, default: '' },
   navigationLabel: { type: String, default: 'Open navigation' },
-  actions: { type: Array, default: () => [], validator: (items) => items.every((item) => typeof item.label === 'string' && item.label.trim()) },
-  scrollBehavior: { type: String, default: 'pinned', validator: (value) => ['pinned', 'collapse'].includes(value) },
+  actions: {
+    type: /** @type {import('vue').PropType<import('../../types').TopAppBarAction[]>} */ (Array),
+    default: () => [],
+    validator: (items) => items.every((item) => typeof item.label === 'string' && item.label.trim()),
+  },
+  scrollBehavior: { type: /** @type {import('vue').PropType<'pinned' | 'collapse'>} */ (String), default: 'pinned', validator: (value) => ['pinned', 'collapse'].includes(value) },
   scrollTarget: { type: [String, Object], default: undefined },
 });
 defineEmits(['navigation', 'action']);

@@ -177,6 +177,7 @@ useFormReset(() => inputEl.value, onFormReset);
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-checkbox-values(theme.dependencies());
 
@@ -198,6 +199,8 @@ $theme: tokens.md-comp-checkbox-values(theme.dependencies());
   cursor: pointer;
   justify-content: center;
   display: flex;
+
+  @include focus.input-ring(-3px);
 
   input {
     opacity: 0;

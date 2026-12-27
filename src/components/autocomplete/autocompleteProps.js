@@ -5,7 +5,7 @@ export const autocompleteProps = {
   modelValue: { type: [String, Number, Boolean, Object], default: null },
   label: { type: String, default: null },
   items: { type: Array, default: () => [] },
-  mode: { type: String, default: 'docked', validator: (value) => ['docked', 'modal'].includes(value) },
+  mode: { type: /** @type {import('vue').PropType<'docked' | 'modal'>} */ (String), default: 'docked', validator: (value) => ['docked', 'modal'].includes(value) },
   clearable: { type: Boolean, default: false },
   clearLabel: { type: String, default: 'Clear selection' },
   closeLabel: { type: String, default: 'Close suggestions' },

@@ -1,0 +1,140 @@
+<script setup>
+import { reactive } from 'vue';
+import * as components from '../../src/main.js';
+const {
+  MdFilledButton,
+  MdFilledTonalButton,
+  MdOutlinedButton,
+  MdTextButton,
+  MdElevatedButton,
+  MdIconButton,
+  MdFab,
+  MdFabExtended,
+  MdBrandedFab,
+  MdCheckbox,
+  MdRadio,
+  MdSwitch,
+  MdSlider,
+  MdChipSet,
+  MdFilterChip,
+  MdInputChip,
+  MdTabs,
+  MdPrimaryTab,
+  MdSecondaryTab,
+  MdNavigationBar,
+  MdNavigationRail,
+  MdSegmentedButtonSet,
+  MdList,
+  MdListItem,
+  MdCard,
+  MdBadge,
+  MdDivider,
+  MdFilledTextField,
+  MdOutlinedTextField,
+  MdLinearProgressIndicator,
+  MdMenu,
+  MdMenuItem,
+  MdSubMenu,
+  MdDatePicker,
+  MdTimePicker,
+  MdDialog,
+  MdSideSheet,
+  MdBottomSheet,
+  MdSearch,
+  MdTopAppBar,
+  MdOutlinedSelect,
+  MdSelectOption,
+  MdSnackbar,
+} = components;
+const state = reactive({
+  tab: 0,
+  bar: 0,
+  rail: 0,
+  segment: 0,
+  date: '2026-10-15',
+  time: '10:30',
+  dialog: false,
+  timeOpen: false,
+  dateOpen: false,
+  sheet: false,
+  bottomSheet: false,
+  snackbar: false,
+  slider: 30,
+  range: { valueStart: 20, valueEnd: 60 },
+});
+window.fixture = { state };
+const destinations = [
+  { label: 'Home', icon: 'home', activeIcon: 'home' },
+  { label: 'Search', icon: 'search', activeIcon: 'search' },
+];
+</script>
+<template>
+  <main>
+    <section id="buttons" class="mirror">
+      <MdFilledButton label="Filled" icon="add" /><MdFilledTonalButton label="Tonal" /><MdOutlinedButton label="Outlined" /><MdTextButton label="Text" /><MdElevatedButton label="Elevated" />
+    </section>
+    <section id="icon-buttons" class="mirror">
+      <MdIconButton icon="star" aria-label="Standard" /><MdIconButton filled icon="star" aria-label="Filled" /><MdIconButton tonal icon="star" aria-label="Tonal" />
+      <MdIconButton outlined icon="star" aria-label="Outlined" />
+    </section>
+    <section id="fabs" class="mirror"><MdFab icon="add" aria-label="Add" /><MdFabExtended icon="add" label="Create" /><MdBrandedFab icon="add" label="Branded" /></section>
+    <section id="selection" class="mirror">
+      <MdCheckbox :model-value="true" aria-label="Checked" /><MdCheckbox aria-label="Unchecked" /><MdRadio name="r" value="a" checked aria-label="A" />
+      <MdSwitch :model-value="true" aria-label="On" /><MdSwitch aria-label="Off" /><MdSwitch :model-value="true" icon aria-label="With icon" />
+    </section>
+    <section id="slider"><MdSlider v-model="state.slider" labeled :step="10" aria-label="Volume" /></section>
+    <section id="range"><MdSlider range v-model="state.range" aria-label="Price" /></section>
+    <section id="chips" class="mirror">
+      <MdFilterChip selected label="Selected" /><MdChipSet><MdFilterChip label="Other" /><MdInputChip label="Input" removable /></MdChipSet>
+    </section>
+    <section id="tabs" class="mirror">
+      <MdTabs v-model="state.tab"><MdPrimaryTab label="One" /><MdPrimaryTab label="Second tab" /></MdTabs>
+      <MdTabs><MdSecondaryTab label="One" icon="star" /><MdSecondaryTab label="Second tab" /></MdTabs>
+    </section>
+    <section id="bar" class="mirror"><MdNavigationBar v-model="state.bar" :items="destinations" /></section>
+    <section id="rail" class="mirror"><MdNavigationRail v-model="state.rail" :items="destinations" /></section>
+    <section id="segmented" class="mirror">
+      <MdSegmentedButtonSet v-model="state.segment" :items="[{ label: 'Day' }, { label: 'Whole week' }]" />
+    </section>
+    <section id="list" class="mirror">
+      <MdList><MdListItem interactive headline="Inbox" supporting-text="Three new" icon="inbox" trailing-text="3" selected /><MdListItem interactive headline="Sent" icon="send" /></MdList>
+    </section>
+    <section id="card" class="mirror"><MdCard type="outlined" interactive header-title="Card">Body</MdCard></section>
+    <section id="misc" class="mirror" style="position: relative; height: 40px"><MdBadge absolute value="3" /><MdDivider vertical /></section>
+    <section id="progress" class="mirror"><MdLinearProgressIndicator :value="40" /></section>
+    <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>
+    <section id="search" class="mirror"><MdSearch model-value="Tea" show-avatar supporting-text="Mail" /></section>
+    <section id="app-bar" class="mirror"><MdTopAppBar title="Title" navigation-icon="menu" :actions="[{ label: 'More', icon: 'more_vert' }]" /></section>
+    <section id="select" class="mirror">
+      <MdOutlinedSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdOutlinedSelect>
+    </section>
+    <section id="menu">
+      <MdMenu>
+        <template #activator="{ onClick, onKeydown }"><button id="menu-open" @click="onClick" @keydown="onKeydown">Menu</button></template>
+        <MdMenuItem label="First" /><MdSubMenu label="More"><MdMenuItem label="Nested" /></MdSubMenu>
+      </MdMenu>
+    </section>
+    <section id="date"><MdDatePicker v-model="state.date" variant="docked" /></section>
+    <MdTimePicker v-model="state.time" v-model:open="state.timeOpen" />
+    <MdDatePicker v-model="state.date" v-model:open="state.dateOpen" />
+    <MdSideSheet v-model="state.sheet" modal headline="Filters">Body</MdSideSheet>
+    <MdBottomSheet v-model="state.bottomSheet" modal headline="Share">Body</MdBottomSheet>
+    <MdSnackbar v-model="state.snackbar" text="Saved" action-text="Undo" />
+    <MdDialog v-model="state.dialog" aria-label="Plain dialog"><template #header>Dialog</template>Body</MdDialog>
+  </main>
+</template>
+<style>
+body {
+  margin: 0;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: Arial, sans-serif;
+}
+main {
+  padding: 16px;
+}
+section {
+  width: 720px;
+  margin: 16px auto;
+}
+</style>

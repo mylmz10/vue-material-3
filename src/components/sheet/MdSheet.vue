@@ -46,7 +46,7 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   modal: { type: Boolean, default: true },
   bottom: { type: Boolean, default: false },
-  edge: { type: String, default: 'end', validator: (value) => ['start', 'end'].includes(value) },
+  edge: { type: /** @type {import('vue').PropType<'start' | 'end'>} */ (String), default: 'end', validator: (value) => ['start', 'end'].includes(value) },
   headline: { type: String, default: '' },
   closeLabel: { type: String, default: 'Close sheet' },
   closeOnEscape: { type: Boolean, default: true },
@@ -177,6 +177,7 @@ onBeforeUnmount(() => {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $motion: tokens.md-sys-motion-values();
 
@@ -199,9 +200,6 @@ $motion: tokens.md-sys-motion-values();
   // Child selectors keep dialogs opened from sheet content intact.
   &.md-modal > .md-sheet__panel > .md-modal__header,
   &.md-modal > .md-sheet__panel > .md-modal__footer,
-  &.md-modal > .md-sheet__panel > .md-elevation-overlay {
-    display: none;
-  }
   &.md-modal > .md-sheet__panel > .md-modal__content {
     display: flex;
     flex-direction: column;
@@ -220,7 +218,8 @@ $motion: tokens.md-sys-motion-values();
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 12px 16px 12px 24px;
+    padding-block: 12px;
+    padding-inline: 24px 16px;
     flex-shrink: 0;
   }
   &__headline {
@@ -260,8 +259,7 @@ $motion: tokens.md-sys-motion-values();
     }
     // Ring the visible handle; the full-width target would be clipped by the panel.
     &:focus-visible .md-sheet__handle {
-      outline: 3px solid #{theme.value('secondary')};
-      outline-offset: 4px;
+      @include focus.ring(4px);
     }
     flex-shrink: 0;
     touch-action: none;

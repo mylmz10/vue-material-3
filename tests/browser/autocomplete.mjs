@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
 import { launchChrome } from './chrome.mjs';
+import { startFixtureServer, stopFixtureServer } from './server.mjs';
 
-const server = await createServer({
-  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
-  logLevel: 'error',
-  css: { preprocessorOptions: { scss: { silenceDeprecations: ['if-function', 'global-builtin', 'color-functions', 'import'] } } },
-});
+const server = await startFixtureServer();
 let browser;
 try {
-  await server.listen();
   browser = await launchChrome();
   const { command, evaluate: ev, waitFor, click, key } = browser;
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -94,6 +89,5 @@ try {
   console.log('PASS nested modal Escape closes only the autocomplete and restores focus');
 } finally {
   await browser?.close();
-  server.httpServer?.closeAllConnections();
-  await server.close();
+  await stopFixtureServer(server);
 }

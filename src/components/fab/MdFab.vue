@@ -3,20 +3,22 @@
     <MdRipple></MdRipple>
     <!-- Without a consumer label, the ligature stays exposed as the name. -->
     <MdIcon class="md-fab__icon" :aria-hidden="$attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
-    <MdElevationOverlay></MdElevationOverlay>
   </button>
 </template>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
 import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
-  size: { type: String },
-  color: { type: String, default: 'surface', validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value) },
+  size: { type: /** @type {import('vue').PropType<'small' | 'medium' | 'large'>} */ (String) },
+  color: {
+    type: /** @type {import('vue').PropType<'surface' | 'primary' | 'secondary' | 'tertiary'>} */ (String),
+    default: 'surface',
+    validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value),
+  },
 });
 </script>
 
@@ -26,6 +28,7 @@ defineProps({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 @mixin root-static-styles($theme) {
   @include surface.root-static-styles;
@@ -57,6 +60,10 @@ defineProps({
     --mdc-icon-size: map.get($theme, icon-size);
   }
 
+  &:focus-visible {
+    @include focus.ring;
+  }
+
   &:hover {
     cursor: pointer;
   }
@@ -78,8 +85,6 @@ defineProps({
 
   --md-fab-container-color: #{theme.value('surface-container-high')};
   --md-fab-icon-color: #{theme.value('primary')};
-  --surface-tint-layer-color: #{theme.value('surface-container-high')};
-  --overlay-opacity: 0.11;
 }
 
 .md-fab:not(.md-fab--small):not(.md-fab--large) {
@@ -115,7 +120,6 @@ defineProps({
   .md-fab--#{$color}.md-fab {
     --md-fab-container-color: #{map.get($theme, container-color)};
     --md-fab-icon-color: #{map.get($theme, icon-color)};
-    --surface-tint-layer-color: #{map.get($theme, container-color)};
 
     .md-ripple {
       --md-ripple-hover-state-layer-color: #{map.get($theme, hover-state-layer-color)};

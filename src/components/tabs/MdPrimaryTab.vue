@@ -39,6 +39,10 @@ import MdRipple from '../ripple/MdRipple.vue';
 import { mdTabsContextKey } from './tabsContext';
 
 const props = defineProps({
+  value: {
+    type: [String, Number],
+    default: undefined,
+  },
   label: {
     type: [String, Number],
     default: '',
@@ -74,6 +78,7 @@ const tabId = props.id || `md-primary-tab-${generatedId}`;
 const register = () => {
   tabsContext?.registerTab?.({
     id: tabId,
+    value: props.value,
     disabled: props.disabled,
     panelId: props.panelId,
     el: tabEl.value,
@@ -85,9 +90,10 @@ const unregister = () => {
 };
 
 watch(
-  () => [props.disabled, props.panelId],
+  () => [props.value, props.disabled, props.panelId],
   () => {
     tabsContext?.updateTab?.(tabId, {
+      value: props.value,
       disabled: props.disabled,
       panelId: props.panelId,
       el: tabEl.value,
@@ -146,6 +152,7 @@ const onFocus = (event) => {
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-primary-navigation-tab-values();
 
@@ -178,6 +185,10 @@ $theme: tokens.md-comp-primary-navigation-tab-values();
     justify-content: center;
     min-height: 100%;
     position: relative;
+  }
+
+  &:focus-visible {
+    @include focus.ring(-3px);
   }
 
   &__icon {

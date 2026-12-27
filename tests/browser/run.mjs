@@ -1,23 +1,14 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { launchChrome } from './chrome.mjs';
+import { startFixtureServer, stopFixtureServer } from './server.mjs';
 
 const visual = process.argv.includes('--visual');
 const update = process.argv.includes('--update');
 const output = path.resolve('test-results/browser');
 await mkdir(output, { recursive: true });
-const server = await createServer({
-  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
-  optimizeDeps: {
-    noDiscovery: true,
-    include: ['vue', 'dayjs', 'dayjs/plugin/customParseFormat', 'dayjs/plugin/isToday', 'dayjs/plugin/localeData', 'dayjs/plugin/weekday', 'dayjs/locale/en', 'dayjs/locale/tr'],
-  },
-  logLevel: 'error',
-  css: { preprocessorOptions: { scss: { silenceDeprecations: ['if-function', 'global-builtin', 'color-functions', 'import'] } } },
-});
-await server.listen();
+const server = await startFixtureServer();
 let browser;
 try {
   browser = await launchChrome();
@@ -703,6 +694,5 @@ try {
   }
 } finally {
   await browser?.close();
-  server.httpServer?.closeAllConnections();
-  await server.close();
+  await stopFixtureServer(server);
 }

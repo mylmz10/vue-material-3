@@ -35,7 +35,7 @@ Navigation components help users move between top-level destinations.
 
 <div class="md-doc-preview">
   <MdFilledButton label="Open modal drawer" @click="drawerOpen = true" />
-  <MdNavigationDrawer :opened="drawerOpen" modal aria-label="Example destinations" @change="drawerOpen = $event">
+  <MdNavigationDrawer v-model="drawerOpen" modal aria-label="Example destinations">
     <nav><MdTextButton label="Close drawer" @click="drawerOpen = false" /></nav>
   </MdNavigationDrawer>
 </div>
@@ -68,22 +68,52 @@ const items = [
 
 ### Props
 
-| Prop                                 | Default     | Description                                      |
-| ------------------------------------ | ----------- | ------------------------------------------------ |
-| `MdNavigationBar.items`              | `[]`        | Destination objects.                             |
-| `MdNavigationBar.modelValue`         | `undefined` | Selected zero-based index.                       |
-| `MdNavigationDrawer.opened`          | `false`     | Drawer visibility; use `:opened` with `@change`. |
-| `MdNavigationDrawer.modal`           | `false`     | Enable native modal isolation.                   |
-| `MdNavigationTab.label / activeIcon` | `undefined` | Destination name and icon.                       |
-| `MdNavigationTab.selected`           | `false`     | Mark the current destination.                    |
+| Prop                                                                        | Default                | Description                                                           |
+| --------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------- |
+| `MdNavigationBar.items`                                                     | `[]`                   | Destinations; see [Destinations and links](#destinations-and-links).  |
+| `MdNavigationBar.modelValue`                                                | `undefined`            | The selected item's `value`, or its index when items have no `value`. |
+| `MdNavigationBar.ariaLabel`                                                 | `'Primary navigation'` | Accessible name of the `<nav>` landmark.                              |
+| `MdNavigationDrawer.modelValue`                                             | `undefined`            | Drawer visibility; bind with `v-model`.                               |
+| `MdNavigationDrawer.opened`                                                 | `undefined`            | Older form of `modelValue`, paired with `@change`.                    |
+| `MdNavigationDrawer.modal`                                                  | `false`                | Enable native modal isolation.                                        |
+| `MdNavigationTab.label / activeIcon`                                        | `undefined`            | Destination name and icon.                                            |
+| `MdNavigationTab.selected`                                                  | `false`                | Mark the current destination.                                         |
+| `MdNavigationTab.icon / badge / badgeLabel / disabled / to / href / target` | `undefined`            | Same meaning as in a destination object.                              |
 
 ### Events
 
-`MdNavigationBar` emits `update:modelValue(index)`. `MdNavigationDrawer` emits `change(false)` on dismissal. `MdNavigationTab` accepts native `@click`.
+`MdNavigationBar` emits `update:modelValue` with the item's `value` or index. `MdNavigationDrawer` emits `update:modelValue(false)` and `change(false)` on dismissal. `MdNavigationTab` accepts native `@click`.
 
 ### Slots
 
 `MdNavigationDrawer.default` supplies its contents. The bar and tab have no public slots.
+
+### Destinations and links
+
+A destination accepts `label`, `icon`, `activeIcon`, `value`, `badge` (a number or text, or `true` for a dot), `badgeLabel`, `disabled`, `to`, `href`, and `target`.
+
+A destination with `to` or `href` renders as a real link, so it can be opened in a new tab and copied. `to` takes a Vue Router location and uses the `RouterLink` your application registers. Without Vue Router, a text `to` becomes a plain link.
+
+```vue
+<script setup>
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { MdNavigationBar } from 'vue-material-3';
+
+const route = useRoute();
+const current = computed(() => route.name);
+const items = [
+  { label: 'Home', icon: 'home', value: 'home', to: { name: 'home' } },
+  { label: 'Inbox', icon: 'mail', value: 'inbox', to: { name: 'inbox' }, badge: 3, badgeLabel: '3 unread messages' },
+];
+</script>
+
+<template>
+  <MdNavigationBar :model-value="current" :items="items" />
+</template>
+```
+
+The selected destination always follows `modelValue`. Take it from the current route, as above, so that browser Back also updates it. [`MdNavigationRail`](/components/navigation-rail) accepts the same objects, and [`MdListItem`](/components/list) accepts `to`, `href`, and `target` as props.
 
 ### Modal drawer
 
@@ -96,7 +126,7 @@ const drawerOpen = ref(false);
 
 <template>
   <MdFilledButton label="Open drawer" @click="drawerOpen = true" />
-  <MdNavigationDrawer :opened="drawerOpen" modal aria-label="Main navigation" @change="drawerOpen = $event">
+  <MdNavigationDrawer v-model="drawerOpen" modal aria-label="Main navigation">
     <nav aria-label="Destinations">
       <MdTextButton label="Close drawer" @click="drawerOpen = false" />
     </nav>

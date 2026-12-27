@@ -87,11 +87,11 @@ $theme: tokens.md-comp-linear-progress-indicator-values();
 
 @keyframes indeterminate-progress-bar {
   0% {
-    left: -90%;
+    inset-inline-start: -90%;
     transform: scaleX(0.04);
   }
   36.65% {
-    left: -50%;
+    inset-inline-start: -50%;
     animation-timing-function: cubic-bezier(0.334731, 0.12482, 0.785844, 1);
     transform: scaleX(0.08);
   }
@@ -100,7 +100,7 @@ $theme: tokens.md-comp-linear-progress-indicator-values();
     transform: scaleX(0.661479);
   }
   100% {
-    left: 50%;
+    inset-inline-start: 50%;
     transform: scaleX(0.04);
   }
 }

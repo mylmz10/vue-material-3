@@ -25,7 +25,6 @@
         <div class="md-modal__footer" :class="footerClass">
           <slot name="footer" />
         </div>
-        <MdElevationOverlay />
       </div>
     </dialog>
   </Transition>
@@ -37,7 +36,6 @@ let bodyOverflowBeforeLock = '';
 </script>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import { nextTick, onBeforeUnmount, provide, ref, useId, useSlots, watch } from 'vue';
 
 defineOptions({ inheritAttrs: false });
@@ -348,15 +346,15 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 @use 'sass:map';
+@use 'sass:string';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
 
 $theme: tokens.md-comp-dialog-values();
-$sys-color: theme.values();
 
 @function dialog-token($token) {
-  @return unquote('var(--md-dialog-#{$token}, #{map.get($theme, $token)})');
+  @return string.unquote('var(--md-dialog-#{$token}, #{map.get($theme, $token)})');
 }
 
 .md-modal {
@@ -377,12 +375,9 @@ $sys-color: theme.values();
   z-index: 1000;
   display: none;
 
-  --overlay-z-index: 1;
-  --overlay-opacity: 0.14;
   --md-dialog-container-color: #{theme.value('surface-container-high')};
   --md-dialog-headline-color: #{theme.value('on-surface')};
   --md-dialog-supporting-text-color: #{theme.value('on-surface-variant')};
-  --surface-tint-layer-color: #{map.get($sys-color, surface-tint)};
 
   $this: &;
 

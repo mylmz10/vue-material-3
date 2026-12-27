@@ -37,16 +37,17 @@ const query = ref('');
 
 ### Props
 
-| Prop                  | Default          | Description                                  |
-| --------------------- | ---------------- | -------------------------------------------- |
-| `modelValue`          | `''`             | Search text; bind with `v-model`.            |
-| `placeholder`         | `'Search...'`    | Placeholder text.                            |
-| `disabled / readonly` | `false`          | Prevent editing.                             |
-| `showAvatar`          | `false`          | Display the avatar slot.                     |
-| `supportingText`      | `''`             | Extra text beside the input.                 |
-| `twoLine`             | `false`          | Show the supporting text below the input.    |
+| Prop                  | Default          | Description                                              |
+| --------------------- | ---------------- | -------------------------------------------------------- |
+| `modelValue`          | `''`             | Search text; bind with `v-model`.                        |
+| `placeholder`         | `'Search...'`    | Placeholder text.                                        |
+| `disabled / readonly` | `false`          | Prevent editing.                                         |
+| `showAvatar`          | `false`          | Display the avatar slot.                                 |
+| `supportingText`      | `''`             | Extra text beside the input.                             |
+| `twoLine`             | `false`          | Show the supporting text below the input.                |
 | `trailingIcon`        | `'mic'`          | Trailing action icon. Empty shows only the clear button. |
-| `trailingLabel`       | `'Voice search'` | Accessible label of the voice-search action. |
+| `trailingLabel`       | `'Voice search'` | Accessible label of the voice-search action.             |
+| `searchLabel`         | `'Search'`       | Accessible label of the leading search action.           |
 
 ### Events
 

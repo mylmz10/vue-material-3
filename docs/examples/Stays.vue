@@ -232,9 +232,9 @@ async function cancelTrip(id) {
       </footer>
     </main>
 
-    <nav class="stays__bar" aria-label="Main">
-      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="destination = $event" />
-    </nav>
+    <div class="stays__bar">
+      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="destination = $event" aria-label="Main" />
+    </div>
 
     <component :is="sheet" v-model="filtersOpen" modal headline="Filters" close-label="Close filters">
       <div class="stays__form">

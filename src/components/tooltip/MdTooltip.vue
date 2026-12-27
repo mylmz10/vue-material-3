@@ -64,6 +64,7 @@ let tooltipInstanceIndex = 0;
 </script>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useSlots, watch } from 'vue';
 
 const CLOSE_DELAY_MS = 1500;
@@ -123,7 +124,7 @@ const props = defineProps({
     default: '',
   },
   variant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'plain' | 'rich'>} */ (String),
     default: 'plain',
   },
 });
@@ -272,11 +273,12 @@ const closeTooltip = (source = 'programmatic') => {
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const getHorizontalAlignedLeft = (triggerRect, surfaceRect, align = 'center') => {
-  if (align === 'start') {
+  const [leading, trailing] = isRtl(triggerEl.value) ? ['end', 'start'] : ['start', 'end'];
+  if (align === leading) {
     return triggerRect.left;
   }
 
-  if (align === 'end') {
+  if (align === trailing) {
     return triggerRect.right - surfaceRect.width;
   }
 

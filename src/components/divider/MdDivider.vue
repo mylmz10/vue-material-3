@@ -27,9 +27,9 @@ $theme: tokens.md-comp-divider-values();
   &--vertical {
     width: 0;
     min-height: 100%;
-    border-right-style: solid;
-    border-right-width: map.get($theme, thickness);
-    border-right-color: #{theme.value('outline-variant')};
+    border-inline-end-style: solid;
+    border-inline-end-width: map.get($theme, thickness);
+    border-inline-end-color: #{theme.value('outline-variant')};
   }
 }
 </style>

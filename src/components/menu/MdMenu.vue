@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useSlots, watch } from 'vue';
 
 const props = defineProps({
@@ -210,7 +211,8 @@ const positionSurface = () => {
   const rect = anchor.getBoundingClientRect();
   const width = content.offsetWidth;
   const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
-  let left = rect.left;
+  const rtl = isRtl(anchor);
+  let left = rtl ? rect.right - width : rect.left;
   let top;
   let bottom = 'auto';
   let maxHeight;
@@ -218,7 +220,10 @@ const positionSurface = () => {
   if (props.nested) {
     const after = rect.right - NESTED_OVERLAP;
     const before = rect.left - width + NESTED_OVERLAP;
-    left = after > maxLeft && before >= VIEWPORT_MARGIN ? before : after;
+    const afterFits = after <= maxLeft;
+    const beforeFits = before >= VIEWPORT_MARGIN;
+    if (rtl) left = beforeFits || !afterFits ? before : after;
+    else left = afterFits || !beforeFits ? after : before;
     maxHeight = window.innerHeight - VIEWPORT_MARGIN * 2;
     top = `${Math.max(VIEWPORT_MARGIN, Math.min(rect.top, window.innerHeight - VIEWPORT_MARGIN - Math.min(naturalHeight, maxHeight)))}px`;
   } else {
@@ -234,9 +239,6 @@ const positionSurface = () => {
     ...(content.style.width ? { width: content.style.width } : {}),
     position: 'fixed',
     right: 'auto',
-    margin: '0',
-    border: '0',
-    padding: '0',
     overflow: 'auto',
     left: `${Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))}px`,
     top,
@@ -395,7 +397,7 @@ const onMenuKeydown = (event) => {
     return;
   }
 
-  if (event.key === 'ArrowLeft' && parentSubMenuContext?.closeAndFocusTrigger) {
+  if (event.key === (isRtl(contentEl.value) ? 'ArrowRight' : 'ArrowLeft') && parentSubMenuContext?.closeAndFocusTrigger) {
     event.preventDefault();
     parentSubMenuContext.closeAndFocusTrigger();
     return;
@@ -514,9 +516,13 @@ $theme: tokens.md-comp-menu-values();
   }
 
   &__content {
+    // Browsers give popovers a border and padding, which would skew the first measurement.
+    margin: 0;
+    border: 0;
+    padding: 0;
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
+    inset-inline-start: 0;
     box-shadow: elevation.resolve-box-shadow(map.get($theme, container-elevation), map.get($theme, container-shadow-color));
     border-radius: inherit;
     background-color: var(--md-menu-container-color);
@@ -563,8 +569,12 @@ $theme: tokens.md-comp-menu-values();
 
     #{$this}__content {
       top: 0;
-      left: calc(100% - 8px);
+      inset-inline-start: calc(100% - 8px);
       transform-origin: left top;
+
+      &:dir(rtl) {
+        transform-origin: right top;
+      }
       z-index: 1;
     }
   }

@@ -236,9 +236,9 @@ const initials = (name) =>
       </section>
     </main>
 
-    <nav class="inbox__bar" aria-label="Mailboxes">
-      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="selectDestination" />
-    </nav>
+    <div class="inbox__bar">
+      <MdNavigationBar :items="destinations" :model-value="destination" @update:model-value="selectDestination" aria-label="Mailboxes" />
+    </div>
 
     <MdDialog v-model="draft.open" initial-focus="input">
       <template #header>New message</template>
@@ -422,7 +422,8 @@ const initials = (name) =>
 
   .inbox__panes {
     gap: 16px;
-    padding: 16px 16px 16px 0;
+    padding-block: 16px;
+    padding-inline: 0 16px;
   }
 
   .inbox__pane {

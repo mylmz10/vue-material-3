@@ -14,15 +14,10 @@
     @pointermove="onPointerMove"
   >
     <div v-if="labeled" class="md-slider__label-container">
-      <div
-        v-if="range"
-        class="md-slider__label md-slider__label--start"
-        :class="{ 'md-slider__label--visible': showStartLabel }"
-        :style="{ left: `${startPercent}%` }"
-      >
+      <div v-if="range" class="md-slider__label md-slider__label--start" :class="{ 'md-slider__label--visible': showStartLabel }" :style="{ insetInlineStart: `${startPercent}%` }">
         <span>{{ startLabel }}</span>
       </div>
-      <div class="md-slider__label md-slider__label--end" :class="{ 'md-slider__label--visible': showEndLabel }" :style="{ left: `${endPercent}%` }">
+      <div class="md-slider__label md-slider__label--end" :class="{ 'md-slider__label--visible': showEndLabel }" :style="{ insetInlineStart: `${endPercent}%` }">
         <span>{{ endLabel }}</span>
       </div>
     </div>
@@ -36,7 +31,7 @@
           :key="`tick-${tick}`"
           class="md-slider__tick"
           :class="{ 'md-slider__tick--active': isTickActive(tick) }"
-          :style="{ left: `${toPercent(tick)}%` }"
+          :style="{ insetInlineStart: `${toPercent(tick)}%` }"
         ></div>
       </div>
     </div>
@@ -85,6 +80,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, ref, watch } from 'vue';
 import { useFormReset } from '../../composables/useFormReset';
 
@@ -97,7 +93,7 @@ const props = defineProps({
   labeled: { type: Boolean, default: false },
   max: { type: Number, default: 100 },
   min: { type: Number, default: 0 },
-  modelValue: { type: [Number, Object, Array], default: undefined },
+  modelValue: { type: /** @type {import('vue').PropType<number | import('../../types').SliderRange | number[]>} */ ([Number, Object, Array]), default: undefined },
   name: { type: String, default: '' },
   nameEnd: { type: String, default: '' },
   nameStart: { type: String, default: '' },
@@ -210,7 +206,7 @@ watch(
     }
 
     endValue.value = normalizeSliderValue(newValue, endValue.value);
-  },
+  }
 );
 
 watch(
@@ -221,7 +217,7 @@ watch(
     }
 
     endValue.value = normalizeSliderValue(newValue, endValue.value);
-  },
+  }
 );
 
 watch(
@@ -240,7 +236,7 @@ watch(
 
     startValue.value = normalizedStart;
     endValue.value = normalizedEnd;
-  },
+  }
 );
 
 const toPercent = (value) => {
@@ -271,7 +267,7 @@ const startOnTop = computed(() => {
 });
 
 const activeTrackStyle = computed(() => ({
-  left: `${Math.min(startPercent.value, endPercent.value)}%`,
+  insetInlineStart: `${Math.min(startPercent.value, endPercent.value)}%`,
   width: `${Math.max(endPercent.value - startPercent.value, 0)}%`,
 }));
 
@@ -468,7 +464,8 @@ const getPointerPercent = (event) => {
   }
 
   const clampedX = Math.min(rect.right, Math.max(rect.left, event.clientX));
-  return ((clampedX - rect.left) / rect.width) * 100;
+  const distance = isRtl(sliderEl.value) ? rect.right - clampedX : clampedX - rect.left;
+  return (distance / rect.width) * 100;
 };
 
 const updateActiveThumbFromPointer = (event) => {
@@ -534,6 +531,7 @@ defineExpose({
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-slider-values(theme.dependencies());
 
@@ -546,11 +544,16 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
   --md-slider-focus-overlay-color: color-mix(in srgb, #{theme.value('primary')} 20%, transparent);
   --md-slider-pressed-overlay-color: color-mix(in srgb, #{theme.value('primary')} 30%, transparent);
   --md-slider-top-offset: 0px;
+  --md-slider-center-shift: -50%;
   box-sizing: border-box;
   position: relative;
   inline-size: 100%;
   min-block-size: var(--md-slider-state-layer-size);
   user-select: none;
+
+  &:dir(rtl) {
+    --md-slider-center-shift: 50%;
+  }
 
   &--labeled {
     --md-slider-top-offset: calc(var(--md-slider-label-height) + 8px);
@@ -578,7 +581,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     background: #{theme.value('primary')};
     color: #{theme.value('on-primary')};
     font: map.get($theme, label-label-text-type);
-    transform: translateX(-50%) scale(0);
+    transform: translateX(var(--md-slider-center-shift)) scale(0);
     transform-origin: center bottom;
     transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
 
@@ -598,7 +601,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     }
 
     &--visible {
-      transform: translateX(-50%) scale(1);
+      transform: translateX(var(--md-slider-center-shift)) scale(1);
     }
   }
 
@@ -643,7 +646,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     border-radius: map.get($theme, with-tick-marks-container-shape);
     background-color: map.get($theme, with-tick-marks-inactive-container-color);
     opacity: map.get($theme, with-tick-marks-inactive-container-opacity);
-    transform: translate(-50%, -50%);
+    transform: translate(var(--md-slider-center-shift), -50%);
     outline: solid map.get($theme, with-overlap-handle-outline-width) map.get($theme, with-tick-marks-inactive-container-color);
 
     &--active {
@@ -709,39 +712,58 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
       transition: box-shadow 120ms ease;
     }
 
-    &:hover::-webkit-slider-thumb,
-    &:hover::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-hover-overlay-color);
-    }
+    // One unknown vendor selector invalidates a whole list, so each engine needs its own rule.
+    @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+      &:hover#{$thumb} {
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-hover-overlay-color);
+      }
 
-    &:focus-visible::-webkit-slider-thumb,
-    &:focus-visible::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-focus-overlay-color);
-    }
+      &:focus-visible#{$thumb} {
+        @include focus.ring;
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-focus-overlay-color);
+      }
 
-    &:active::-webkit-slider-thumb,
-    &:active::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-pressed-overlay-color);
+      &:active#{$thumb} {
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-pressed-overlay-color);
+      }
     }
   }
 
   &--range {
+    // Each input only covers its own half; keyboard focus adds room for the ring.
+    --md-slider-clip-start: calc(100% - var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2));
+    --md-slider-clip-end: calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2));
+
     .md-slider__input--start {
-      clip-path: polygon(
-        0 0,
-        calc(var(--md-slider-split-percent) + (var(--md-slider-thumb-size) / 2)) 0,
-        calc(var(--md-slider-split-percent) + (var(--md-slider-thumb-size) / 2)) 100%,
-        0 100%
-      );
+      clip-path: inset(0 var(--md-slider-clip-start) 0 0);
+
+      &:focus-visible {
+        clip-path: inset(0 calc(var(--md-slider-clip-start) - 5px) 0 -5px);
+      }
     }
 
     .md-slider__input--end {
-      clip-path: polygon(
-        calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2)) 0,
-        100% 0,
-        100% 100%,
-        calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2)) 100%
-      );
+      clip-path: inset(0 0 0 var(--md-slider-clip-end));
+
+      &:focus-visible {
+        clip-path: inset(0 -5px 0 calc(var(--md-slider-clip-end) - 5px));
+      }
+    }
+
+    &:dir(rtl) .md-slider__input--start {
+      clip-path: inset(0 0 0 var(--md-slider-clip-start));
+
+      &:focus-visible {
+        clip-path: inset(0 -5px 0 calc(var(--md-slider-clip-start) - 5px));
+      }
+    }
+
+    &:dir(rtl) .md-slider__input--end {
+      clip-path: inset(0 var(--md-slider-clip-end) 0 0);
+
+      &:focus-visible {
+        clip-path: inset(0 calc(var(--md-slider-clip-end) - 5px) 0 -5px);
+      }
     }
   }
 
@@ -765,11 +787,12 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     }
 
     .md-slider__input {
-      &::-webkit-slider-thumb,
-      &::-moz-range-thumb {
-        background-color: #{theme.value('on-surface')};
-        opacity: map.get($theme, disabled-handle-opacity);
-        box-shadow: none;
+      @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+        &#{$thumb} {
+          background-color: #{theme.value('on-surface')};
+          opacity: map.get($theme, disabled-handle-opacity);
+          box-shadow: none;
+        }
       }
     }
   }

@@ -40,7 +40,7 @@ const props = defineProps({
     default: '',
   },
   type: {
-    type: String,
+    type: /** @type {import('vue').PropType<'button' | 'submit' | 'reset'>} */ (String),
     default: 'button',
   },
 });
@@ -55,6 +55,7 @@ const handleClick = (event) => {
 
 <style lang="scss">
 @use '../elevation/surface';
+@use '../../styles/focus/focus-ring' as focus;
 
 .md-button {
   @include surface.root-static-styles;
@@ -74,6 +75,10 @@ const handleClick = (event) => {
   text-decoration: none;
   padding: 0 20px;
   -webkit-font-smoothing: antialiased;
+
+  &:focus-visible {
+    @include focus.ring;
+  }
 
   &:not(:disabled):not(.md-button--soft-disabled):hover {
     box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15);

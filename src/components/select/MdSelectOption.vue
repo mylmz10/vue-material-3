@@ -203,6 +203,7 @@ onBeforeUnmount(() => {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-filled-select-values(theme.dependencies());
 
@@ -216,6 +217,10 @@ $theme: tokens.md-comp-filled-select-values(theme.dependencies());
   min-height: var(--md-select-option-container-height, #{map.get($theme, menu-list-item-container-height)});
   outline: none;
   padding: 0 24px;
+
+  &:focus-visible {
+    @include focus.ring(-3px);
+  }
 
   &__label {
     color: inherit;

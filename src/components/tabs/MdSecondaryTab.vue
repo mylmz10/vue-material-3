@@ -35,6 +35,10 @@ import MdRipple from '../ripple/MdRipple.vue';
 import { mdTabsContextKey } from './tabsContext';
 
 const props = defineProps({
+  value: {
+    type: [String, Number],
+    default: undefined,
+  },
   label: {
     type: [String, Number],
     default: '',
@@ -70,6 +74,7 @@ const tabId = props.id || `md-secondary-tab-${generatedId}`;
 const register = () => {
   tabsContext?.registerTab?.({
     id: tabId,
+    value: props.value,
     disabled: props.disabled,
     panelId: props.panelId,
     el: tabEl.value,
@@ -77,9 +82,10 @@ const register = () => {
 };
 
 watch(
-  () => [props.disabled, props.panelId],
+  () => [props.value, props.disabled, props.panelId],
   () => {
     tabsContext?.updateTab?.(tabId, {
+      value: props.value,
       disabled: props.disabled,
       panelId: props.panelId,
       el: tabEl.value,
@@ -138,6 +144,7 @@ const onFocus = (event) => {
 @use '../../styles/tokens';
 @use '../../styles/density/density' as density;
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-secondary-navigation-tab-values();
 
@@ -162,6 +169,10 @@ $theme: tokens.md-comp-secondary-navigation-tab-values();
   --md-ripple-hover-state-layer-opacity: #{map.get($theme, hover-state-layer-opacity)};
   --md-ripple-focus-state-layer-opacity: #{map.get($theme, focus-state-layer-opacity)};
   --md-ripple-pressed-state-layer-opacity: #{map.get($theme, pressed-state-layer-opacity)};
+
+  &:focus-visible {
+    @include focus.ring(-3px);
+  }
 
   &__icon {
     color: #{theme.value('on-surface-variant')};

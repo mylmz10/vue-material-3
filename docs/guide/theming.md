@@ -77,6 +77,7 @@ These repository paths are implementation sources, not supported imports from th
 ## Related documentation
 
 - [Installation](/guide/installation)
+- [Accessibility](/guide/accessibility)
 - [Components](/components/)
 - [Browser and Package Checks](/testing/browser)
 - [Storybook](https://mylmz10.github.io/vue-material-3/storybook/)

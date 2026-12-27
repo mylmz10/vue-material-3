@@ -1,0 +1,235 @@
+// High contrast support. Forced colors drop author backgrounds and shadows, so every
+// state or boundary drawn only with those needs a system color or a border here.
+// !important is deliberate: these rules must win over each component's own state colors.
+
+@mixin highlight {
+  forced-color-adjust: none;
+  background-color: Highlight !important;
+}
+
+@mixin on-highlight {
+  forced-color-adjust: none;
+  color: HighlightText !important;
+}
+
+// A selected container whose own text sits on the highlight.
+@mixin selected {
+  @include highlight;
+
+  &,
+  * {
+    @include on-highlight;
+  }
+}
+
+@mixin fill($color) {
+  forced-color-adjust: none;
+  background-color: $color !important;
+}
+
+@media (forced-colors: active) {
+  // Selected destinations
+  .md-navigation-tab--selected {
+    .md-navigation-tab__active-indicator {
+      @include highlight;
+    }
+
+    .md-navigation-tab__icon {
+      @include on-highlight;
+    }
+  }
+
+  .md-navigation-rail__destination--selected .md-navigation-rail__indicator {
+    @include highlight;
+
+    .md-icon,
+    .md-navigation-rail__expanded-label {
+      @include on-highlight;
+    }
+  }
+
+  .md-primary-tab__indicator,
+  .md-secondary-tab__indicator {
+    @include highlight;
+  }
+
+  // Selected options and actions
+  .md-list-item--selected,
+  .md-menu-item--selected,
+  .md-select-option--selected,
+  .md-autocomplete__option--committed,
+  .md-segmented-button--selected,
+  .md-date-picker-date-table__date-item--selected,
+  .md-date-picker-year-grid__item--selected,
+  .md-date-picker-list__item--selected,
+  .md-time-picker__time-selector--active,
+  .md-time-picker__time-field--active,
+  .md-time-picker__period-button--active,
+  .md-time-picker-dial__handle:not(.md-time-picker-dial__handle--tick) {
+    @include selected;
+  }
+
+  .md-chip--selected {
+    .md-chip__background {
+      @include highlight;
+    }
+
+    .md-chip__text,
+    .md-chip__leading,
+    .md-chip__trailing,
+    .md-chip__remove,
+    .md-icon {
+      @include on-highlight;
+    }
+  }
+
+  .md-icon-button--selected {
+    @include selected;
+
+    &::before {
+      @include highlight;
+    }
+  }
+
+  .md-date-picker-date-table__day-cell[class*='--range-']::before {
+    border-block: 2px solid Highlight;
+  }
+
+  // The option that arrow keys point at
+  .md-select-option--active {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  // Boundaries that are normally a tonal container or a shadow
+  .md-button:not(.md-outlined-button, .md-text-button) .md-button__background,
+  .md-icon-button--filled,
+  .md-icon-button--tonal,
+  .md-fab,
+  .md-fab--extended,
+  .md-branded-fab,
+  .md-card,
+  .md-badge,
+  .md-menu__content,
+  .md-modal__container,
+  .md-snackbar,
+  .md-search,
+  .search-container,
+  .md-tooltip__surface,
+  .md-autocomplete-popup,
+  .md-date-picker,
+  .md-time-picker,
+  .md-time-picker-dial {
+    border: 1px solid;
+  }
+
+  .md-sheet__panel {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+
+  // Form controls
+  .md-checkbox--checked,
+  .md-checkbox--indeterminate {
+    .md-checkbox__background {
+      @include fill(Highlight);
+      border-color: Highlight !important;
+
+      svg,
+      .md-checkbox__indeterminate-mark {
+        color: HighlightText !important;
+      }
+    }
+
+    &.md-checkbox--disabled .md-checkbox__background {
+      @include fill(GrayText);
+      border-color: GrayText !important;
+    }
+  }
+
+  .md-radio--checked .md-radio__inner-circle {
+    @include fill(Highlight);
+  }
+
+  .md-switch {
+    .md-switch__handle {
+      @include fill(ButtonText);
+    }
+
+    .md-switch__icon {
+      forced-color-adjust: none;
+      color: ButtonFace !important;
+    }
+
+    &--checked {
+      .md-switch__track {
+        @include fill(Highlight);
+        border-color: Highlight !important;
+      }
+
+      .md-switch__handle {
+        @include fill(HighlightText);
+      }
+
+      .md-switch__icon {
+        color: Highlight !important;
+      }
+    }
+  }
+
+  .md-slider {
+    forced-color-adjust: none;
+
+    .md-slider__track--inactive {
+      background: GrayText !important;
+    }
+
+    .md-slider__track--active {
+      background: Highlight !important;
+    }
+
+    .md-slider__label {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+      .md-slider__input#{$thumb} {
+        background-color: ButtonText !important;
+      }
+    }
+
+    .md-slider__input:focus-visible {
+      --md-focus-ring-color: Highlight;
+    }
+  }
+
+  // Progress
+  .md-linear-progress-indicator__track {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+
+  .md-linear-progress-indicator__indicator,
+  .md-linear-progress-indicator__stop {
+    @include fill(Highlight);
+  }
+
+  .md-circular-progress-indicator {
+    forced-color-adjust: none;
+    color: Highlight;
+  }
+
+  // Time dial
+  .md-time-picker-dial__track {
+    stroke: Highlight;
+  }
+
+  .md-time-picker-dial__center {
+    fill: Highlight;
+  }
+
+  .md-carousel__label--media {
+    background: Canvas;
+  }
+}

@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, inject, ref } from 'vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdRipple from '../ripple/MdRipple.vue';
@@ -112,7 +113,7 @@ const onKeydown = (event) => {
     return;
   }
 
-  if (props.submenu && event.key === 'ArrowRight') {
+  if (props.submenu && event.key === (isRtl(itemEl.value) ? 'ArrowLeft' : 'ArrowRight')) {
     event.preventDefault();
     emit('submenu-open-request', event);
   }
@@ -131,6 +132,7 @@ defineExpose({
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $menu-theme: tokens.md-comp-menu-values();
 $list-theme: tokens.md-comp-list-values();
@@ -146,8 +148,9 @@ $list-theme: tokens.md-comp-list-values();
   display: flex;
   font: inherit;
   min-height: 48px;
-  padding: 0 12px 0 16px;
-  text-align: left;
+  padding-block: 0;
+  padding-inline: 16px 12px;
+  text-align: start;
   width: 100%;
 
   --md-menu-item-label-text-color: #{theme.value('on-surface')};
@@ -162,7 +165,7 @@ $list-theme: tokens.md-comp-list-values();
   --md-ripple-pressed-state-layer-opacity: #{map.get($list-theme, list-item-pressed-state-layer-opacity)};
 
   &:focus-visible {
-    outline: none;
+    @include focus.ring(-3px);
   }
 
   &__state-layer {

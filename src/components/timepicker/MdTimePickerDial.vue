@@ -1,5 +1,5 @@
 <template>
-  <div ref="dialEl" class="md-time-picker-dial" :aria-label="mode === 'hour' ? 'Select hour' : 'Select minute'" @pointerdown="startPointerSelection">
+  <div ref="dialEl" class="md-time-picker-dial" :aria-label="mode === 'hour' ? text.selectHour : text.selectMinute" @pointerdown="startPointerSelection">
     <svg class="md-time-picker-dial__selector" :viewBox="`0 0 ${dialSize} ${dialSize}`" aria-hidden="true">
       <line class="md-time-picker-dial__track" :x1="center" :y1="center" :x2="selectedPoint.x" :y2="selectedPoint.y" />
       <circle class="md-time-picker-dial__center" :cx="center" :cy="center" :r="centerSize / 2" />
@@ -27,6 +27,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { TIME_PICKER_LABELS } from './timePickerLabels';
 import {
   DIAL_CENTER_SIZE,
   DIAL_HANDLE_SIZE,
@@ -44,6 +45,11 @@ import {
 } from './timePickerUtils';
 
 const props = defineProps({
+  // Replaces any of the fixed texts, for example `{ selectTime: 'Saat seçin' }`.
+  labels: {
+    type: Object,
+    default: () => ({}),
+  },
   hour24: {
     type: Number,
     required: true,
@@ -62,6 +68,7 @@ const props = defineProps({
   },
 });
 
+const text = computed(() => ({ ...TIME_PICKER_LABELS, ...props.labels }));
 const emit = defineEmits(['select-hour', 'select-minute', 'selection-complete']);
 
 const dialEl = ref(null);
@@ -110,7 +117,7 @@ const handleLabel = computed(() => {
 
   return `${selectedValue.value}`;
 });
-const selectedAriaLabel = computed(() => (props.mode === 'hour' ? `Selected hour ${selectedValue.value}` : `Selected minute ${selectedValue.value}`));
+const selectedAriaLabel = computed(() => (props.mode === 'hour' ? text.value.selectedHour : text.value.selectedMinute).replace('{value}', selectedValue.value));
 
 const isSelected = (value) => selectedValue.value === value;
 const getLabelStyle = (option) => {
@@ -202,6 +209,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
+@use '../../styles/focus/focus-ring' as focus;
+
 .md-time-picker-dial {
   align-items: center;
   background-color: var(--clock-dial-color);
@@ -264,6 +273,12 @@ onBeforeUnmount(() => {
   background-color: var(--clock-dial-color);
   border: 2px solid var(--clock-selector-handle-color);
   color: transparent;
+}
+
+.md-time-picker-dial__label:focus-visible,
+.md-time-picker-dial__handle:focus-visible {
+  @include focus.ring(-3px);
+  border-radius: 50%;
 }
 
 .md-time-picker-dial__label--selected {

@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue';
 import MdMenu from './MdMenu.vue';
 import MdMenuItem from './MdMenuItem.vue';
@@ -134,13 +135,14 @@ const onTriggerClick = () => {
 };
 
 const onTriggerKeydown = (event) => {
-  if (event.key === 'ArrowRight') {
+  const [openKey, closeKey] = isRtl(event.currentTarget) ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+  if (event.key === openKey) {
     event.preventDefault();
     openAndFocusFirst();
     return;
   }
 
-  if ((event.key === 'Escape' || event.key === 'ArrowLeft') && isOpen.value) {
+  if ((event.key === 'Escape' || event.key === closeKey) && isOpen.value) {
     event.preventDefault();
     closeAndFocusTrigger();
   }
@@ -174,5 +176,9 @@ onBeforeUnmount(() => {
 <style lang="scss">
 .md-sub-menu {
   position: relative;
+
+  &__trigger:dir(rtl) > .md-menu-item__end .md-icon {
+    transform: scaleX(-1);
+  }
 }
 </style>
