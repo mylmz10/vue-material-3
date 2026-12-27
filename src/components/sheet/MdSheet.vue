@@ -181,12 +181,12 @@ onBeforeUnmount(() => {
 $motion: tokens.md-sys-motion-values();
 
 .md-sheet {
-  --md-sheet-container-color: #{theme.value('surface-container-low')};
+  --_md-sheet-container-color: #{theme.value('surface-container-low')};
   --md-sheet-label-color: #{theme.value('on-surface')};
   color: var(--md-sheet-label-color);
 
   &.md-modal .md-sheet__panel {
-    background: var(--md-sheet-container-color);
+    background: var(--md-sheet-container-color, var(--_md-sheet-container-color));
     min-block-size: 0;
     min-inline-size: 0;
     max-inline-size: none;
@@ -302,7 +302,7 @@ $motion: tokens.md-sys-motion-values();
     padding-block-end: env(safe-area-inset-bottom, 0px);
   }
   &--side.md-sheet--standard {
-    --md-sheet-container-color: #{theme.value('surface')};
+    --_md-sheet-container-color: #{theme.value('surface')};
   }
   &--side .md-sheet__headline {
     color: #{theme.value('on-surface-variant')};
@@ -342,7 +342,7 @@ $motion: tokens.md-sys-motion-values();
   &--standard {
     box-sizing: border-box;
     position: relative;
-    background: var(--md-sheet-container-color);
+    background: var(--md-sheet-container-color, var(--_md-sheet-container-color));
     max-block-size: var(--md-sheet-max-height, calc(100dvh - 24px));
     transform: translateY(var(--md-sheet-drag-offset, 0px));
   }
@@ -356,7 +356,6 @@ $motion: tokens.md-sys-motion-values();
     inline-size: var(--md-side-sheet-width, 360px);
     max-inline-size: 100%;
     flex-shrink: 0;
-    background: #{theme.value('surface')};
   }
   &--standard.md-sheet--side.md-sheet--start {
     order: -1;

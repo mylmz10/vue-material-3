@@ -34,6 +34,9 @@ const {
   MdFab,
   MdFilledTextField,
   MdSubMenu,
+  MdFabExtended,
+  MdList,
+  MdListItem,
 } = components;
 const state = reactive({
   appbarVariant: 'large',
@@ -251,6 +254,18 @@ window.fixture = { state, mounted, components };
       <form id="icon-form" @submit.prevent="state.iconSubmits++">
         <MdIconButton aria-label="Default type" icon="star" /><MdIconButton aria-label="Submit type" type="submit" icon="send" /><MdFab icon="add" aria-label="Create" />
       </form>
+      <section id="lists" style="--md-navigation-rail-container-color: rgb(1, 2, 3); --md-sheet-container-color: rgb(4, 5, 6)">
+        <MdList id="page-list"><MdListItem v-for="n in 8" :key="n" :headline="`Row ${n}`" /></MdList>
+        <MdMenu
+          ><template #activator="{ onClick }"><button id="list-menu-open" @click="onClick">List menu</button></template
+          ><MdList id="menu-list"><MdListItem v-for="n in 8" :key="n" :headline="`Row ${n}`" /></MdList
+        ></MdMenu>
+        <MdFab id="fab-surface" icon="add" aria-label="Surface" /><MdFab id="fab-primary" icon="add" color="primary" aria-label="Primary" />
+        <MdFabExtended id="fab-extended-primary" icon="add" color="primary" label="Create" />
+        <MdNavigationRail id="surface-rail" variant="expressive" :items="[{ label: 'Home', icon: 'home' }]" aria-label="Surface check" />
+        <MdNavigationRail id="expanded-rail" variant="expressive" expanded :items="[{ label: 'Home', icon: 'home' }]" aria-label="Pill check" />
+        <MdSideSheet id="surface-sheet" :model-value="true" headline="Surface check" />
+      </section>
       <section id="date"><MdDatePicker v-model="state.date" :min="state.dateMin" variant="docked" /></section>
     </section>
   </main>

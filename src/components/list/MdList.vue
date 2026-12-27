@@ -24,9 +24,8 @@ $theme: tokens.md-comp-list-values(theme.dependencies());
   padding: 0;
   padding-block: 8px;
   list-style-type: none;
-  min-width: 300px;
+  min-width: min(300px, 100%);
   background-color: var(--md-list-container-color);
-  max-height: 280px;
   overflow: auto;
 
   .md-avatar {

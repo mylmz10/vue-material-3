@@ -78,7 +78,7 @@ $theme: tokens.md-comp-navigation-rail-values();
   flex-direction: column;
   align-items: center;
   padding-block: 12px;
-  background: #{theme.value('surface')};
+  background: var(--md-navigation-rail-container-color, #{theme.value('surface')});
   color: #{theme.value('on-surface-variant')};
   &__header {
     margin-bottom: 12px;
@@ -183,7 +183,7 @@ $theme: tokens.md-comp-navigation-rail-values();
 .md-navigation-rail--expanded {
   inline-size: var(--md-navigation-rail-expanded-width);
   align-items: stretch;
-  background: #{theme.value('surface-container')};
+  background: var(--md-navigation-rail-container-color, #{theme.value('surface-container')});
 
   .md-navigation-rail__header {
     padding-inline: 12px;
@@ -199,6 +199,7 @@ $theme: tokens.md-comp-navigation-rail-values();
 
   .md-navigation-rail__indicator {
     grid-area: 1 / 1;
+    box-sizing: border-box;
     inline-size: auto;
     min-inline-size: 0;
     block-size: auto;

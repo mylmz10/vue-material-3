@@ -480,6 +480,27 @@ try {
       await key('Escape');
       await waitFor('document.activeElement.id === "edge-menu-open"');
     });
+    await check('lists grow with their rows outside menus, and surface colors are configurable', async () => {
+      await click('#list-menu-open');
+      const result = await ev(`(() => {
+        const height = (id) => document.querySelector(id).offsetHeight;
+        const background = (id) => getComputedStyle(document.querySelector(id)).backgroundColor;
+        const probe = document.body.appendChild(document.createElement('i'));
+        probe.style.backgroundColor = 'var(--md-sys-color-primary-container)';
+        const primary = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { page: height('#page-list'), menu: height('#menu-list'), rail: background('#surface-rail'), pill: height('#expanded-rail .md-navigation-rail__indicator'), sheet: background('#surface-sheet'), primary, fab: background('#fab-primary'), extended: background('#fab-extended-primary'), surface: background('#fab-surface') };
+      })()`);
+      assert.ok(result.page > 440, JSON.stringify(result));
+      assert.equal(result.menu, 296); // 280px of rows plus the list's block padding
+      assert.equal(result.pill, 56);
+      assert.equal(result.rail, 'rgb(1, 2, 3)');
+      assert.equal(result.sheet, 'rgb(4, 5, 6)');
+      assert.equal(result.fab, result.primary);
+      assert.equal(result.extended, result.primary);
+      assert.notEqual(result.surface, result.primary);
+      await click('#list-menu-open');
+    });
     await check('floating labels align with the field regardless of label length', async () => {
       const inset = await ev(`Array.from(document.querySelectorAll('#long-label .md-field')).map((field) => {
         const label = field.querySelector('.md-field__label'), r = label.getBoundingClientRect();

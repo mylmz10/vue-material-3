@@ -535,6 +535,11 @@ $theme: tokens.md-comp-menu-values();
       pointer-events: none;
     }
 
+    // Zero added specificity keeps a list's own height rule in charge.
+    :where(.md-list) {
+      max-height: 280px;
+    }
+
     .md-list {
       background-color: transparent;
       border-radius: inherit;

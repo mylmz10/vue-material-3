@@ -60,6 +60,10 @@ For a row that performs an action, add `interactive` so it can be reached and ac
 
 `MdList.default` holds rows. `MdListItem` supports `default`, `start`, `end`, and `supporting-text`. `MdListDivider` has no slots.
 
+### Behavior
+
+`MdList` grows with its rows. Set a height or `max-height` on the list, or put it in a scrolling container, when it should scroll. Lists inside `MdMenu` stay capped at 280px. Set `--md-list-container-color` on the list to change its background, for example to `transparent` inside a sheet.
+
 ## Storybook
 
 Explore variants and controls in [Storybook](https://mylmz10.github.io/vue-material-3/storybook/?path=/story/components-list--list).

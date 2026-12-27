@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="md-fab--extended" :disabled="disabled">
+  <button type="button" class="md-fab--extended" :class="`md-fab--extended-${color}`" :disabled="disabled">
     <MdRipple></MdRipple>
     <MdIcon class="md-fab__icon">{{ icon }}</MdIcon>
     <span class="md-fab__label">{{ label }}</span>
@@ -16,6 +16,7 @@ defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
   label: { type: String },
+  color: { type: String, default: 'surface', validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value) },
 });
 </script>
 
@@ -97,6 +98,28 @@ defineProps({
     font-size: map.get($theme, label-text-size);
     letter-spacing: map.get($theme, label-text-tracking);
     font-weight: map.get($theme, label-text-weight);
+  }
+}
+
+@each $color,
+  $theme
+    in (
+      'primary': tokens.md-comp-extended-fab-primary-values(theme.dependencies()),
+      'secondary': tokens.md-comp-extended-fab-secondary-values(theme.dependencies()),
+      'tertiary': tokens.md-comp-extended-fab-tertiary-values(theme.dependencies())
+    )
+{
+  .md-fab--extended-#{$color}.md-fab--extended {
+    --md-fab-extended-container-color: #{map.get($theme, container-color)};
+    --md-fab-extended-icon-color: #{map.get($theme, icon-color)};
+    --md-fab-extended-label-text-color: #{map.get($theme, label-text-color)};
+    --surface-tint-layer-color: #{map.get($theme, container-color)};
+
+    .md-ripple {
+      --md-ripple-hover-state-layer-color: #{map.get($theme, hover-state-layer-color)};
+      --md-ripple-focus-state-layer-color: #{map.get($theme, focus-state-layer-color)};
+      --md-ripple-pressed-state-layer-color: #{map.get($theme, pressed-state-layer-color)};
+    }
   }
 }
 </style>

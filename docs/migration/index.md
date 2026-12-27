@@ -18,6 +18,8 @@ For range sliders, the model is `{ valueStart, valueEnd }`. Standalone date/time
 
 `MdIconButton` now defaults to `type="button"`, like the other buttons. Set `type="submit"` on icon buttons that submit a form.
 
+`MdList` no longer stops at 280px. Set `max-height` on lists that relied on that limit to scroll.
+
 Check the relevant component's API before changing existing bindings. Preserve accessible names and form labels when updating templates.
 
 ## Verify the upgrade

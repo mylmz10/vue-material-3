@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="md-fab" :class="{ 'md-fab--small': size === 'small', 'md-fab--large': size === 'large' }" :disabled="disabled">
+  <button type="button" class="md-fab" :class="[`md-fab--${color}`, { 'md-fab--small': size === 'small', 'md-fab--large': size === 'large' }]" :disabled="disabled">
     <MdRipple></MdRipple>
     <!-- Without a consumer label, the ligature stays exposed as the name. -->
     <MdIcon class="md-fab__icon" :aria-hidden="$attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
@@ -16,6 +16,7 @@ defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
   size: { type: String },
+  color: { type: String, default: 'surface', validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value) },
 });
 </script>
 
@@ -72,7 +73,7 @@ defineProps({
 }
 
 .md-fab {
-$theme: tokens.md-comp-fab-surface-values(theme.dependencies());
+  $theme: tokens.md-comp-fab-surface-values(theme.dependencies());
   @include root-static-styles($theme);
 
   --md-fab-container-color: #{theme.value('surface-container-high')};
@@ -100,6 +101,27 @@ $theme: tokens.md-comp-fab-surface-values(theme.dependencies());
     height: 36px;
     font-size: 36px;
     --mdc-icon-size: 36px;
+  }
+}
+
+@each $color,
+  $theme
+    in (
+      'primary': tokens.md-comp-fab-primary-values(theme.dependencies()),
+      'secondary': tokens.md-comp-fab-secondary-values(theme.dependencies()),
+      'tertiary': tokens.md-comp-fab-tertiary-values(theme.dependencies())
+    )
+{
+  .md-fab--#{$color}.md-fab {
+    --md-fab-container-color: #{map.get($theme, container-color)};
+    --md-fab-icon-color: #{map.get($theme, icon-color)};
+    --surface-tint-layer-color: #{map.get($theme, container-color)};
+
+    .md-ripple {
+      --md-ripple-hover-state-layer-color: #{map.get($theme, hover-state-layer-color)};
+      --md-ripple-focus-state-layer-color: #{map.get($theme, focus-state-layer-color)};
+      --md-ripple-pressed-state-layer-color: #{map.get($theme, pressed-state-layer-color)};
+    }
   }
 }
 </style>

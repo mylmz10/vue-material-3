@@ -78,7 +78,7 @@ const items = [
 
 Up/Down wrap through enabled destinations; Home/End focus the first/last. Moving focus does not change selection. Enter/Space activate native destination buttons. Header and footer slots accommodate a menu button or FAB and additional content; provide accessible names on slotted controls.
 
-Reference: [Material navigation rail](https://m3.material.io/components/navigation-rail/overview). The Expressive rail uses 96 px collapsed and 220 px expanded widths by default. Override `--md-navigation-rail-expanded-width` if destinations need more room.
+Reference: [Material navigation rail](https://m3.material.io/components/navigation-rail/overview). The Expressive rail uses 96 px collapsed and 220 px expanded widths by default. Override `--md-navigation-rail-expanded-width` if destinations need more room. Set `--md-navigation-rail-container-color` to change the background in every rail layout.
 
 ## Storybook
 

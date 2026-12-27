@@ -3,7 +3,7 @@ import MdFab from '../../../src/components/fab/MdFab.vue';
 export default {
   title: 'Components/Fab',
   component: MdFab,
-  argTypes: {},
+  argTypes: { color: { control: 'select', options: ['surface', 'primary', 'secondary', 'tertiary'] } },
 };
 
 const Template = (args) => ({

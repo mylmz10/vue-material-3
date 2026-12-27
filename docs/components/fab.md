@@ -15,6 +15,10 @@ Floating action buttons represent the primary action on a screen.
     <template #icon><MdIcon style="color: var(--md-sys-color-primary); font-size: inherit">local_taxi</MdIcon></template>
   </MdBrandedFab>
   <MdFabExtended icon="add" label="Create" />
+  <MdFab aria-label="Edit" icon="edit" color="primary" />
+  <MdFab aria-label="Edit" icon="edit" color="secondary" />
+  <MdFab aria-label="Edit" icon="edit" color="tertiary" />
+  <MdFabExtended icon="edit" label="Compose" color="primary" />
 </div>
 
 ## Import
@@ -42,6 +46,7 @@ import { MdFab, MdBrandedFab, MdFabExtended, MdIcon } from 'vue-material-3';
   </MdBrandedFab>
 
   <MdFabExtended icon="add" label="Create" />
+  <MdFabExtended icon="edit" label="Compose" color="primary" />
 </template>
 ```
 
@@ -53,6 +58,7 @@ import { MdFab, MdBrandedFab, MdFabExtended, MdIcon } from 'vue-material-3';
 | --------------------- | ----------- | ----------------------------------------- |
 | `icon`                | `undefined` | Material Symbols icon name.               |
 | `disabled`            | `false`     | Disable the action.                       |
+| `color`               | `'surface'` | `surface`, `primary`, `secondary`, or `tertiary`. Not on `MdBrandedFab`. |
 | `MdFab.size`          | `undefined` | `small`, omitted normal size, or `large`. |
 | `MdBrandedFab.size`   | `'medium'`  | `medium` or `large`.                      |
 | `MdFabExtended.label` | `undefined` | Visible action label.                     |

@@ -6,6 +6,14 @@ import MdFabExtended from '@/components/fab/MdFabExtended.vue';
 
 describe('fab variants', () => {
   it.each([
+    [MdFab, 'md-fab--'],
+    [MdFabExtended, 'md-fab--extended-'],
+  ])('applies the color role', (component, prefix) => {
+    expect(mount(component, { props: { icon: 'add', label: 'Create' } }).classes()).toContain(`${prefix}surface`);
+    expect(mount(component, { props: { icon: 'add', label: 'Create', color: 'tertiary' } }).classes()).toContain(`${prefix}tertiary`);
+  });
+
+  it.each([
     [MdFab, {}],
     [MdBrandedFab, {}],
     [MdFabExtended, { label: 'Create' }],
