@@ -196,12 +196,13 @@ $motion: tokens.md-sys-motion-values();
     transform: translateY(var(--md-sheet-drag-offset, 0px));
     transition: max-block-size #{map.get($motion, duration-medium2)} #{map.get($motion, easing-emphasized)};
   }
-  &.md-modal .md-modal__header,
-  &.md-modal .md-modal__footer,
-  &.md-modal .md-elevation-overlay {
+  // Child selectors keep dialogs opened from sheet content intact.
+  &.md-modal > .md-sheet__panel > .md-modal__header,
+  &.md-modal > .md-sheet__panel > .md-modal__footer,
+  &.md-modal > .md-sheet__panel > .md-elevation-overlay {
     display: none;
   }
-  &.md-modal .md-modal__content {
+  &.md-modal > .md-sheet__panel > .md-modal__content {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
@@ -321,7 +322,7 @@ $motion: tokens.md-sys-motion-values();
     max-block-size: 100%;
     inline-size: min(var(--md-side-sheet-width, 360px), calc(100% - 56px));
   }
-  &--side.md-modal .md-modal__content,
+  &--side.md-modal > .md-sheet__panel > .md-modal__content,
   &--side.md-modal .md-sheet__body {
     flex: 1;
   }
