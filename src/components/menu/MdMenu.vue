@@ -55,6 +55,12 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // The edge of the activator that the menu lines up with.
+  align: {
+    type: /** @type {import('vue').PropType<'start' | 'end'>} */ (String),
+    default: 'start',
+    validator: (value) => ['start', 'end'].includes(value),
+  },
 });
 
 const slots = useSlots();
@@ -212,7 +218,7 @@ const positionSurface = () => {
   const width = content.offsetWidth;
   const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
   const rtl = isRtl(anchor);
-  let left = rtl ? rect.right - width : rect.left;
+  let left = rtl === (props.align === 'start') ? rect.right - width : rect.left;
   let top;
   let bottom = 'auto';
   let maxHeight;
