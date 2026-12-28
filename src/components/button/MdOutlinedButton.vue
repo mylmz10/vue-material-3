@@ -87,7 +87,7 @@ $theme: tokens.md-comp-outlined-button-values(theme.dependencies());
     box-shadow: none;
 
     .md-button__outline {
-      outline-color: #{theme.value('on-surface')};
+      outline-color: color-mix(in srgb, #{theme.value('on-surface')} calc(#{map.get($theme, disabled-outline-opacity)} * 100%), transparent);
     }
     .md-button__background {
       background-color: transparent;
