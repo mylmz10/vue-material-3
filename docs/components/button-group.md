@@ -58,7 +58,7 @@ A `standard` group keeps space between its buttons, and a pressed button grows w
 
 ### Sizes
 
-<div class="md-doc-preview">
+<div class="md-doc-preview md-doc-preview--scroll">
   <MdButtonGroup v-for="size in ['xsmall', 'small', 'medium', 'large', 'xlarge']" :key="size" v-model="styles" multiselect variant="connected" shape="square" :size="size" :aria-label="size" :items="formats" />
 </div>
 

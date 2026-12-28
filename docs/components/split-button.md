@@ -41,7 +41,7 @@ const onSelect = ({ value }) => {};
 
 ### Sizes
 
-<div class="md-doc-preview">
+<div class="md-doc-preview md-doc-preview--fit">
   <MdSplitButton v-for="size in ['xsmall', 'small', 'medium', 'large', 'xlarge']" :key="size" :size="size" icon="edit" label="Edit">
     <template #menu>
       <MdMenuItem label="Duplicate" />

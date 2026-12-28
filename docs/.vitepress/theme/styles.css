@@ -66,6 +66,18 @@
   background: var(--vp-c-bg-soft);
 }
 
+/* Wide examples scroll inside their box on phones. */
+.md-doc-preview--scroll {
+  overflow-x: auto;
+}
+
+/* Scrolling would cut off open menus, so the widest example gets smaller instead. */
+@media (max-width: 480px) {
+  .md-doc-preview--fit > .md-split-button--xlarge {
+    zoom: 0.7;
+  }
+}
+
 .md-doc-preview--column {
   align-items: flex-start;
   flex-direction: column;
