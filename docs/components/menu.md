@@ -53,14 +53,15 @@ const open = ref(false);
 
 ### Props
 
-| Prop                                                  | Default     | Description                                                  |
-| ----------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `modelValue`                                          | `undefined` | Open state; bind with `v-model` or omit for internal state.  |
-| `closeOnOutsideClick / closeOnSelect / closeOnEscape` | `true`      | Automatic dismissal behavior.                                |
-| `focusFirstItemOnOpen / restoreFocusOnClose`          | `true`      | Focus management.                                            |
-| `align`                                               | `'start'`   | The activator edge the menu lines up with: `start` or `end`. |
-| `MdMenuItem.label`                                    | `''`        | Visible action label.                                        |
-| `MdMenuItem.disabled / selected / keepOpen`           | `false`     | Item state and dismissal override.                           |
+| Prop                                                  | Default     | Description                                                                                             |
+| ----------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `modelValue`                                          | `undefined` | Open state; bind with `v-model` or omit for internal state.                                             |
+| `closeOnOutsideClick / closeOnSelect / closeOnEscape` | `true`      | Automatic dismissal behavior.                                                                           |
+| `focusFirstItemOnOpen / restoreFocusOnClose`          | `true`      | Focus management.                                                                                       |
+| `align`                                               | `'start'`   | The activator edge the menu lines up with: `start` or `end`.                                            |
+| `side`                                                | `'bottom'`  | Preferred side of the activator: `bottom` or `top`. The menu flips when it only fits on the other side. |
+| `MdMenuItem.label`                                    | `''`        | Visible action label.                                                                                   |
+| `MdMenuItem.disabled / selected / keepOpen`           | `false`     | Item state and dismissal override.                                                                      |
 
 ### Events
 

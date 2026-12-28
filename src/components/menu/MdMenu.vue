@@ -61,6 +61,12 @@ const props = defineProps({
     default: 'start',
     validator: (value) => ['start', 'end'].includes(value),
   },
+  // The side of the activator to prefer. The menu flips when it only fits on the other one.
+  side: {
+    type: /** @type {import('vue').PropType<'bottom' | 'top'>} */ (String),
+    default: 'bottom',
+    validator: (value) => ['bottom', 'top'].includes(value),
+  },
 });
 
 const slots = useSlots();
@@ -218,7 +224,8 @@ const positionSurface = () => {
   const width = content.offsetWidth;
   const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
   const rtl = isRtl(anchor);
-  let left = rtl === (props.align === 'start') ? rect.right - width : rect.left;
+  const alignsRight = !props.nested && rtl === (props.align === 'start');
+  let left = rect.left;
   let top;
   let bottom = 'auto';
   let maxHeight;
@@ -235,18 +242,24 @@ const positionSurface = () => {
   } else {
     const below = window.innerHeight - rect.bottom - ANCHOR_GAP - VIEWPORT_MARGIN;
     const above = rect.top - ANCHOR_GAP - VIEWPORT_MARGIN;
-    const opensAbove = below < naturalHeight && above > below;
+    const opensAbove = props.side === 'top' ? above >= naturalHeight || above >= below : below < naturalHeight && above > below;
     maxHeight = Math.max(0, opensAbove ? above : below);
     top = opensAbove ? 'auto' : `${rect.bottom + ANCHOR_GAP}px`;
     if (opensAbove) bottom = `${window.innerHeight - rect.top + ANCHOR_GAP}px`;
   }
 
+  // The aligned edge is the fixed one, so it stays in place when the width changes, such as after a font loads.
+  const { clientLeft, clientWidth } = document.documentElement;
+  const right = clientLeft + clientWidth - rect.right;
+  const horizontal = alignsRight
+    ? { left: 'auto', right: `${Math.max(VIEWPORT_MARGIN, Math.min(right, clientWidth - width - VIEWPORT_MARGIN))}px` }
+    : { left: `${Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))}px`, right: 'auto' };
+
   surfaceStyle.value = {
     ...(content.style.width ? { width: content.style.width } : {}),
     position: 'fixed',
-    right: 'auto',
     overflow: 'auto',
-    left: `${Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))}px`,
+    ...horizontal,
     top,
     bottom,
     maxHeight: `${maxHeight}px`,
