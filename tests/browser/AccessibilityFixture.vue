@@ -43,6 +43,7 @@ const {
   MdSearch,
   MdTopAppBar,
   MdOutlinedSelect,
+  MdFilledSelect,
   MdSelectOption,
   MdSnackbar,
 } = components;
@@ -107,6 +108,7 @@ const destinations = [
     <section id="app-bar" class="mirror"><MdTopAppBar title="Title" navigation-icon="menu" :actions="[{ label: 'More', icon: 'more_vert' }]" /></section>
     <section id="select" class="mirror">
       <MdOutlinedSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdOutlinedSelect>
+      <MdFilledSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdFilledSelect>
     </section>
     <section id="menu">
       <MdMenu>

@@ -24,6 +24,8 @@ Navigation bars, navigation rails, segmented button sets, and tabs now select by
 
 `MdList` no longer stops at 280px. Set `max-height` on lists that relied on that limit to scroll.
 
+Selects now follow `--md-sys-density-scale` like text fields. They stayed 56px tall before.
+
 `MdNavigationBar` is now a `<nav>` landmark named “Primary navigation”. Set `aria-label` to translate it, and remove a `<nav>` that you placed around it.
 
 Dialogs, FABs, date pickers, and navigation bars no longer add a primary tint over their container color. Every control now shows the same [focus ring](/guide/accessibility#focus-ring) during keyboard use.

@@ -51,7 +51,7 @@ describe('density scale', () => {
   it('moves the filled label with the field height', () => {
     const field = compileVueStyle(path.resolve('src/components/field/MdField.vue'));
     expect(field).toContain('--md-field-density-shift: calc((var(--md-field-container-height) - 56px) / 2)');
-    expect(field).toContain('transform: translateY(calc(-13px - var(--md-field-density-shift)))');
+    expect(field).toContain('transform: translateY(calc(-13px - var(--md-field-filled-shift)))');
   });
 
   it('keeps drawer rows and autocomplete options at the default size', () => {

@@ -101,6 +101,8 @@ const onFocusout = () => {
   @include density.scale;
   --md-field-container-height: max(44px, calc(var(--md-filled-field-container-height, 56px) + var(--_md-density-scale) * 4px));
   --md-field-density-shift: calc((var(--md-field-container-height) - 56px) / 2);
+  // A filled label and its text keep their distance in a dense field instead of moving into each other.
+  --md-field-filled-shift: max(0px, var(--md-field-density-shift));
   // Transforms have no logical form.
   --md-field-direction: 1;
   --md-field-leading-edge: left;
@@ -207,11 +209,11 @@ const onFocusout = () => {
     &#{$this}--filled {
       #{$this}__middle {
         #{$this}__label {
-          transform: translateY(calc(-13px - var(--md-field-density-shift))) translateX(calc(4px * var(--md-field-direction))) scale(0.75);
+          transform: translateY(calc(-13px - var(--md-field-filled-shift))) translateX(calc(4px * var(--md-field-direction))) scale(0.75);
           background: none;
         }
         #{$this}__content {
-          transform: translateY(calc(6px + var(--md-field-density-shift))) translateX(0);
+          transform: translateY(calc(6px + var(--md-field-filled-shift))) translateX(0);
         }
       }
     }

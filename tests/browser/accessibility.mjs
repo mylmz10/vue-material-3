@@ -185,6 +185,32 @@ try {
     await waitFor('!document.querySelector("dialog[open]")');
   });
 
+  await check('selects follow the density of text fields and filled labels stay clear of the text', async () => {
+    const rows = await ev(`(async () => {
+      const rows = [];
+      for (const scale of [0, -1, -2, -3]) {
+        document.documentElement.style.setProperty('--md-sys-density-scale', scale);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const height = (selector) => document.querySelector(selector + ' .md-field__container').getBoundingClientRect().height;
+        const distance = (selector, text) => {
+          const center = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+          const host = document.querySelector(selector);
+          return Math.round(center(host.querySelector(text)) - center(host.querySelector('.md-field__label')));
+        };
+        rows.push({
+          heights: ['.md-filled-text-field', '.md-outlined-text-field', '.md-filled-select', '.md-outlined-select'].map(height),
+          distances: [distance('.md-filled-text-field', 'input'), distance('.md-filled-select', '.md-filled-select__value')],
+        });
+      }
+      document.documentElement.style.removeProperty('--md-sys-density-scale');
+      return rows;
+    })()`);
+    assert.deepEqual(
+      rows,
+      [56, 52, 48, 44].map((height) => ({ heights: [height, height, height, height], distances: [19, 19] }))
+    );
+  });
+
   await check('high contrast keeps selection and boundaries visible', async () => {
     await command('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
     await frame();

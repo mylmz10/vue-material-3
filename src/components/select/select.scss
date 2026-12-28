@@ -52,7 +52,7 @@
       cursor: pointer;
       display: inline-flex;
       gap: 0;
-      min-height: 56px;
+      min-height: var(--md-field-container-height);
       padding: 0;
       text-align: start;
       width: 100%;
