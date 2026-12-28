@@ -76,6 +76,8 @@ import './styles/forced-colors/forced-colors.scss';
 /** @typedef {import('./types').ItemValue} ItemValue */
 /** @typedef {import('./types').NavigationItem} NavigationItem */
 /** @typedef {import('./types').SegmentedButtonItem} SegmentedButtonItem */
+/** @typedef {import('./types').ButtonGroupItem} ButtonGroupItem */
+/** @typedef {import('./types').FabMenuItem} FabMenuItem */
 /** @typedef {import('./types').CarouselItem} CarouselItem */
 /** @typedef {import('./types').TopAppBarAction} TopAppBarAction */
 /** @typedef {import('./types').DateRange} DateRange */

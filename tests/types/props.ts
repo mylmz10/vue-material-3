@@ -1,6 +1,20 @@
 import { h } from 'vue';
-import { MdCarousel, MdDatePicker, MdFab, MdFilledButton, MdNavigationBar, MdNavigationRail, MdSlider, MdTimePicker } from 'vue-material-3';
-import type { DateRange, NavigationItem } from 'vue-material-3';
+import {
+  MdButtonGroup,
+  MdCarousel,
+  MdDatePicker,
+  MdFab,
+  MdFabMenu,
+  MdFilledButton,
+  MdNavigationBar,
+  MdNavigationRail,
+  MdScrollField,
+  MdSlider,
+  MdSplitButton,
+  MdTimePicker,
+  MdToolbar,
+} from 'vue-material-3';
+import type { ButtonGroupItem, DateRange, NavigationItem } from 'vue-material-3';
 
 const destinations: NavigationItem[] = [
   { label: 'Home', icon: 'home', value: 'home', to: { name: 'home' } },
@@ -15,11 +29,23 @@ h(MdTimePicker, { labels: { hour: 'Saat' }, entryMode: 'input' });
 h(MdSlider, { modelValue: { valueStart: 1, valueEnd: 2 }, range: true });
 h(MdCarousel, { items: ['First', { label: 'Second' }] });
 h(MdFilledButton, { label: 'Save', type: 'submit' });
+const ranges: ButtonGroupItem[] = [
+  { label: 'Day', value: 'day' },
+  { icon: 'list', ariaLabel: 'List' },
+];
+h(MdFilledButton, { label: 'Bold', size: 'large', shape: 'square', toggle: true, selected: true, 'onUpdate:selected': (selected: boolean) => selected });
+h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });
+h(MdButtonGroup, { items: ranges, modelValue: 'day', variant: 'connected' });
+h(MdFabMenu, { label: 'Create', items: [{ label: 'Photo', icon: 'photo' }] });
+h(MdToolbar, { variant: 'docked', color: 'vibrant' });
+h(MdScrollField, { modelValue: 7, loop: true, 'onUpdate:editing': (editing: boolean) => editing });
 
 // @ts-expect-error A destination needs a label.
 const unnamed: NavigationItem = { icon: 'home' };
 // @ts-expect-error Unknown color.
 h(MdFab, { color: 'pink' });
+// @ts-expect-error Unknown size.
+h(MdSplitButton, { size: 'huge' });
 // @ts-expect-error Unknown label key.
 h(MdDatePicker, { labels: { pickOne: 'Seç' } });
 // @ts-expect-error Unknown variant.
