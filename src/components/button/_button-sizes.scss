@@ -1,0 +1,112 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/density/density' as density;
+
+$sizes: (
+  'xsmall': tokens.md-comp-button-xsmall-values(theme.dependencies()),
+  'small': tokens.md-comp-button-small-values(theme.dependencies()),
+  'medium': tokens.md-comp-button-medium-values(theme.dependencies()),
+  'large': tokens.md-comp-button-large-values(theme.dependencies()),
+  'xlarge': tokens.md-comp-button-xlarge-values(theme.dependencies()),
+);
+
+// The size sets have no type token. These styles come from the button specs.
+$label-styles: (
+  'xsmall': 'label-large',
+  'small': 'label-large',
+  'medium': 'title-medium',
+  'large': 'headline-small',
+  'xlarge': 'headline-large',
+);
+
+$enabled: ':not(:disabled):not(.md-button--soft-disabled)';
+
+// A fully round corner in px. Animating from the 9999px token would show nothing for most of the transition.
+$round: calc(var(--md-button-height) / 2);
+
+@function corner($theme, $key) {
+  $value: map.get($theme, $key);
+  @if $value == 9999px {
+    @return $round;
+  }
+  @return $value;
+}
+
+@mixin styles {
+  $typescale: tokens.md-sys-typescale-values();
+
+  .md-button.md-button--sized {
+    @include density.scale;
+    height: var(--md-button-height);
+    min-width: 48px;
+    border-radius: var(--md-button-shape);
+    white-space: nowrap;
+    // Approximates the fast spatial spring of the tokens.
+    transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    .md-ripple {
+      border-radius: inherit;
+    }
+
+    .md-icon {
+      --mdc-icon-size: var(--md-button-icon-size);
+      width: var(--md-button-icon-size);
+      height: var(--md-button-icon-size);
+      font-size: var(--md-button-icon-size);
+    }
+  }
+
+  @each $size, $theme in $sizes {
+    $height: map.get($theme, container-height);
+    $label: map.get($label-styles, $size);
+
+    .md-button.md-button--#{$size} {
+      --md-button-height: #{density.size($height, $height - 12px)};
+      --md-button-icon-size: #{map.get($theme, icon-size)};
+      --md-button-shape: #{corner($theme, container-shape-round)};
+      padding-inline: map.get($theme, leading-space) map.get($theme, trailing-space);
+
+      .md-button__leading-icon {
+        margin-inline-end: map.get($theme, icon-label-space);
+      }
+
+      .md-button__trailing-icon {
+        margin-inline-start: map.get($theme, icon-label-space);
+      }
+
+      .md-button__outline {
+        outline-width: map.get($theme, outlined-outline-width);
+        outline-offset: calc(-1 * #{map.get($theme, outlined-outline-width)});
+      }
+
+      .md-button__label {
+        font-family: map.get($typescale, '#{$label}-font');
+        font-size: map.get($typescale, '#{$label}-size');
+        font-weight: map.get($typescale, '#{$label}-weight');
+        letter-spacing: map.get($typescale, '#{$label}-tracking');
+        line-height: map.get($typescale, '#{$label}-line-height');
+      }
+
+      &.md-button--square {
+        --md-button-shape: #{corner($theme, container-shape-square)};
+      }
+
+      &.md-button--selected {
+        --md-button-shape: #{corner($theme, selected-container-shape-round)};
+      }
+
+      &.md-button--square.md-button--selected {
+        --md-button-shape: #{corner($theme, selected-container-shape-square)};
+      }
+
+      &#{$enabled}:active {
+        --md-button-shape: #{corner($theme, pressed-container-shape)};
+      }
+    }
+  }
+}

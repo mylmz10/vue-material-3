@@ -83,6 +83,18 @@
     }
   }
 
+  .md-button--selected {
+    .md-button__background {
+      @include highlight;
+    }
+
+    .md-button__label,
+    .md-button__leading-icon,
+    .md-button__trailing-icon {
+      @include on-highlight;
+    }
+  }
+
   .md-icon-button--selected {
     @include selected;
 

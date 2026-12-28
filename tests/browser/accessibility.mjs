@@ -38,7 +38,7 @@ try {
       await ev(`document.documentElement.classList.toggle('dark', ${dark}); document.activeElement.blur(); window.getSelection().removeAllRanges(); window.scrollTo(0, 0)`);
       await ev(`(() => { const start = document.createElement('button'); start.id = 'start'; document.body.prepend(start); start.focus(); })()`);
       const seen = [];
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 140; i++) {
         await key('Tab');
         const result = await ev(`(() => {
           const el = document.activeElement;
@@ -64,7 +64,27 @@ try {
       }
       await ev(`document.querySelector('#start').remove()`);
       const sections = new Set(seen.map((item) => item.section));
-      for (const section of ['buttons', 'icon-buttons', 'fabs', 'selection', 'slider', 'range', 'chips', 'tabs', 'bar', 'rail', 'segmented', 'list', 'card', 'date', 'search', 'app-bar', 'select'])
+      for (const section of [
+        'buttons',
+        'button-sizes',
+       
+        'icon-buttons',
+        'fabs',
+        'selection',
+        'slider',
+        'range',
+        'chips',
+        'tabs',
+        'bar',
+        'rail',
+        'segmented',
+        'list',
+        'card',
+        'date',
+        'search',
+        'app-bar',
+        'select',
+      ])
         assert.ok(sections.has(section), `${section} was not reached`);
       // Text fields show focus through their own 3px outline.
       const bad = seen.filter((item) => !item.field && !(item.style === 'solid' && item.width === 3 && item.contrast >= 3));
@@ -234,14 +254,14 @@ try {
       const probe = document.createElement('i'); probe.style.cssText = 'forced-color-adjust:none;background:Highlight;color:HighlightText'; document.body.append(probe);
       const highlight = getComputedStyle(probe).backgroundColor, text = getComputedStyle(probe).color; probe.remove();
       const background = (selector, pseudo) => { const el = document.querySelector(selector); return el ? getComputedStyle(el, pseudo).backgroundColor : 'missing'; };
-      const selected = ['.md-navigation-tab--selected .md-navigation-tab__active-indicator', '.md-navigation-rail__destination--selected .md-navigation-rail__indicator', '.md-primary-tab--selected .md-primary-tab__indicator', '.md-secondary-tab--selected .md-secondary-tab__indicator', '.md-segmented-button--selected', '.md-list-item--selected', '.md-chip--selected .md-chip__background', '.md-checkbox--checked .md-checkbox__background', '.md-radio--checked .md-radio__inner-circle', '.md-switch--checked .md-switch__track', '.md-slider__track--active', '.md-linear-progress-indicator__indicator', '.md-date-picker-date-table__date-item--selected'];
-      const labels = ['.md-segmented-button--selected .md-segmented-button__label', '.md-list-item--selected .md-list-item__label-text', '.md-chip--selected .md-chip__text', '.md-navigation-tab--selected .md-icon'];
+      const selected = ['.md-button--selected .md-button__background', '.md-navigation-tab--selected .md-navigation-tab__active-indicator', '.md-navigation-rail__destination--selected .md-navigation-rail__indicator', '.md-primary-tab--selected .md-primary-tab__indicator', '.md-secondary-tab--selected .md-secondary-tab__indicator', '.md-segmented-button--selected', '.md-list-item--selected', '.md-chip--selected .md-chip__background', '.md-checkbox--checked .md-checkbox__background', '.md-radio--checked .md-radio__inner-circle', '.md-switch--checked .md-switch__track', '.md-slider__track--active', '.md-linear-progress-indicator__indicator', '.md-date-picker-date-table__date-item--selected'];
+      const labels = ['.md-button--selected .md-button__label', '.md-segmented-button--selected .md-segmented-button__label', '.md-list-item--selected .md-list-item__label-text', '.md-chip--selected .md-chip__text', '.md-navigation-tab--selected .md-icon'];
       const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-date-picker'];
       return {
         selected: selected.filter((s) => background(s) !== highlight),
         labels: labels.filter((s) => getComputedStyle(document.querySelector(s) || document.body).color !== text),
         bounded: bounded.filter((s) => parseFloat(getComputedStyle(document.querySelector(s) || document.body).borderTopWidth) < 1),
-        plain: ['.md-segmented-button:not(.md-segmented-button--selected)', '.md-list-item:not(.md-list-item--selected)'].filter((s) => background(s) === highlight),
+        plain: ['.md-button--toggle:not(.md-button--selected) .md-button__background', '.md-segmented-button:not(.md-segmented-button--selected)', '.md-list-item:not(.md-list-item--selected)'].filter((s) => background(s) === highlight),
       };
     })()`);
     assert.deepEqual(result, { selected: [], labels: [], bounded: [], plain: [] });

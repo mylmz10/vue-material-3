@@ -1,0 +1,58 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$variants: (
+  'filled': tokens.md-comp-button-filled-values(theme.dependencies()),
+  'filled-tonal': tokens.md-comp-button-tonal-values(theme.dependencies()),
+  'elevated': tokens.md-comp-button-elevated-values(theme.dependencies()),
+  'outlined': tokens.md-comp-button-outlined-values(theme.dependencies()),
+);
+
+@mixin _colors($theme, $state) {
+  .md-button__background {
+    background-color: map.get($theme, '#{$state}-container-color');
+  }
+
+  .md-button__label {
+    color: map.get($theme, '#{$state}-label-text-color');
+  }
+
+  .md-button__leading-icon,
+  .md-button__trailing-icon {
+    color: map.get($theme, '#{$state}-icon-color');
+  }
+
+  .md-ripple {
+    --md-ripple-hover-state-layer-color: #{map.get($theme, '#{$state}-hovered-state-layer-color')};
+    --md-ripple-focus-state-layer-color: #{map.get($theme, '#{$state}-focused-state-layer-color')};
+    --md-ripple-pressed-state-layer-color: #{map.get($theme, '#{$state}-pressed-state-layer-color')};
+  }
+}
+
+@mixin styles {
+  @each $variant, $theme in $variants {
+    .md-button--toggle.md-#{$variant}-button:not(:disabled):not(.md-button--soft-disabled) {
+      @include _colors($theme, 'unselected');
+
+      &.md-button--selected {
+        @include _colors($theme, 'selected');
+      }
+    }
+  }
+
+  .md-button--toggle.md-outlined-button {
+    .md-button__outline {
+      outline-color: map.get(map.get($variants, 'outlined'), outline-color);
+    }
+
+    &.md-button--selected .md-button__outline {
+      outline-color: transparent;
+    }
+
+    &.md-button--selected:is(:disabled, .md-button--soft-disabled) .md-button__background {
+      background-color: map.get(map.get($variants, 'outlined'), selected-disabled-container-color);
+      opacity: map.get(map.get($variants, 'outlined'), disabled-container-opacity);
+    }
+  }
+}

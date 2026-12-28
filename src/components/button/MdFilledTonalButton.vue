@@ -1,14 +1,11 @@
 <template>
-  <MdButtonBase
-    class="md-filled-tonal-button"
-    :disabled="disabled"
-    :soft-disabled="softDisabled"
-    :href="href"
-    :target="target"
-    :download="download"
-    :type="type"
-  >
+  <MdButtonBase class="md-filled-tonal-button" v-bind="pickBaseProps($props)" v-model:selected="selected">
     <MdRipple />
+    <span v-if="icon || $slots.icon" class="md-button__leading-icon">
+      <slot name="icon">
+        <MdIcon>{{ icon }}</MdIcon>
+      </slot>
+    </span>
     <span v-if="label" class="md-button__label">
       {{ label }}
     </span>
@@ -25,19 +22,25 @@
 
 <script setup>
 import MdButtonBase from './MdButtonBase.vue';
-import { buttonSharedProps } from './buttonSharedProps';
+import { buttonSharedProps, buttonToggleProps, pickBaseProps } from './buttonSharedProps';
 import MdRipple from '../ripple/MdRipple.vue';
 import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   ...buttonSharedProps,
+  ...buttonToggleProps,
   label: {
+    type: String,
+  },
+  icon: {
     type: String,
   },
   trailingIcon: {
     type: String,
   },
 });
+
+const selected = defineModel('selected', { type: Boolean, default: false });
 </script>
 
 <style lang="scss">
@@ -69,6 +72,7 @@ $theme: tokens.md-comp-filled-tonal-button-values(theme.dependencies());
     line-height: map.get($theme, label-text-line-height);
   }
 
+  .md-button__leading-icon,
   .md-button__trailing-icon {
     color: #{theme.value('on-secondary-container')};
   }
@@ -86,6 +90,7 @@ $theme: tokens.md-comp-filled-tonal-button-values(theme.dependencies());
       opacity: map.get($theme, disabled-container-opacity);
     }
     .md-button__label,
+    .md-button__leading-icon,
     .md-button__trailing-icon {
       color: #{theme.value('on-surface')};
       opacity: map.get($theme, disabled-label-text-opacity);

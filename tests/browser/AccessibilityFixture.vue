@@ -75,6 +75,9 @@ const destinations = [
     <section id="buttons" class="mirror">
       <MdFilledButton label="Filled" icon="add" /><MdFilledTonalButton label="Tonal" /><MdOutlinedButton label="Outlined" /><MdTextButton label="Text" /><MdElevatedButton label="Elevated" />
     </section>
+    <section id="button-sizes" class="mirror">
+      <MdFilledButton size="medium" shape="square" label="Medium" icon="add" /><MdFilledTonalButton toggle selected label="Toggled" /><MdOutlinedButton toggle label="Not toggled" />
+    </section>
     <section id="icon-buttons" class="mirror">
       <MdIconButton icon="star" aria-label="Standard" /><MdIconButton filled icon="star" aria-label="Filled" /><MdIconButton tonal icon="star" aria-label="Tonal" />
       <MdIconButton outlined icon="star" aria-label="Outlined" />
