@@ -108,8 +108,9 @@ $bleed: 6px;
 
   @each $size, $fab in $fab-sizes {
     &--#{$size} .md-menu__activator {
-      width: map.get($fab, container-width);
-      height: map.get($fab, container-height);
+      // The close button is larger than a small FAB.
+      width: max(#{map.get($fab, container-width)}, #{map.get($theme, close-button-container-width)});
+      height: max(#{map.get($fab, container-height)}, #{map.get($theme, close-button-container-height)});
     }
   }
 
