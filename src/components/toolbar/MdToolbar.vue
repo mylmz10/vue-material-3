@@ -105,7 +105,7 @@ $enabled-icon-button: ':not(:disabled):not(.md-icon-button--disabled):not(.md-ic
       box-shadow: elevation.resolve-box-shadow(map.get($floating, container-elevation), $shadow);
     }
 
-    .md-toolbar__container > .md-icon-button {
+    .md-toolbar__container .md-icon-button {
       margin-inline: 0;
     }
   }
@@ -121,7 +121,7 @@ $enabled-icon-button: ':not(:disabled):not(.md-icon-button--disabled):not(.md-ic
       border-radius: calc(#{map.get($floating, vertical-container-width)} / 2);
     }
 
-    .md-toolbar__container > .md-icon-button {
+    .md-toolbar__container .md-icon-button {
       margin: 0;
     }
   }
@@ -168,7 +168,7 @@ $enabled-icon-button: ':not(:disabled):not(.md-icon-button--disabled):not(.md-ic
         --md-fab-icon-color: #{map.get($fab, '#{$color}-icon-color')};
       }
 
-      .md-toolbar__container > #{$plain-icon-button}#{$enabled-icon-button} {
+      .md-toolbar__container #{$plain-icon-button}#{$enabled-icon-button} {
         color: map.get($theme, icon-color);
 
         .md-ripple {
@@ -183,7 +183,7 @@ $enabled-icon-button: ':not(:disabled):not(.md-icon-button--disabled):not(.md-ic
         }
       }
 
-      .md-toolbar__container > .md-text-button:not(:disabled):not(.md-button--soft-disabled) {
+      .md-toolbar__container .md-text-button:not(:disabled):not(.md-button--soft-disabled) {
         .md-button__label,
         .md-button__leading-icon,
         .md-button__trailing-icon {

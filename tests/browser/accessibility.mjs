@@ -170,6 +170,11 @@ try {
     }
   });
 
+  await check('toolbars color and space buttons inside tooltips', async () => {
+    const button = '#toolbar .md-toolbar--floating .md-tooltip .md-icon-button';
+    assert.deepEqual(await ev(`(() => { const s = getComputedStyle(document.querySelector('${button}')); return [s.marginLeft, s.backgroundColor !== 'rgba(0, 0, 0, 0)']; })()`), ['0px', true]);
+  });
+
   await check('scroll fields take the value that comes to rest in the center', async () => {
     const field = '#scroll-field .md-scroll-field';
     const centered = () =>

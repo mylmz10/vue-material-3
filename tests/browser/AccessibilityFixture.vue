@@ -52,6 +52,7 @@ const {
   MdToolbar,
   MdLoadingIndicator,
   MdScrollField,
+  MdTooltip,
 } = components;
 const state = reactive({
   tab: 0,
@@ -111,7 +112,7 @@ const destinations = [
     </section>
     <section id="toolbar" class="mirror">
       <MdToolbar v-for="variant in ['floating', 'docked']" :key="variant" :variant="variant" color="vibrant" :aria-label="variant">
-        <MdIconButton toggle selected icon="star" aria-label="Star" /><MdIconButton icon="delete" aria-label="Delete" /><MdTextButton label="Archive" />
+        <MdTooltip text="Star"><MdIconButton toggle selected icon="star" aria-label="Star" /></MdTooltip><MdIconButton icon="delete" aria-label="Delete" /><MdTextButton label="Archive" />
         <template #fab><MdFab icon="add" aria-label="Reply" /></template>
       </MdToolbar>
     </section>
