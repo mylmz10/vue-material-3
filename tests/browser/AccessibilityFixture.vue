@@ -47,6 +47,7 @@ const {
   MdSelectOption,
   MdSnackbar,
   MdSplitButton,
+  MdButtonGroup,
 } = components;
 const state = reactive({
   tab: 0,
@@ -83,6 +84,9 @@ const destinations = [
       <MdSplitButton v-for="color in ['filled', 'outlined']" :key="color" :color="color" icon="send" label="Send"
         ><template #menu><MdMenuItem label="Schedule" /></template
       ></MdSplitButton>
+    </section>
+    <section id="button-group" class="mirror">
+      <MdButtonGroup variant="connected" :model-value="0" :items="[{ label: 'Day' }, { label: 'Whole week' }, { label: 'Month' }]" /><MdButtonGroup :items="[{ label: 'One' }, { label: 'Two' }]" />
     </section>
     <section id="icon-buttons" class="mirror">
       <MdIconButton icon="star" aria-label="Standard" /><MdIconButton filled icon="star" aria-label="Filled" /><MdIconButton tonal icon="star" aria-label="Tonal" />

@@ -24,6 +24,15 @@
  */
 
 /**
+ * @typedef {object} ButtonGroupItem
+ * @property {string} [label]
+ * @property {string} [icon]
+ * @property {string} [ariaLabel] Names a button that shows only an icon.
+ * @property {ItemValue} [value] Becomes the model value. The index is used without it.
+ * @property {boolean} [disabled]
+ */
+
+/**
  * @typedef {object} CarouselItem
  * @property {string | number} [id]
  * @property {string} [label]

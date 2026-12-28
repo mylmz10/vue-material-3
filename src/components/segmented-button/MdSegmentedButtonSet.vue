@@ -6,14 +6,14 @@
       :label="segmentedButton.label"
       :disabled="segmentedButton.disabled"
       :selected="isSelected(itemValue(segmentedButton, index))"
-      @click="handleClick($event, index)"
+      @click="select(index)"
     />
   </span>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
 import { itemValue } from '../../composables/itemValue';
+import { useItemSelection } from '../../composables/useItemSelection';
 import MdSegmentedButton from './MdSegmentedButton.vue';
 
 const emit = defineEmits(['update:modelValue']);
@@ -37,32 +37,7 @@ const props = defineProps({
   },
 });
 
-const selection = ref(null);
-
-const isSelected = (key) => (props.multiselect ? selection.value.includes(key) : selection.value === key);
-
-const handleClick = ($event, index) => {
-  const item = props.items[index];
-  const key = itemValue(item, index);
-  if (item.disabled) return;
-  if (props.required && isSelected(key) && (!props.multiselect || selection.value.length === 1)) return;
-  if (props.multiselect) selection.value = isSelected(key) ? selection.value.filter((value) => value !== key) : [...selection.value, key];
-  else selection.value = isSelected(key) ? null : key;
-  emit('update:modelValue', selection.value);
-};
-
-watch(
-  () => [props.multiselect, props.modelValue],
-  ([multiselect, modelValue]) => {
-    if (multiselect) {
-      selection.value = Array.isArray(modelValue) ? [...modelValue] : [];
-      return;
-    }
-
-    selection.value = modelValue ?? null;
-  },
-  { immediate: true }
-);
+const { isSelected, select } = useItemSelection(props, emit);
 </script>
 
 <style lang="scss">

@@ -68,6 +68,7 @@ try {
         'buttons',
         'button-sizes',
         'split',
+        'button-group',
         'icon-buttons',
         'fabs',
         'selection',

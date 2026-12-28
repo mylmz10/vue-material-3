@@ -40,15 +40,10 @@
 
 <script setup>
 import { computed, useId } from 'vue';
-import MdElevatedButton from '../button/MdElevatedButton.vue';
-import MdFilledButton from '../button/MdFilledButton.vue';
-import MdFilledTonalButton from '../button/MdFilledTonalButton.vue';
-import MdOutlinedButton from '../button/MdOutlinedButton.vue';
+import { BUTTON_VARIANTS } from '../button/buttonVariants';
 import { buttonSharedProps } from '../button/buttonSharedProps';
 import MdIcon from '../icon/MdIcon.vue';
 import MdMenu from '../menu/MdMenu.vue';
-
-const VARIANTS = { filled: MdFilledButton, tonal: MdFilledTonalButton, elevated: MdElevatedButton, outlined: MdOutlinedButton };
 
 const props = defineProps({
   color: {
@@ -72,7 +67,7 @@ const props = defineProps({
 defineEmits(['click', 'select']);
 
 const open = defineModel('open', { type: Boolean, default: false });
-const variant = computed(() => VARIANTS[props.color] || MdFilledButton);
+const variant = computed(() => BUTTON_VARIANTS[props.color] || BUTTON_VARIANTS.filled);
 const menuId = useId();
 </script>
 
@@ -120,10 +115,6 @@ $sizes: (
     border-end-start-radius: var(--md-split-button-inner-corner);
     border-start-end-radius: var(--md-split-button-outer-corner);
     border-end-end-radius: var(--md-split-button-outer-corner);
-  }
-
-  .md-split-button__trailing .md-button__label {
-    display: inline-flex;
   }
 
   .md-split-button__trailing .md-icon {

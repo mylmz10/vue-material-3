@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { buttonSharedProps, buttonToggleProps } from './buttonSharedProps';
 
 const props = defineProps({
@@ -29,10 +29,14 @@ const props = defineProps({
 
 const selected = defineModel('selected', { type: Boolean, default: false });
 
+// Set by MdButtonGroup, so buttons in its slot share one size and shape.
+const group = inject('mdButtonGroup', null);
+
 const isToggle = computed(() => props.toggle && !props.href);
-const resolvedSize = computed(() => props.size || (props.shape || isToggle.value ? 'small' : undefined));
+const resolvedSize = computed(() => props.size || group?.size || (props.shape || isToggle.value ? 'small' : undefined));
+const resolvedShape = computed(() => props.shape || group?.shape);
 const sizeClasses = computed(() =>
-  resolvedSize.value ? ['md-button--sized', `md-button--${resolvedSize.value}`, { 'md-button--square': props.shape === 'square', 'md-button--selected': isToggle.value && selected.value }] : []
+  resolvedSize.value ? ['md-button--sized', `md-button--${resolvedSize.value}`, { 'md-button--square': resolvedShape.value === 'square', 'md-button--selected': isToggle.value && selected.value }] : []
 );
 
 const handleClick = (event) => {

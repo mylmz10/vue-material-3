@@ -21,6 +21,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [Avatar](/components/avatar)                     | `MdAvatar`                                                                                      |
 | [Badge](/components/badge)                       | `MdBadge`                                                                                       |
 | [Bottom Sheet](/components/bottom-sheet)         | `MdBottomSheet`                                                                                 |
+| [Button Group](/components/button-group)         | `MdButtonGroup`                                                                                 |
 | [Button](/components/button)                     | `MdElevatedButton`, `MdFilledButton`, `MdFilledTonalButton`, `MdOutlinedButton`, `MdTextButton` |
 | [Card](/components/card)                         | `MdCard`                                                                                        |
 | [Carousel](/components/carousel)                 | `MdCarousel`                                                                                    |

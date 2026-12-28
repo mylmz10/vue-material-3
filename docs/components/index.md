@@ -1,6 +1,6 @@
 # Components
 
-Browse all 34 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
+Browse all 35 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
 
 ## Component reference
 
@@ -10,6 +10,7 @@ Browse all 34 component groups. Each reference follows the same structure: **Exa
 | [Avatar](/components/avatar)                     | `MdAvatar`                                                                                      |
 | [Badge](/components/badge)                       | `MdBadge`                                                                                       |
 | [Bottom Sheet](/components/bottom-sheet)         | `MdBottomSheet`                                                                                 |
+| [Button Group](/components/button-group)         | `MdButtonGroup`                                                                                 |
 | [Button](/components/button)                     | `MdElevatedButton`, `MdFilledButton`, `MdFilledTonalButton`, `MdOutlinedButton`, `MdTextButton` |
 | [Card](/components/card)                         | `MdCard`                                                                                        |
 | [Carousel](/components/carousel)                 | `MdCarousel`                                                                                    |

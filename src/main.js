@@ -38,6 +38,7 @@ export { default as MdCircularProgressIndicator } from './components/progress-in
 export { default as MdAvatar } from './components/avatar/MdAvatar.vue';
 export { default as MdSegmentedButton } from './components/segmented-button/MdSegmentedButton.vue';
 export { default as MdSegmentedButtonSet } from './components/segmented-button/MdSegmentedButtonSet.vue';
+export { default as MdButtonGroup } from './components/button-group/MdButtonGroup.vue';
 export { default as MdSplitButton } from './components/split-button/MdSplitButton.vue';
 export { default as MdDialog } from './components/dialog/MdDialog.vue';
 export { default as MdNavigationBar } from './components/navigation-bar/MdNavigationBar.vue';

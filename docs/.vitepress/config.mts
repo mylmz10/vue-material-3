@@ -55,6 +55,7 @@ export default defineConfig({
           { text: 'Badge', link: '/components/badge' },
           { text: 'Bottom Sheet', link: '/components/bottom-sheet' },
           { text: 'Button', link: '/components/button' },
+          { text: 'Button Group', link: '/components/button-group' },
           { text: 'Card', link: '/components/card' },
           { text: 'Carousel', link: '/components/carousel' },
           { text: 'Checkbox', link: '/components/checkbox' },

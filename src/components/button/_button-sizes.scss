@@ -59,6 +59,11 @@ $round: calc(var(--md-button-height) / 2);
       height: var(--md-button-icon-size);
       font-size: var(--md-button-icon-size);
     }
+
+    // An icon in place of the label would otherwise sit on the text baseline.
+    .md-button__label > .md-icon {
+      display: block;
+    }
   }
 
   @each $size, $theme in $sizes {

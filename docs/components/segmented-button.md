@@ -5,7 +5,7 @@ const selected = ref(1);
 
 # Segmented Button
 
-Segmented buttons let users select from a small set of related options.
+Segmented buttons let users select from a small set of related options. For new designs, Material 3 Expressive recommends a connected [button group](/components/button-group).
 
 ## Example
 
