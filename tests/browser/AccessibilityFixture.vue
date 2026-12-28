@@ -51,12 +51,15 @@ const {
   MdFabMenu,
   MdToolbar,
   MdLoadingIndicator,
+  MdScrollField,
 } = components;
 const state = reactive({
   tab: 0,
   bar: 0,
   rail: 0,
   segment: 0,
+  minutes: 7,
+  unit: 'Low',
   date: '2026-10-15',
   time: '10:30',
   dialog: false,
@@ -115,6 +118,9 @@ const destinations = [
     <section id="selection" class="mirror">
       <MdCheckbox :model-value="true" aria-label="Checked" /><MdCheckbox aria-label="Unchecked" /><MdRadio name="r" value="a" checked aria-label="A" />
       <MdSwitch :model-value="true" aria-label="On" /><MdSwitch aria-label="Off" /><MdSwitch :model-value="true" icon aria-label="With icon" />
+    </section>
+    <section id="scroll-field" class="mirror">
+      <MdScrollField v-model="state.minutes" loop :digits="2" aria-label="Minutes" /><MdScrollField v-model="state.unit" size="large" :items="['Low', 'Medium', 'High']" aria-label="Level" />
     </section>
     <section id="slider"><MdSlider v-model="state.slider" labeled :step="10" aria-label="Volume" /></section>
     <section id="range"><MdSlider range v-model="state.range" aria-label="Price" /></section>

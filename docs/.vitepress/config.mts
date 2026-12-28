@@ -74,6 +74,7 @@ export default defineConfig({
           { text: 'Navigation Rail', link: '/components/navigation-rail' },
           { text: 'Progress', link: '/components/progress' },
           { text: 'Radio', link: '/components/radio' },
+          { text: 'Scroll Field', link: '/components/scroll-field' },
           { text: 'Search', link: '/components/search' },
           { text: 'Segmented Button', link: '/components/segmented-button' },
           { text: 'Select', link: '/components/select' },

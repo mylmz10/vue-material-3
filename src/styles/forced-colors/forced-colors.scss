@@ -121,6 +121,7 @@
   .md-fab--extended,
   .md-fab-menu__item,
   .md-toolbar__container,
+  .md-scroll-field:not(.md-scroll-field--editing),
   .md-branded-fab,
   .md-card,
   .md-badge,
@@ -245,6 +246,11 @@
   .md-circular-progress-indicator {
     forced-color-adjust: none;
     color: Highlight;
+  }
+
+  .md-scroll-field--disabled .md-scroll-field__option {
+    color: GrayText !important;
+    opacity: 1;
   }
 
   // Time dial

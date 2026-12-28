@@ -74,6 +74,7 @@ try {
         'fab-menu',
         'toolbar',
         'selection',
+        'scroll-field',
         'slider',
         'range',
         'chips',
@@ -167,6 +168,33 @@ try {
         assert.ok(Math.abs(gap) < 2, `${root} ${dir}: ${gap}`);
       }
     }
+  });
+
+  await check('scroll fields take the value that comes to rest in the center', async () => {
+    const field = '#scroll-field .md-scroll-field';
+    const centered = () =>
+      ev(
+        `(() => { const box = document.querySelector('${field}').getBoundingClientRect(); return document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2).find((el) => el.matches('.md-scroll-field__option'))?.textContent.trim(); })()`
+      );
+    await ev(`document.querySelector('${field}').scrollIntoView({ block: 'center' })`);
+    await frame();
+    assert.equal(await centered(), '07');
+
+    const box = await ev(`(() => { const r = document.querySelector('${field}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await command('Input.dispatchMouseEvent', { type: 'mouseWheel', ...box, deltaX: 0, deltaY: -480 });
+    await waitFor('window.fixture.state.minutes === 59');
+    await frame();
+    assert.equal(await centered(), '59');
+
+    await command('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y + 45, button: 'left', clickCount: 1 });
+    await command('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y + 45, button: 'left', clickCount: 1 });
+    await waitFor('window.fixture.state.minutes === 0');
+
+    await ev('window.fixture.state.minutes = 30');
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    assert.equal(await centered(), '30');
+    assert.equal(await ev('window.fixture.state.minutes'), 30);
+    await ev('window.fixture.state.minutes = 7');
   });
 
   await check('right-to-left slider follows the native thumb, for drawing and for picking a thumb', async () => {
@@ -279,7 +307,7 @@ try {
       const background = (selector, pseudo) => { const el = document.querySelector(selector); return el ? getComputedStyle(el, pseudo).backgroundColor : 'missing'; };
       const selected = ['.md-button--selected .md-button__background', '.md-navigation-tab--selected .md-navigation-tab__active-indicator', '.md-navigation-rail__destination--selected .md-navigation-rail__indicator', '.md-primary-tab--selected .md-primary-tab__indicator', '.md-secondary-tab--selected .md-secondary-tab__indicator', '.md-segmented-button--selected', '.md-list-item--selected', '.md-chip--selected .md-chip__background', '.md-checkbox--checked .md-checkbox__background', '.md-radio--checked .md-radio__inner-circle', '.md-switch--checked .md-switch__track', '.md-slider__track--active', '.md-linear-progress-indicator__indicator', '.md-loading-indicator__shape', '.md-date-picker-date-table__date-item--selected'];
       const labels = ['.md-button--selected .md-button__label', '.md-segmented-button--selected .md-segmented-button__label', '.md-list-item--selected .md-list-item__label-text', '.md-chip--selected .md-chip__text', '.md-navigation-tab--selected .md-icon'];
-      const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-toolbar__container', '.md-date-picker'];
+      const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-toolbar__container', '.md-scroll-field', '.md-date-picker'];
       return {
         selected: selected.filter((s) => background(s) !== highlight),
         labels: labels.filter((s) => getComputedStyle(document.querySelector(s) || document.body).color !== text),
