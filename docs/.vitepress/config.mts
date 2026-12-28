@@ -68,6 +68,7 @@ export default defineConfig({
           { text: 'Icon', link: '/components/icon' },
           { text: 'Icon Button', link: '/components/icon-button' },
           { text: 'List', link: '/components/list' },
+          { text: 'Loading Indicator', link: '/components/loading-indicator' },
           { text: 'Menu', link: '/components/menu' },
           { text: 'Navigation', link: '/components/navigation' },
           { text: 'Navigation Rail', link: '/components/navigation-rail' },

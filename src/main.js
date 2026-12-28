@@ -41,6 +41,7 @@ export { default as MdSegmentedButtonSet } from './components/segmented-button/M
 export { default as MdButtonGroup } from './components/button-group/MdButtonGroup.vue';
 export { default as MdFabMenu } from './components/fab-menu/MdFabMenu.vue';
 export { default as MdToolbar } from './components/toolbar/MdToolbar.vue';
+export { default as MdLoadingIndicator } from './components/loading-indicator/MdLoadingIndicator.vue';
 export { default as MdSplitButton } from './components/split-button/MdSplitButton.vue';
 export { default as MdDialog } from './components/dialog/MdDialog.vue';
 export { default as MdNavigationBar } from './components/navigation-bar/MdNavigationBar.vue';

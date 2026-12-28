@@ -238,6 +238,10 @@
     @include fill(Highlight);
   }
 
+  .md-loading-indicator__shape {
+    @include fill(Highlight);
+  }
+
   .md-circular-progress-indicator {
     forced-color-adjust: none;
     color: Highlight;

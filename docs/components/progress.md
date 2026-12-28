@@ -1,6 +1,6 @@
 # Progress
 
-Progress indicators communicate that a process is underway.
+Progress indicators communicate that a process is underway. For waits of up to five seconds without a known end, Material 3 Expressive recommends the [loading indicator](/components/loading-indicator).
 
 ## Example
 
