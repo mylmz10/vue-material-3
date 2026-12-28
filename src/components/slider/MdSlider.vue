@@ -536,8 +536,9 @@ defineExpose({
 $theme: tokens.md-comp-slider-values(theme.dependencies());
 
 .md-slider {
-  --md-slider-track-height: #{map.get($theme, active-track-height)};
-  --md-slider-thumb-size: #{map.get($theme, handle-width)};
+  // The current tokens describe the bar-shaped handle of M3 Expressive. This slider still draws the round one.
+  --md-slider-track-height: 4px;
+  --md-slider-thumb-size: 20px;
   --md-slider-state-layer-size: #{map.get($theme, state-layer-size)};
   --md-slider-label-height: #{map.get($theme, label-container-height)};
   --md-slider-hover-overlay-color: color-mix(in srgb, #{theme.value('primary')} 12%, transparent);

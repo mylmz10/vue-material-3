@@ -885,7 +885,8 @@ $motion: tokens.md-sys-motion-values();
     --date-label-text-tracking: #{map.get($docked-theme, date-label-text-tracking)};
     --date-label-text-weight: #{map.get($docked-theme, date-label-text-weight)};
     --date-unselected-label-text-color: #{map.get($docked-theme, date-unselected-label-text-color)};
-    --date-unselected-outside-month-label-text-color: #{map.get($docked-theme, date-unselected-outside-month-label-text-color)};
+    // The token fades these to 38%, which would make them look like disabled dates.
+    --date-unselected-outside-month-label-text-color: #{theme.value('on-surface-variant')};
     --date-unselected-hover-state-layer-color: #{map.get($docked-theme, date-unselected-hover-state-layer-color)};
     --date-hover-state-layer-opacity: #{map.get($docked-theme, date-hover-state-layer-opacity)};
     --date-focus-state-layer-opacity: #{map.get($docked-theme, date-focus-state-layer-opacity)};
@@ -952,7 +953,8 @@ $motion: tokens.md-sys-motion-values();
     --date-selected-container-color: #{map.get($modal-theme, date-selected-container-color)};
     --date-selected-label-text-color: #{map.get($modal-theme, date-selected-label-text-color)};
     --date-selected-hover-state-layer-color: #{map.get($modal-theme, date-selected-hover-state-layer-color)};
-    --date-unselected-outside-month-label-text-color: #{map.get($modal-theme, date-unselected-outside-month-label-text-color)};
+    // The token fades these to 38%, which would make them look like disabled dates.
+    --date-unselected-outside-month-label-text-color: #{theme.value('on-surface-variant')};
     --weekdays-label-text-color: #{map.get($modal-theme, weekdays-label-text-color)};
     --weekdays-label-text-font: #{map.get($modal-theme, weekdays-label-text-font)};
     --weekdays-label-text-line-height: #{map.get($modal-theme, weekdays-label-text-line-height)};

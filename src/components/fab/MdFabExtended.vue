@@ -110,9 +110,9 @@ defineProps({
 @each $color,
   $theme
     in (
-      'primary': tokens.md-comp-extended-fab-primary-values(theme.dependencies()),
-      'secondary': tokens.md-comp-extended-fab-secondary-values(theme.dependencies()),
-      'tertiary': tokens.md-comp-extended-fab-tertiary-values(theme.dependencies())
+      'primary': tokens.md-comp-extended-fab-primary-container-values(theme.dependencies()),
+      'secondary': tokens.md-comp-extended-fab-secondary-container-values(theme.dependencies()),
+      'tertiary': tokens.md-comp-extended-fab-tertiary-container-values(theme.dependencies())
     )
 {
   .md-fab--extended-#{$color}.md-fab--extended {
@@ -121,8 +121,8 @@ defineProps({
     --md-fab-extended-label-text-color: #{map.get($theme, label-text-color)};
 
     .md-ripple {
-      --md-ripple-hover-state-layer-color: #{map.get($theme, hover-state-layer-color)};
-      --md-ripple-focus-state-layer-color: #{map.get($theme, focus-state-layer-color)};
+      --md-ripple-hover-state-layer-color: #{map.get($theme, hovered-state-layer-color)};
+      --md-ripple-focus-state-layer-color: #{map.get($theme, focused-state-layer-color)};
       --md-ripple-pressed-state-layer-color: #{map.get($theme, pressed-state-layer-color)};
     }
   }

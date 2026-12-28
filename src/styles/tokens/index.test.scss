@@ -92,15 +92,15 @@
     }
   }
 
-  @include test.describe('index.md-comp-extended-fab-primary-values') {
+  @include test.describe('index.md-comp-extended-fab-primary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-extended-fab-primary-values());
+      @include test.assert-true(index.md-comp-extended-fab-primary-container-values());
     }
   }
 
-  @include test.describe('index.md-comp-extended-fab-secondary-values') {
+  @include test.describe('index.md-comp-extended-fab-secondary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-extended-fab-secondary-values());
+      @include test.assert-true(index.md-comp-extended-fab-secondary-container-values());
     }
   }
 
@@ -110,9 +110,9 @@
     }
   }
 
-  @include test.describe('index.md-comp-extended-fab-tertiary-values') {
+  @include test.describe('index.md-comp-extended-fab-tertiary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-extended-fab-tertiary-values());
+      @include test.assert-true(index.md-comp-extended-fab-tertiary-container-values());
     }
   }
 
@@ -128,15 +128,15 @@
     }
   }
 
-  @include test.describe('index.md-comp-fab-primary-values') {
+  @include test.describe('index.md-comp-fab-primary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-fab-primary-values());
+      @include test.assert-true(index.md-comp-fab-primary-container-values());
     }
   }
 
-  @include test.describe('index.md-comp-fab-secondary-values') {
+  @include test.describe('index.md-comp-fab-secondary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-fab-secondary-values());
+      @include test.assert-true(index.md-comp-fab-secondary-container-values());
     }
   }
 
@@ -158,9 +158,9 @@
     }
   }
 
-  @include test.describe('index.md-comp-fab-tertiary-values') {
+  @include test.describe('index.md-comp-fab-tertiary-container-values') {
     @include test.it('should forward non-empty map') {
-      @include test.assert-true(index.md-comp-fab-tertiary-values());
+      @include test.assert-true(index.md-comp-fab-tertiary-container-values());
     }
   }
 

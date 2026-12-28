@@ -218,6 +218,7 @@ const handleClick = (event) => {
 @use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-icon-button-values(theme.dependencies());
+$standard-theme: tokens.md-comp-icon-button-standard-values(theme.dependencies());
 $filled-theme: tokens.md-comp-filled-icon-button-values(theme.dependencies());
 $tonal-theme: tokens.md-comp-filled-tonal-icon-button-values(theme.dependencies());
 $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies());
@@ -287,30 +288,30 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   }
 
   &--selected {
-    color: map.get($theme, selected-icon-color);
+    color: map.get($standard-theme, selected-icon-color);
 
     @include ripple.ripple(
-      $theme,
+      $standard-theme,
       (
-        hover-state-layer-color: selected-hover-state-layer-color,
-        focus-state-layer-color: selected-focus-state-layer-color,
+        hover-state-layer-color: selected-hovered-state-layer-color,
+        focus-state-layer-color: selected-focused-state-layer-color,
         pressed-state-layer-color: selected-pressed-state-layer-color,
-        hover-state-layer-opacity: selected-hover-state-layer-opacity,
-        focus-state-layer-opacity: selected-focus-state-layer-opacity,
-        pressed-state-layer-opacity: selected-pressed-state-layer-opacity,
+        hover-state-layer-opacity: hovered-state-layer-opacity,
+        focus-state-layer-opacity: focused-state-layer-opacity,
+        pressed-state-layer-opacity: pressed-state-layer-opacity,
       )
     );
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):hover {
-      color: map.get($theme, selected-hover-icon-color);
+      color: map.get($standard-theme, selected-hovered-icon-color);
     }
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):focus {
-      color: map.get($theme, selected-focus-icon-color);
+      color: map.get($standard-theme, selected-focused-icon-color);
     }
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):active {
-      color: map.get($theme, selected-pressed-icon-color);
+      color: map.get($standard-theme, selected-pressed-icon-color);
     }
   }
 

@@ -253,7 +253,7 @@ $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
     }
 
     &--out-of-month {
-      color: var(--date-unselected-outside-month-label-text-color, #{map.get($theme, date-unselected-outside-month-label-text-color)});
+      color: var(--date-unselected-outside-month-label-text-color, #{theme.value('on-surface-variant')});
     }
 
     &--today {

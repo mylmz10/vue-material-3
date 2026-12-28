@@ -28,6 +28,8 @@ Navigation bars, navigation rails, segmented button sets, and tabs now select by
 
 Selects now follow `--md-sys-density-scale` like text fields. They stayed 56px tall before.
 
+Components now use version 34 of the Material tokens. Text and icons on primary, secondary, tertiary, and error containers are lighter in the light theme, for example `--md-sys-color-on-primary-container` is `#4f378b` instead of `#21005d`. Focused and pressed state layers are slightly fainter, and focused outlined fields draw a 3px outline instead of 2px. Set the same custom properties to keep the old colors.
+
 `MdNavigationBar` is now a `<nav>` landmark named “Primary navigation”. Set `aria-label` to translate it, and remove a `<nav>` that you placed around it.
 
 Dialogs, FABs, date pickers, and navigation bars no longer add a primary tint over their container color. Every control now shows the same [focus ring](/guide/accessibility#focus-ring) during keyboard use.

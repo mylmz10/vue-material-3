@@ -1,6 +1,7 @@
 // Thanks https://github.com/material-components/material-web/
 @use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
 @use 'sass:meta';
 @use 'sass:string';
 
@@ -55,7 +56,8 @@ $_dp-to-level-map: (
     @return null;
   }
 
-  $level: map.get($_dp-to-level-map, $dp);
+  // Tokens give elevations in px.
+  $level: map.get($_dp-to-level-map, if(sass(math.is-unitless($dp)): $dp; else: math.div($dp, 1px)));
   @if $level == null {
     @error '#{$dp} is not a valid elevation dp level. Must be one of #{map.keys($_dp-to-level-map)}.';
   }

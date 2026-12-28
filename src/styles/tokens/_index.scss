@@ -11,8 +11,7 @@
 @forward './md-comp-badge' as md-comp-badge-*;
 @forward './md-comp-carousel-item' as md-comp-carousel-item-*;
 @forward './md-comp-checkbox' as md-comp-checkbox-*;
-@forward './md-comp-circular-progress-indicator' as
-  md-comp-circular-progress-indicator-*;
+@forward './md-comp-circular-progress-indicator' as md-comp-circular-progress-indicator-*;
 @forward './md-comp-date-input-modal' as md-comp-date-input-modal-*;
 @forward './md-comp-date-picker-docked' as md-comp-date-picker-docked-*;
 @forward './md-comp-date-picker-modal' as md-comp-date-picker-modal-*;
@@ -21,31 +20,30 @@
 @forward './md-comp-elevated-button' as md-comp-elevated-button-*;
 @forward './md-comp-elevated-card' as md-comp-elevated-card-*;
 @forward './md-comp-extended-fab-branded' as md-comp-extended-fab-branded-*;
-@forward './md-comp-extended-fab-primary' as md-comp-extended-fab-primary-*;
-@forward './md-comp-extended-fab-secondary' as md-comp-extended-fab-secondary-*;
+@forward './md-comp-extended-fab-primary-container' as md-comp-extended-fab-primary-container-*;
+@forward './md-comp-extended-fab-secondary-container' as md-comp-extended-fab-secondary-container-*;
 @forward './md-comp-extended-fab-surface' as md-comp-extended-fab-surface-*;
-@forward './md-comp-extended-fab-tertiary' as md-comp-extended-fab-tertiary-*;
+@forward './md-comp-extended-fab-tertiary-container' as md-comp-extended-fab-tertiary-container-*;
 @forward './md-comp-fab-branded' as md-comp-fab-branded-*;
 @forward './md-comp-fab-branded-large' as md-comp-fab-branded-large-*;
-@forward './md-comp-fab-primary' as md-comp-fab-primary-*;
-@forward './md-comp-fab-secondary' as md-comp-fab-secondary-*;
+@forward './md-comp-fab-primary-container' as md-comp-fab-primary-container-*;
+@forward './md-comp-fab-secondary-container' as md-comp-fab-secondary-container-*;
 @forward './md-comp-fab-surface' as md-comp-fab-surface-*;
 @forward './md-comp-fab-surface-large' as md-comp-fab-surface-large-*;
 @forward './md-comp-fab-surface-small' as md-comp-fab-surface-small-*;
-@forward './md-comp-fab-tertiary' as md-comp-fab-tertiary-*;
+@forward './md-comp-fab-tertiary-container' as md-comp-fab-tertiary-container-*;
 @forward './md-comp-filled-button' as md-comp-filled-button-*;
 @forward './md-comp-filled-card' as md-comp-filled-card-*;
 @forward './md-comp-filled-icon-button' as md-comp-filled-icon-button-*;
 @forward './md-comp-filled-select' as md-comp-filled-select-*;
 @forward './md-comp-filled-text-field' as md-comp-filled-text-field-*;
 @forward './md-comp-filled-tonal-button' as md-comp-filled-tonal-button-*;
-@forward './md-comp-filled-tonal-icon-button' as
-  md-comp-filled-tonal-icon-button-*;
+@forward './md-comp-filled-tonal-icon-button' as md-comp-filled-tonal-icon-button-*;
 @forward './md-comp-filter-chip' as md-comp-filter-chip-*;
 @forward './md-comp-icon-button' as md-comp-icon-button-*;
+@forward './md-comp-icon-button-standard' as md-comp-icon-button-standard-*;
 @forward './md-comp-input-chip' as md-comp-input-chip-*;
-@forward './md-comp-linear-progress-indicator' as
-  md-comp-linear-progress-indicator-*;
+@forward './md-comp-linear-progress-indicator' as md-comp-linear-progress-indicator-*;
 @forward './md-comp-list' as md-comp-list-*;
 @forward './md-comp-menu' as md-comp-menu-*;
 @forward './md-comp-navigation-bar' as md-comp-navigation-bar-*;
@@ -54,8 +52,7 @@
 @forward './md-comp-outlined-button' as md-comp-outlined-button-*;
 @forward './md-comp-outlined-card' as md-comp-outlined-card-*;
 @forward './md-comp-outlined-icon-button' as md-comp-outlined-icon-button-*;
-@forward './md-comp-outlined-segmented-button' as
-  md-comp-outlined-segmented-button-*;
+@forward './md-comp-outlined-segmented-button' as md-comp-outlined-segmented-button-*;
 @forward './md-comp-outlined-select' as md-comp-outlined-select-*;
 @forward './md-comp-outlined-text-field' as md-comp-outlined-text-field-*;
 @forward './md-comp-plain-tooltip' as md-comp-plain-tooltip-*;
@@ -63,8 +60,7 @@
 @forward './md-comp-radio-button' as md-comp-radio-button-*;
 @forward './md-comp-rich-tooltip' as md-comp-rich-tooltip-*;
 @forward './md-comp-search-bar' as md-comp-search-bar-*;
-@forward './md-comp-secondary-navigation-tab' as
-  md-comp-secondary-navigation-tab-*;
+@forward './md-comp-secondary-navigation-tab' as md-comp-secondary-navigation-tab-*;
 @forward './md-comp-slider' as md-comp-slider-*;
 @forward './md-comp-snackbar' as md-comp-snackbar-*;
 @forward './md-comp-suggestion-chip' as md-comp-suggestion-chip-*;
@@ -79,4 +75,5 @@
 @forward './md-sys-motion' as md-sys-motion-*;
 @forward './md-sys-shape' as md-sys-shape-*;
 @forward './md-sys-state' as md-sys-state-*;
+@forward './md-sys-state-focus-indicator' as md-sys-state-focus-indicator-*;
 @forward './md-sys-typescale' as md-sys-typescale-*;
