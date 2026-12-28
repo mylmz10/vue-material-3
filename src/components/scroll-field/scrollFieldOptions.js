@@ -7,11 +7,14 @@ const range = (min, max, step) => {
   return Array.from({ length: Math.floor((max - min) / step + 1e-6) + 1 }, (_, index) => Number((min + index * step).toFixed(precision)));
 };
 
+// The sign stays in front of the zeros.
+const pad = (number, digits) => (number < 0 ? '-' : '') + String(Math.abs(number)).padStart(digits, '0');
+
 // Options as `{ value, label }`, from a list or from a number range.
 export const createOptions = ({ items, min, max, step, digits }) =>
   (items || range(min, max, step)).map((item) => {
     const { value, label } = item !== null && typeof item === 'object' ? item : { value: item };
-    return { value: value ?? label, label: String(label ?? (typeof value === 'number' ? String(value).padStart(digits, '0') : value)) };
+    return { value: value ?? label, label: String(label ?? (typeof value === 'number' ? pad(value, digits) : value)) };
   });
 
 const normalize = (text) => String(text).trim().toLocaleLowerCase();

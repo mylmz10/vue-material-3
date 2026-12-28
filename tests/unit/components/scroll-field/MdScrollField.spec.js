@@ -15,6 +15,7 @@ afterEach(() => wrapper?.unmount());
 describe('scroll field options', () => {
   it('builds decimal ranges without rounding errors', () => {
     expect(createOptions({ min: 0, max: 0.3, step: 0.1, digits: 0 }).map((option) => option.value)).toEqual([0, 0.1, 0.2, 0.3]);
+    expect(createOptions({ min: -5, max: 5, step: 5, digits: 2 }).map((option) => option.label)).toEqual(['-05', '00', '05']);
     expect(createOptions({ min: 5, max: 12, step: 5, digits: 2 })).toEqual([
       { value: 5, label: '05' },
       { value: 10, label: '10' },
@@ -95,6 +96,13 @@ describe('MdScrollField', () => {
     expect(selected()).toBe('4');
   });
 
+  it('asks for a keyboard that can type every value', async () => {
+    mountField({ editing: true });
+    expect(wrapper.get('input').attributes('inputmode')).toBe('decimal');
+    await wrapper.setProps({ min: -10 });
+    expect(wrapper.get('input').attributes('inputmode')).toBe('text');
+  });
+
   it('stays editable while the parent keeps it open', async () => {
     mountField({ modelValue: 4, editing: true });
     expect(document.activeElement).not.toBe(wrapper.get('input').element);
@@ -102,6 +110,17 @@ describe('MdScrollField', () => {
     await wrapper.get('input').trigger('blur');
     expect(updates()).toEqual([9]);
     expect(wrapper.find('input').exists()).toBe(true);
+  });
+
+  it('keeps its scroll position when the parent passes an equal list', async () => {
+    mountField({ items: ['a', 'b', 'c'], modelValue: 'a' });
+    await nextTick();
+    // jsdom does not keep a scroll position.
+    Object.defineProperty(list().element, 'scrollTop', { value: 70, writable: true });
+    await wrapper.setProps({ items: ['a', 'b', 'c'] });
+    expect(list().element.scrollTop).toBe(70);
+    await wrapper.setProps({ items: ['x', 'a', 'b'] });
+    expect(list().element.scrollTop).toBe(60);
   });
 
   it('ignores input while disabled', async () => {

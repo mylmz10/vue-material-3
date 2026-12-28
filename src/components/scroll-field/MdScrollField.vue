@@ -6,7 +6,7 @@
       class="md-scroll-field__input"
       type="text"
       autocomplete="off"
-      :inputmode="isNumeric ? 'decimal' : 'text'"
+      :inputmode="inputMode"
       :value="draft"
       :style="{ '--md-scroll-field-length': `${longest + (isNumeric ? 0 : 1)}ch` }"
       :disabled="disabled"
@@ -77,7 +77,7 @@ const OPTION_HEIGHT = 60;
 // Enough values on both sides that a fling does not reach the end of a looping list.
 const LOOP_REACH = 60;
 
-const model = defineModel({ type: [String, Number], default: undefined });
+const model = defineModel({ type: /** @type {import('vue').PropType<string | number>} */ ([String, Number]), default: undefined });
 const editing = defineModel('editing', { type: Boolean, default: false });
 
 const listId = useId();
@@ -91,6 +91,8 @@ const target = ref(null);
 
 const options = computed(() => createOptions(props));
 const isNumeric = computed(() => options.value.every((option) => typeof option.value === 'number'));
+// The number keyboard of iOS has no minus sign.
+const inputMode = computed(() => (isNumeric.value && options.value.every((option) => option.value >= 0) ? 'decimal' : 'text'));
 const longest = computed(() => Math.max(0, ...options.value.map((option) => option.label.length)));
 const sideCopies = computed(() => (props.loop && options.value.length > 1 ? Math.ceil(LOOP_REACH / options.value.length) : 0));
 const copies = computed(() => sideCopies.value * 2 + 1);
@@ -140,7 +142,8 @@ const settle = () => {
 
 const onScroll = () => {
   if (target.value === null) activePosition.value = Math.round(listEl.value.scrollTop / OPTION_HEIGHT);
-  // For browsers without `scrollend`.
+  // A timer cannot tell a pause during a drag from the end, so it is only for browsers without `scrollend`.
+  if ('onscrollend' in window) return;
   clearTimeout(settleTimer);
   settleTimer = setTimeout(settle, 150);
 };
@@ -248,7 +251,8 @@ watch(selectedIndex, (index) => {
   );
 });
 
-watch([options, copies], () => jumpToSelected(), { flush: 'post' });
+// Compares the content, because a parent may create the same list again on every render.
+watch(() => [props.loop, ...options.value.map((option) => option.label)].join('\n'), jumpToSelected, { flush: 'post' });
 
 // A hidden list, such as one in a closed dialog, cannot scroll until it gets a size.
 let observer;
