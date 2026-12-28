@@ -60,6 +60,7 @@ const state = reactive({
   sheet: false,
   bottomSheet: false,
   snackbar: false,
+  cardDisabled: false,
   slider: 30,
   range: { valueStart: 20, valueEnd: 60 },
 });
@@ -100,7 +101,7 @@ const destinations = [
     <section id="list" class="mirror">
       <MdList><MdListItem interactive headline="Inbox" supporting-text="Three new" icon="inbox" trailing-text="3" selected /><MdListItem interactive headline="Sent" icon="send" /></MdList>
     </section>
-    <section id="card" class="mirror"><MdCard type="outlined" interactive header-title="Card">Body</MdCard></section>
+    <section id="card" class="mirror"><MdCard type="outlined" interactive :disabled="state.cardDisabled" header-title="Card">Body</MdCard></section>
     <section id="misc" class="mirror" style="position: relative; height: 40px"><MdBadge absolute value="3" /><MdDivider vertical /></section>
     <section id="progress" class="mirror"><MdLinearProgressIndicator :value="40" /></section>
     <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>

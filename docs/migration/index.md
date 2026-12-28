@@ -24,6 +24,8 @@ Navigation bars, navigation rails, segmented button sets, and tabs now select by
 
 `MdList` no longer stops at 280px. Set `max-height` on lists that relied on that limit to scroll.
 
+`MdCard` no longer adds an 8px margin on its left and right. Use `gap` on the parent to space cards, and remove any `margin: 0` you added to cancel it.
+
 Selects now follow `--md-sys-density-scale` like text fields. They stayed 56px tall before.
 
 `MdNavigationBar` is now a `<nav>` landmark named “Primary navigation”. Set `aria-label` to translate it, and remove a `<nav>` that you placed around it.

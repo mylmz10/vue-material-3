@@ -123,6 +123,15 @@
     border: 1px solid;
   }
 
+  .md-card--disabled {
+    border-color: GrayText !important;
+    color: GrayText !important;
+
+    > * {
+      opacity: 1 !important;
+    }
+  }
+
   .md-sheet__panel {
     outline: 1px solid;
     outline-offset: -1px;

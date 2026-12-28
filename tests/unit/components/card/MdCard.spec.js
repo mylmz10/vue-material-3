@@ -67,4 +67,37 @@ describe('MdCard', () => {
 
     expect(wrapper.emitted('click')).toHaveLength(2);
   });
+
+  it('blocks a disabled card and its footer but keeps it focusable from script', async () => {
+    const wrapper = mount(MdCard, { props: { interactive: true, disabled: true, actionButtonText: 'Save', cancelButtonText: 'Dismiss' }, slots: { default: '<span class="card-text">Body</span>' } });
+
+    expect(wrapper.attributes()).toMatchObject({ role: 'button', tabindex: '-1', 'aria-disabled': 'true' });
+    await wrapper.get('.card-text').trigger('click');
+    await wrapper.trigger('keydown', { key: 'Enter' });
+    await wrapper.trigger('keydown', { key: ' ' });
+    expect(wrapper.findAll('button').every((button) => button.element.disabled)).toBe(true);
+    expect(wrapper.emitted()).not.toHaveProperty('click');
+
+    await wrapper.setProps({ disabled: false });
+    expect(wrapper.attributes('tabindex')).toBe('0');
+    expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    await wrapper.get('.card-text').trigger('click');
+    expect(wrapper.emitted('click')).toHaveLength(1);
+  });
+
+  it('shows a press on the card, not on its nested controls or while disabled', async () => {
+    const wrapper = mount(MdCard, { props: { interactive: true }, slots: { default: '<button>Nested</button><span class="card-text">Body</span>' } });
+    const pressed = () => wrapper.find('.md-card > .md-ripple .md-ripple-surface--pressed').exists();
+
+    await wrapper.get('button').trigger('pointerdown', { button: 0 });
+    expect(pressed()).toBe(false);
+    await wrapper.setProps({ disabled: true });
+    await wrapper.get('.card-text').trigger('pointerdown', { button: 0 });
+    expect(pressed()).toBe(false);
+    await wrapper.setProps({ disabled: false });
+    await wrapper.get('.card-text').trigger('pointerdown', { button: 0 });
+    expect(pressed()).toBe(true);
+    wrapper.unmount();
+    expect(mount(MdCard).find('.md-ripple').exists()).toBe(false);
+  });
 });

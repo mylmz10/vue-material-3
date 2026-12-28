@@ -220,7 +220,7 @@ function placeOrder() {
           </div>
           <ul v-if="visibleStores.length" class="food__grid">
             <li v-for="store in visibleStores" :key="store.id">
-              <MdCard type="outlined" class="food__card" :image="store.image">
+              <MdCard type="outlined" :image="store.image">
                 <div class="food__row">
                   <h2 class="food__name">
                     <button type="button" class="food__open" :data-store="store.id" @click="showStore(store)">{{ store.name }}</button>
@@ -455,10 +455,6 @@ function placeOrder() {
 .food__grid > li {
   position: relative;
   display: grid;
-}
-
-.food__card {
-  margin: 0;
 }
 
 .food__name {

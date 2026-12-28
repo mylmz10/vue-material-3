@@ -211,6 +211,21 @@ try {
     );
   });
 
+  await check('a card that becomes disabled keeps focus and fades without its footer', async () => {
+    await ev(`document.querySelector('#card .md-card').focus(); window.fixture.state.cardDisabled = true`);
+    await frame();
+    const card = await ev(
+      `(() => { const el = document.querySelector('#card .md-card'); return { focused: document.activeElement === el, disabled: el.getAttribute('aria-disabled'), cursor: getComputedStyle(el).cursor, opacity: getComputedStyle(el).opacity, content: getComputedStyle(el.querySelector('.md-card__content')).opacity }; })()`
+    );
+    assert.deepEqual(card, { focused: true, disabled: 'true', cursor: 'default', opacity: '1', content: '0.38' });
+    await command('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+    await frame();
+    assert.equal(await ev(`getComputedStyle(document.querySelector('#card .md-card__content')).opacity`), '1');
+    await command('Emulation.setEmulatedMedia', { features: [] });
+    await ev('window.fixture.state.cardDisabled = false; document.activeElement.blur()');
+    await frame();
+  });
+
   await check('high contrast keeps selection and boundaries visible', async () => {
     await command('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
     await frame();

@@ -328,10 +328,6 @@ async function cancelTrip(id) {
   min-inline-size: 0;
 }
 
-.stays__card {
-  margin: 0;
-}
-
 .stays__categories + .stays__card {
   margin-block-start: 16px;
 }
