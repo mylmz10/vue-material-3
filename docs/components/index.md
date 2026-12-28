@@ -1,6 +1,6 @@
 # Components
 
-Browse all 36 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
+Browse all 37 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
 
 ## Component reference
 
@@ -40,6 +40,7 @@ Browse all 36 component groups. Each reference follows the same structure: **Exa
 | [Tabs](/components/tabs)                         | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
 | [Text Field](/components/text-field)             | `MdFilledTextField`, `MdOutlinedTextField`                                                      |
 | [Time Picker](/components/time-picker)           | `MdFilledTimePickerField`, `MdOutlinedTimePickerField`, `MdTimePicker`                          |
+| [Toolbar](/components/toolbar)                   | `MdToolbar`                                                                                     |
 | [Tooltip](/components/tooltip)                   | `MdTooltip`                                                                                     |
 | [Top App Bar](/components/top-app-bar)           | `MdTopAppBar`                                                                                   |
 

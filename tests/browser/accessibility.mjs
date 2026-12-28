@@ -72,6 +72,7 @@ try {
         'icon-buttons',
         'fabs',
         'fab-menu',
+        'toolbar',
         'selection',
         'slider',
         'range',
@@ -278,7 +279,7 @@ try {
       const background = (selector, pseudo) => { const el = document.querySelector(selector); return el ? getComputedStyle(el, pseudo).backgroundColor : 'missing'; };
       const selected = ['.md-button--selected .md-button__background', '.md-navigation-tab--selected .md-navigation-tab__active-indicator', '.md-navigation-rail__destination--selected .md-navigation-rail__indicator', '.md-primary-tab--selected .md-primary-tab__indicator', '.md-secondary-tab--selected .md-secondary-tab__indicator', '.md-segmented-button--selected', '.md-list-item--selected', '.md-chip--selected .md-chip__background', '.md-checkbox--checked .md-checkbox__background', '.md-radio--checked .md-radio__inner-circle', '.md-switch--checked .md-switch__track', '.md-slider__track--active', '.md-linear-progress-indicator__indicator', '.md-date-picker-date-table__date-item--selected'];
       const labels = ['.md-button--selected .md-button__label', '.md-segmented-button--selected .md-segmented-button__label', '.md-list-item--selected .md-list-item__label-text', '.md-chip--selected .md-chip__text', '.md-navigation-tab--selected .md-icon'];
-      const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-date-picker'];
+      const bounded = ['.md-filled-button .md-button__background', '.md-icon-button--filled', '.md-fab', '.md-fab--extended', '.md-toolbar__container', '.md-date-picker'];
       return {
         selected: selected.filter((s) => background(s) !== highlight),
         labels: labels.filter((s) => getComputedStyle(document.querySelector(s) || document.body).color !== text),

@@ -51,6 +51,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [Tabs](/components/tabs)                         | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
 | [Text Field](/components/text-field)             | `MdFilledTextField`, `MdOutlinedTextField`                                                      |
 | [Time Picker](/components/time-picker)           | `MdFilledTimePickerField`, `MdOutlinedTimePickerField`, `MdTimePicker`                          |
+| [Toolbar](/components/toolbar)                   | `MdToolbar`                                                                                     |
 | [Tooltip](/components/tooltip)                   | `MdTooltip`                                                                                     |
 | [Top App Bar](/components/top-app-bar)           | `MdTopAppBar`                                                                                   |
 

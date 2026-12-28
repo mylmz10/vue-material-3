@@ -84,6 +84,7 @@ export default defineConfig({
           { text: 'Tabs', link: '/components/tabs' },
           { text: 'Text Field', link: '/components/text-field' },
           { text: 'Time Picker', link: '/components/time-picker' },
+          { text: 'Toolbar', link: '/components/toolbar' },
           { text: 'Tooltip', link: '/components/tooltip' },
           { text: 'Top App Bar', link: '/components/top-app-bar' },
           { text: 'API Reference', link: '/api/' },
