@@ -1,6 +1,6 @@
 # Components
 
-Browse all 33 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
+Browse all 34 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
 
 ## Component reference
 
@@ -33,6 +33,7 @@ Browse all 33 component groups. Each reference follows the same structure: **Exa
 | [Side Sheet](/components/side-sheet)             | `MdSideSheet`                                                                                   |
 | [Slider](/components/slider)                     | `MdSlider`                                                                                      |
 | [Snackbar](/components/snackbar)                 | `MdSnackbar`                                                                                    |
+| [Split Button](/components/split-button)         | `MdSplitButton`                                                                                 |
 | [Switch](/components/switch)                     | `MdSwitch`                                                                                      |
 | [Tabs](/components/tabs)                         | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
 | [Text Field](/components/text-field)             | `MdFilledTextField`, `MdOutlinedTextField`                                                      |

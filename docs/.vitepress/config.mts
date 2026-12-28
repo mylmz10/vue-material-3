@@ -77,6 +77,7 @@ export default defineConfig({
           { text: 'Side Sheet', link: '/components/side-sheet' },
           { text: 'Slider', link: '/components/slider' },
           { text: 'Snackbar', link: '/components/snackbar' },
+          { text: 'Split Button', link: '/components/split-button' },
           { text: 'Switch', link: '/components/switch' },
           { text: 'Tabs', link: '/components/tabs' },
           { text: 'Text Field', link: '/components/text-field' },

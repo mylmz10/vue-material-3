@@ -46,6 +46,7 @@ const {
   MdFilledSelect,
   MdSelectOption,
   MdSnackbar,
+  MdSplitButton,
 } = components;
 const state = reactive({
   tab: 0,
@@ -77,6 +78,11 @@ const destinations = [
     </section>
     <section id="button-sizes" class="mirror">
       <MdFilledButton size="medium" shape="square" label="Medium" icon="add" /><MdFilledTonalButton toggle selected label="Toggled" /><MdOutlinedButton toggle label="Not toggled" />
+    </section>
+    <section id="split" class="mirror">
+      <MdSplitButton v-for="color in ['filled', 'outlined']" :key="color" :color="color" icon="send" label="Send"
+        ><template #menu><MdMenuItem label="Schedule" /></template
+      ></MdSplitButton>
     </section>
     <section id="icon-buttons" class="mirror">
       <MdIconButton icon="star" aria-label="Standard" /><MdIconButton filled icon="star" aria-label="Filled" /><MdIconButton tonal icon="star" aria-label="Tonal" />

@@ -44,6 +44,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [Side Sheet](/components/side-sheet)             | `MdSideSheet`                                                                                   |
 | [Slider](/components/slider)                     | `MdSlider`                                                                                      |
 | [Snackbar](/components/snackbar)                 | `MdSnackbar`                                                                                    |
+| [Split Button](/components/split-button)         | `MdSplitButton`                                                                                 |
 | [Switch](/components/switch)                     | `MdSwitch`                                                                                      |
 | [Tabs](/components/tabs)                         | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
 | [Text Field](/components/text-field)             | `MdFilledTextField`, `MdOutlinedTextField`                                                      |

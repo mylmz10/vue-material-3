@@ -67,7 +67,7 @@ try {
       for (const section of [
         'buttons',
         'button-sizes',
-       
+        'split',
         'icon-buttons',
         'fabs',
         'selection',
@@ -144,6 +144,20 @@ try {
       if (different.length) bad[name] = different;
     }
     assert.deepEqual(bad, {});
+  });
+
+  await check('a split button menu lines up with the trailing edge and stays on screen', async () => {
+    for (const dir of ['ltr', 'rtl']) {
+      await ev(`document.documentElement.dir = '${dir}'`);
+      await click('#split .md-split-button:last-child .md-split-button__trailing');
+      await waitFor(`document.querySelector('#split .md-split-button:last-child .md-menu__content').getBoundingClientRect().width > 0`);
+      await frame();
+      const gap = await ev(
+        `(() => { const [a, m] = ['__trailing', ' .md-menu__content'].map((s) => document.querySelector('#split .md-split-button:last-child' + (s[0] === '_' ? ' .md-split-button' : '') + s).getBoundingClientRect()); return document.documentElement.dir === 'rtl' ? a.left - m.left : a.right - m.right; })()`
+      );
+      await key('Escape');
+      assert.ok(Math.abs(gap) < 2, `${dir}: ${gap}`);
+    }
   });
 
   await check('right-to-left slider follows the native thumb, for drawing and for picking a thumb', async () => {
