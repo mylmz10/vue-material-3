@@ -64,6 +64,7 @@ export default defineConfig({
           { text: 'Dialog', link: '/components/dialog' },
           { text: 'Divider', link: '/components/divider' },
           { text: 'FAB', link: '/components/fab' },
+          { text: 'FAB Menu', link: '/components/fab-menu' },
           { text: 'Icon', link: '/components/icon' },
           { text: 'Icon Button', link: '/components/icon-button' },
           { text: 'List', link: '/components/list' },
@@ -91,9 +92,7 @@ export default defineConfig({
       },
       {
         text: 'Testing',
-        items: [
-          { text: 'Browser and Package Checks', link: '/testing/browser' },
-        ],
+        items: [{ text: 'Browser and Package Checks', link: '/testing/browser' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/mylmz10/vue-material-3' }],

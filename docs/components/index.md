@@ -1,6 +1,6 @@
 # Components
 
-Browse all 35 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
+Browse all 36 component groups. Each reference follows the same structure: **Example**, **Import**, **Usage**, **API**, and **Storybook**. API sections summarize key props, events, and slots; component-specific interaction and accessibility notes follow within that section.
 
 ## Component reference
 
@@ -19,6 +19,7 @@ Browse all 35 component groups. Each reference follows the same structure: **Exa
 | [Date Picker](/components/date-picker)           | `MdFilledDatePickerField`, `MdOutlinedDatePickerField`, `MdDatePicker`                          |
 | [Dialog](/components/dialog)                     | `MdDialog`                                                                                      |
 | [Divider](/components/divider)                   | `MdDivider`                                                                                     |
+| [FAB Menu](/components/fab-menu)                 | `MdFabMenu`                                                                                     |
 | [FAB](/components/fab)                           | `MdFab`, `MdBrandedFab`, `MdFabExtended`                                                        |
 | [Icon Button](/components/icon-button)           | `MdIconButton`                                                                                  |
 | [Icon](/components/icon)                         | `MdIcon`                                                                                        |

@@ -71,6 +71,7 @@ try {
         'button-group',
         'icon-buttons',
         'fabs',
+        'fab-menu',
         'selection',
         'slider',
         'range',
@@ -147,17 +148,23 @@ try {
     assert.deepEqual(bad, {});
   });
 
-  await check('a split button menu lines up with the trailing edge and stays on screen', async () => {
-    for (const dir of ['ltr', 'rtl']) {
-      await ev(`document.documentElement.dir = '${dir}'`);
-      await click('#split .md-split-button:last-child .md-split-button__trailing');
-      await waitFor(`document.querySelector('#split .md-split-button:last-child .md-menu__content').getBoundingClientRect().width > 0`);
-      await frame();
-      const gap = await ev(
-        `(() => { const [a, m] = ['__trailing', ' .md-menu__content'].map((s) => document.querySelector('#split .md-split-button:last-child' + (s[0] === '_' ? ' .md-split-button' : '') + s).getBoundingClientRect()); return document.documentElement.dir === 'rtl' ? a.left - m.left : a.right - m.right; })()`
-      );
-      await key('Escape');
-      assert.ok(Math.abs(gap) < 2, `${dir}: ${gap}`);
+  await check('split button and FAB menus line up with the trailing edge of their button', async () => {
+    const cases = [
+      ['#split .md-split-button:last-child', '.md-split-button__trailing', '.md-menu__content'],
+      ['#fab-menu', '.md-fab', '.md-fab-menu__item:last-child'],
+    ];
+    for (const [root, button, surface] of cases) {
+      for (const dir of ['ltr', 'rtl']) {
+        await ev(`document.documentElement.dir = '${dir}'`);
+        await click(`${root} ${button}`);
+        await waitFor(`document.querySelector('${root} ${surface}').getBoundingClientRect().width > 0`);
+        await frame();
+        const gap = await ev(
+          `(() => { const [a, m] = ['${button}', '${surface}'].map((s) => document.querySelector('${root} ' + s).getBoundingClientRect()); return document.documentElement.dir === 'rtl' ? a.left - m.left : a.right - m.right; })()`
+        );
+        await key('Escape');
+        assert.ok(Math.abs(gap) < 2, `${root} ${dir}: ${gap}`);
+      }
     }
   });
 

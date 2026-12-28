@@ -33,6 +33,14 @@
  */
 
 /**
+ * @typedef {object} FabMenuItem
+ * @property {string} label
+ * @property {string} [icon]
+ * @property {ItemValue} [value] Reported by `select`. The label is used without it.
+ * @property {boolean} [disabled]
+ */
+
+/**
  * @typedef {object} CarouselItem
  * @property {string | number} [id]
  * @property {string} [label]

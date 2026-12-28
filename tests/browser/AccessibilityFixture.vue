@@ -48,6 +48,7 @@ const {
   MdSnackbar,
   MdSplitButton,
   MdButtonGroup,
+  MdFabMenu,
 } = components;
 const state = reactive({
   tab: 0,
@@ -93,6 +94,16 @@ const destinations = [
       <MdIconButton outlined icon="star" aria-label="Outlined" />
     </section>
     <section id="fabs" class="mirror"><MdFab icon="add" aria-label="Add" /><MdFabExtended icon="add" label="Create" /><MdBrandedFab icon="add" label="Branded" /></section>
+    <section id="fab-menu" class="mirror" style="text-align: end">
+      <MdFabMenu
+        label="New"
+        size="large"
+        :items="[
+          { label: 'Document', icon: 'description' },
+          { label: 'Photo', icon: 'photo_camera' },
+        ]"
+      />
+    </section>
     <section id="selection" class="mirror">
       <MdCheckbox :model-value="true" aria-label="Checked" /><MdCheckbox aria-label="Unchecked" /><MdRadio name="r" value="a" checked aria-label="A" />
       <MdSwitch :model-value="true" aria-label="On" /><MdSwitch aria-label="Off" /><MdSwitch :model-value="true" icon aria-label="With icon" />

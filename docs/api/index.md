@@ -30,6 +30,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [Date Picker](/components/date-picker)           | `MdFilledDatePickerField`, `MdOutlinedDatePickerField`, `MdDatePicker`                          |
 | [Dialog](/components/dialog)                     | `MdDialog`                                                                                      |
 | [Divider](/components/divider)                   | `MdDivider`                                                                                     |
+| [FAB Menu](/components/fab-menu)                 | `MdFabMenu`                                                                                     |
 | [FAB](/components/fab)                           | `MdFab`, `MdBrandedFab`, `MdFabExtended`                                                        |
 | [Icon Button](/components/icon-button)           | `MdIconButton`                                                                                  |
 | [Icon](/components/icon)                         | `MdIcon`                                                                                        |
