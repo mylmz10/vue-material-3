@@ -214,10 +214,11 @@ $typescale: tokens.md-sys-typescale-values();
     margin-inline: auto;
     padding-inline: 4px;
   }
-  &--search .search-container {
+  // Two classes on the bar, to win over the styles of the search bar in any order.
+  &#{&}--search .search-container {
     --md-search-container-color: #{theme.value('surface-container')};
   }
-  &--search#{&}--scrolled .search-container {
+  &#{&}--search#{&}--scrolled .search-container {
     --md-search-container-color: #{theme.value('surface-container-highest')};
   }
   &__spacer {
