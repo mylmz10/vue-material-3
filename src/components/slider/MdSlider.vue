@@ -9,6 +9,10 @@
       'md-slider--ticks': tickValues.length > 0,
       'md-slider--sized': size,
       [`md-slider--${size}`]: size,
+      'md-slider--vertical': vertical,
+      'md-slider--centered': isCentered,
+      'md-slider--below-center': isCentered && endPercent < 50,
+      'md-slider--with-icon': insetIcon,
     }"
     :style="sliderStyle"
     @mouseenter="hovered = true"
@@ -26,9 +30,17 @@
     </div>
 
     <div class="md-slider__track-container">
-      <div class="md-slider__track md-slider__track--inactive"></div>
-      <div v-if="size && range" class="md-slider__track md-slider__track--inactive md-slider__track--before"></div>
-      <div class="md-slider__track md-slider__track--active" :style="size ? undefined : activeTrackStyle"></div>
+      <div class="md-slider__track md-slider__track--inactive">
+        <span v-if="insetIcon" class="md-slider__icon" aria-hidden="true"
+          ><MdIcon>{{ insetIcon }}</MdIcon></span
+        >
+      </div>
+      <div v-if="size && (range || isCentered)" class="md-slider__track md-slider__track--inactive md-slider__track--before"></div>
+      <div class="md-slider__track md-slider__track--active" :style="size ? undefined : activeTrackStyle">
+        <span v-if="insetIcon" class="md-slider__icon" aria-hidden="true"
+          ><MdIcon>{{ insetIcon }}</MdIcon></span
+        >
+      </div>
       <div v-if="hasTicks && tickValues.length > 0" class="md-slider__tick-container">
         <div
           v-for="tick in tickValues"
@@ -54,6 +66,7 @@
       :name="startInputName"
       :form="form || undefined"
       :required="required"
+      :aria-orientation="vertical ? 'vertical' : undefined"
       :aria-label="ariaLabelStart || `${ariaLabel || 'slider'} start`"
       @input="onStartInput"
       @change="onStartChange"
@@ -74,6 +87,7 @@
       :name="endInputName"
       :form="form || undefined"
       :required="required"
+      :aria-orientation="vertical ? 'vertical' : undefined"
       :aria-label="ariaLabelEnd || ariaLabel || 'slider'"
       @input="onEndInput"
       @change="onEndChange"
@@ -87,13 +101,18 @@
 import { isRtl } from '../../composables/isRtl';
 import { computed, ref, watch } from 'vue';
 import { useFormReset } from '../../composables/useFormReset';
+import MdIcon from '../icon/MdIcon.vue';
 
 const props = defineProps({
   ariaLabel: { type: String, default: '' },
   ariaLabelEnd: { type: String, default: '' },
   ariaLabelStart: { type: String, default: '' },
+  // Fills the track from the middle instead of the start. Not for ranges.
+  centered: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   form: { type: String, default: '' },
+  // An icon inside the track. It needs a `size` of `medium` or more, and does not go with `range` or `centered`.
+  icon: { type: String, default: '' },
   labeled: { type: Boolean, default: false },
   max: { type: Number, default: 100 },
   min: { type: Number, default: 0 },
@@ -101,6 +120,11 @@ const props = defineProps({
   name: { type: String, default: '' },
   nameEnd: { type: String, default: '' },
   nameStart: { type: String, default: '' },
+  orientation: {
+    type: /** @type {import('vue').PropType<'horizontal' | 'vertical'>} */ (String),
+    default: 'horizontal',
+    validator: (value) => ['horizontal', 'vertical'].includes(value),
+  },
   range: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
   // Draws the bar-shaped handle of M3 Expressive between tracks of this height. Without it the handle stays round.
@@ -131,6 +155,10 @@ const hovered = ref(false);
 const startFocused = ref(false);
 const endFocused = ref(false);
 const activeThumb = ref('');
+
+const vertical = computed(() => props.orientation === 'vertical');
+const isCentered = computed(() => props.centered && !props.range);
+const insetIcon = computed(() => (['medium', 'large', 'xlarge'].includes(props.size) && !props.range && !props.centered ? props.icon : ''));
 
 const normalizedStep = computed(() => (Number.isFinite(props.step) && props.step > 0 ? props.step : 1));
 
@@ -276,10 +304,13 @@ const startOnTop = computed(() => {
   return startValue.value >= endValue.value;
 });
 
-const activeTrackStyle = computed(() => ({
-  insetInlineStart: `${Math.min(startPercent.value, endPercent.value)}%`,
-  width: `${Math.max(endPercent.value - startPercent.value, 0)}%`,
-}));
+const activeTrackStyle = computed(() => {
+  const origin = isCentered.value ? 50 : startPercent.value;
+  return {
+    insetInlineStart: `${Math.min(origin, endPercent.value)}%`,
+    inlineSize: `${isCentered.value ? Math.abs(endPercent.value - origin) : Math.max(endPercent.value - origin, 0)}%`,
+  };
+});
 
 const initialValues = { start: startValue.value, end: endValue.value };
 useFormReset(
@@ -299,6 +330,7 @@ useFormReset(
 const sliderStyle = computed(() => ({
   '--slider-start-percent': `${startPercent.value}%`,
   '--slider-end-percent': `${endPercent.value}%`,
+  '--md-slider-end-number': insetIcon.value ? endPercent.value : undefined,
   '--md-slider-split-percent': `${(startPercent.value + endPercent.value) / 2}%`,
 }));
 
@@ -324,6 +356,10 @@ const tickValues = computed(() => {
 const isTickActive = (value) => {
   if (props.range) {
     return value >= startValue.value && value <= endValue.value;
+  }
+  if (isCentered.value) {
+    const center = (normalizedMin.value + normalizedMax.value) / 2;
+    return value >= Math.min(center, endValue.value) && value <= Math.max(center, endValue.value);
   }
   return value <= endValue.value;
 };
@@ -471,8 +507,12 @@ const onEndBlur = (event) => {
 
 const getPointerPercent = (event) => {
   const rect = sliderEl.value?.getBoundingClientRect();
-  if (!rect || rect.width <= 0) {
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
     return endPercent.value;
+  }
+
+  if (vertical.value) {
+    return ((rect.bottom - Math.min(rect.bottom, Math.max(rect.top, event.clientY))) / rect.height) * 100;
   }
 
   const clampedX = Math.min(rect.right, Math.max(rect.left, event.clientX));
@@ -545,6 +585,7 @@ defineExpose({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../../styles/focus/focus-ring' as focus;
 @use './slider-sizes' as sizes;
+@use './slider-vertical' as vertical;
 
 $theme: tokens.md-comp-slider-values(theme.dependencies());
 
@@ -709,7 +750,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
       appearance: none;
       inline-size: var(--md-slider-thumb-size);
       block-size: var(--md-slider-thumb-size);
-      margin-top: calc((var(--md-slider-track-height) - var(--md-slider-thumb-size)) / 2);
+      margin-block-start: calc((var(--md-slider-track-height) - var(--md-slider-thumb-size)) / 2);
       border-radius: map.get($theme, handle-shape);
       background-color: #{theme.value('primary')};
       border: 0;
@@ -813,4 +854,5 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
 }
 
 @include sizes.styles;
+@include vertical.styles;
 </style>

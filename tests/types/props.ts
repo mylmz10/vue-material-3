@@ -46,7 +46,8 @@ h(MdIconButton, { icon: 'edit', size: 'large', shape: 'square', width: 'wide' })
 h(MdFabExtended, { icon: 'edit', label: 'Compose', size: 'large' });
 h(MdList, { variant: 'segmented' });
 h(MdMenu, { variant: 'expressive', color: 'vibrant' }, () => h(MdMenuGroup, { label: 'Sort by' }));
-h(MdSlider, { size: 'medium', modelValue: 40 });
+h(MdSlider, { size: 'medium', modelValue: 40, icon: 'volume_up', orientation: 'vertical' });
+h(MdSlider, { centered: true });
 h(MdLinearProgressIndicator, { wavy: true, thick: true, value: 40 });
 h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });
 h(MdButtonGroup, { items: ranges, modelValue: 'day', variant: 'connected' });

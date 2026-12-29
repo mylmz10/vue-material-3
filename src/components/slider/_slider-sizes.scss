@@ -11,6 +11,7 @@ $sizes: (
   'xlarge': tokens.md-comp-slider-xlarge-values(),
 );
 $inner-corner: 2px;
+$center-gap: 2px;
 $stop-size: map.get($theme, stop-indicator-size);
 $stop-space: map.get($theme, stop-indicator-trailing-space);
 
@@ -29,6 +30,7 @@ $stop-space: map.get($theme, stop-indicator-trailing-space);
   .md-slider.md-slider--sized {
     --md-slider-thumb-size: #{map.get($theme, handle-width)};
     --md-slider-label-height: 44px;
+    --md-slider-pressed-scale: calc(#{map.get($theme, pressed-handle-width)} / #{map.get($theme, handle-width)});
     // From the center of the handle to the track beside it.
     --md-slider-gap: calc(var(--md-slider-thumb-size) / 2 + #{map.get($theme, active-handle-leading-space)});
     // The tracks reach the outer edge of a handle that sits at the end.
@@ -79,6 +81,26 @@ $stop-space: map.get($theme, stop-indicator-trailing-space);
       border-end-start-radius: var(--md-slider-track-corner);
     }
 
+    // The active track lies between the middle and the handle, and ends with a small gap on both sides.
+    &.md-slider--centered {
+      .md-slider__track--active {
+        inset-inline: 50% calc(100% - var(--slider-end-percent) + var(--md-slider-gap));
+        border-radius: $inner-corner;
+      }
+
+      &.md-slider--below-center .md-slider__track--active {
+        inset-inline: calc(var(--slider-end-percent) + var(--md-slider-gap)) 50%;
+      }
+
+      .md-slider__track--inactive {
+        inset-inline-start: max(50% + #{$center-gap}, var(--slider-end-percent) + var(--md-slider-gap));
+      }
+
+      .md-slider__track--before {
+        inset-inline: var(--md-slider-edge) max(50% + #{$center-gap}, 100% - var(--slider-end-percent) + var(--md-slider-gap));
+      }
+    }
+
     // Marks the ends of the range. Ticks do that themselves.
     &:not(.md-slider--ticks) .md-slider__track--inactive::after {
       @include _stop;
@@ -87,6 +109,38 @@ $stop-space: map.get($theme, stop-indicator-trailing-space);
 
     &:not(.md-slider--ticks) .md-slider__track--before::after {
       inset-inline: $stop-space auto;
+    }
+
+    &.md-slider--with-icon .md-slider__track-container {
+      container-type: inline-size;
+    }
+
+    // Both tracks hold the icon. It shows in the active one, or in the other while the active one is too short.
+    // The large factor moves the hidden copy out of its track, which clips it.
+    .md-slider__icon {
+      --_md-slider-icon-room: calc(var(--md-slider-icon-size) + 2 * var(--md-slider-icon-padding));
+      position: absolute;
+      inset-block-start: calc(50% - var(--md-slider-icon-size) / 2);
+      inset-inline-start: min(var(--md-slider-icon-padding), (100% - var(--_md-slider-icon-room)) * 9999);
+      inline-size: var(--md-slider-icon-size);
+      block-size: var(--md-slider-icon-size);
+      color: map.get($theme, stop-indicator-color-selected);
+
+      .md-icon {
+        --mdc-icon-size: var(--md-slider-icon-size);
+        display: block;
+        width: var(--md-slider-icon-size);
+        height: var(--md-slider-icon-size);
+        font-size: var(--md-slider-icon-size);
+        writing-mode: horizontal-tb;
+        direction: ltr;
+      }
+    }
+
+    .md-slider__track--inactive .md-slider__icon {
+      --_md-slider-active-length: calc(var(--md-slider-end-number) * 1cqi - var(--md-slider-gap) - var(--md-slider-edge));
+      inset-inline-start: min(var(--md-slider-icon-padding), (var(--_md-slider-icon-room) - var(--_md-slider-active-length)) * 9999);
+      color: map.get($theme, stop-indicator-color);
     }
 
     .md-slider__tick-container {
@@ -123,12 +177,12 @@ $stop-space: map.get($theme, stop-indicator-trailing-space);
         }
 
         &:active#{$thumb} {
-          transform: scaleX(calc(#{map.get($theme, pressed-handle-width)} / #{map.get($theme, handle-width)}));
+          transform: scaleX(var(--md-slider-pressed-scale));
         }
       }
 
       &::-webkit-slider-thumb {
-        margin-top: calc((var(--md-slider-track-height) - var(--md-slider-state-layer-size)) / 2);
+        margin-block-start: calc((var(--md-slider-track-height) - var(--md-slider-state-layer-size)) / 2);
       }
     }
 
@@ -150,6 +204,11 @@ $stop-space: map.get($theme, stop-indicator-trailing-space);
       --md-slider-track-corner: #{map.get($values, active-track-shape-leading)};
       // The handle is the tallest part here, as the state layer is without a size.
       --md-slider-state-layer-size: #{map.get($values, active-handle-height)};
+
+      @if map.has-key($values, icon-size) {
+        --md-slider-icon-size: #{map.get($values, icon-size)};
+        --md-slider-icon-padding: #{map.get($values, icon-padding)};
+      }
     }
   }
 }

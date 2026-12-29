@@ -5,6 +5,9 @@ const start = ref(25);
 const end = ref(75);
 const sized = ref({ xsmall: 30, small: 40, medium: 50, large: 60, xlarge: 70 });
 const price = ref({ valueStart: 20, valueEnd: 60 });
+const balance = ref(20);
+const volume = ref(60);
+const level = ref(40);
 </script>
 
 # Slider
@@ -73,18 +76,64 @@ Each model endpoint takes precedence over its corresponding `value-start` or `va
 </template>
 ```
 
+### Centered
+
+`centered` fills the track from the middle, for values that can go either way.
+
+<div class="md-doc-preview md-doc-preview--column">
+  <MdSlider v-model="balance" class="md-doc-preview__slider" centered :min="-50" :max="50" labeled aria-label="Balance" />
+  <MdSlider v-model="balance" class="md-doc-preview__slider" centered size="small" :min="-50" :max="50" aria-label="Balance, small" />
+</div>
+
+```vue
+<MdSlider v-model="balance" centered size="small" :min="-50" :max="50" aria-label="Balance" />
+```
+
+### Icon
+
+From `medium` on, the track has room for an `icon`. The icon moves to the other side of the handle while the active track is too short for it.
+
+<div class="md-doc-preview md-doc-preview--column">
+  <MdSlider v-model="volume" class="md-doc-preview__slider" size="medium" icon="volume_up" aria-label="Volume" />
+  <MdSlider v-model="volume" class="md-doc-preview__slider" size="xlarge" icon="light_mode" aria-label="Brightness" />
+</div>
+
+```vue
+<MdSlider v-model="volume" size="medium" icon="volume_up" aria-label="Volume" />
+```
+
+The icon is decorative, so the slider still needs its own label. It is not shown with `range` or `centered`.
+
+### Vertical
+
+<div class="md-doc-preview">
+  <MdSlider v-model="level" orientation="vertical" labeled aria-label="Level" />
+  <MdSlider v-model="level" orientation="vertical" size="medium" icon="volume_up" aria-label="Level, medium" />
+  <MdSlider v-model="balance" orientation="vertical" size="small" centered :min="-50" :max="50" aria-label="Level, centered" />
+  <MdSlider v-model="price" orientation="vertical" size="small" range ticks :step="10" aria-label-start="Lowest level" aria-label-end="Highest level" />
+</div>
+
+```vue
+<MdSlider v-model="level" orientation="vertical" size="medium" style="height: 240px" aria-label="Level" />
+```
+
+A vertical slider is 200px high unless you set a `height`. Its value grows from bottom to top, and its label appears on the left.
+
 ## API
 
 ### Props
 
-| Prop                                 | Default     | Description                                                    |
-| ------------------------------------ | ----------- | -------------------------------------------------------------- |
-| `modelValue`                         | `undefined` | Number, or `{ valueStart, valueEnd }` for a range.             |
-| `min / max`                          | `0` / `100` | Allowed bounds.                                                |
-| `step`                               | `1`         | Value increment.                                               |
-| `size`                               | `undefined` | `xsmall`, `small`, `medium`, `large`, or `xlarge`.             |
-| `range / disabled / labeled / ticks` | `false`     | Range selection, disabled state, value labels, and tick marks. |
-| `valueStart / valueEnd`              | `undefined` | Fallback range endpoint values.                                |
+| Prop                                 | Default        | Description                                                    |
+| ------------------------------------ | -------------- | -------------------------------------------------------------- |
+| `modelValue`                         | `undefined`    | Number, or `{ valueStart, valueEnd }` for a range.             |
+| `min / max`                          | `0` / `100`    | Allowed bounds.                                                |
+| `step`                               | `1`            | Value increment.                                               |
+| `size`                               | `undefined`    | `xsmall`, `small`, `medium`, `large`, or `xlarge`.             |
+| `orientation`                        | `'horizontal'` | `horizontal` or `vertical`.                                    |
+| `centered`                           | `false`        | Fill the track from the middle. Ignored for a range.           |
+| `icon`                               | `''`           | Icon inside the track, with a `size` of `medium` or more.      |
+| `range / disabled / labeled / ticks` | `false`        | Range selection, disabled state, value labels, and tick marks. |
+| `valueStart / valueEnd`              | `undefined`    | Fallback range endpoint values.                                |
 
 ### Events
 

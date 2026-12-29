@@ -139,7 +139,7 @@ describe('MdSlider', () => {
   it('keeps the round handle without a size', () => {
     const wrapper = mount(MdSlider, { props: { modelValue: 40 } });
     expect(wrapper.classes()).not.toContain('md-slider--sized');
-    expect(wrapper.get('.md-slider__track--active').attributes('style')).toContain('width: 40%');
+    expect(wrapper.get('.md-slider__track--active').attributes('style')).toContain('inline-size: 40%');
   });
 
   it('splits the track around the handles of a sized slider', () => {
@@ -147,6 +147,34 @@ describe('MdSlider', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['md-slider--sized', 'md-slider--large']));
     expect(wrapper.findAll('.md-slider__track--inactive')).toHaveLength(2);
     expect(wrapper.get('.md-slider__track--active').attributes('style')).toBeUndefined();
+  });
+
+  it('fills a centered slider from the middle', async () => {
+    const wrapper = mount(MdSlider, { props: { centered: true, min: -50, max: 50, step: 25, ticks: true, modelValue: 25 } });
+    const active = () => wrapper.get('.md-slider__track--active').attributes('style');
+    expect(active()).toBe('inset-inline-start: 50%; inline-size: 25%;');
+    expect(wrapper.findAll('.md-slider__tick--active')).toHaveLength(2);
+    await wrapper.setProps({ modelValue: -50 });
+    expect(active()).toBe('inset-inline-start: 0%; inline-size: 50%;');
+    expect(wrapper.classes()).toContain('md-slider--below-center');
+    await wrapper.setProps({ range: true });
+    expect(wrapper.classes()).not.toContain('md-slider--centered');
+  });
+
+  it('shows an icon only in tracks that have room for it', async () => {
+    const wrapper = mount(MdSlider, { props: { icon: 'volume_up', size: 'medium', ariaLabel: 'Volume' } });
+    expect(wrapper.get('.md-slider__track--active .md-slider__icon').text()).toBe('volume_up');
+    for (const props of [{ size: 'small' }, { size: undefined }, { size: 'large', centered: true }, { centered: false, range: true }]) {
+      await wrapper.setProps(props);
+      expect(wrapper.find('.md-slider__icon').exists()).toBe(false);
+    }
+  });
+
+  it('announces only a vertical orientation', async () => {
+    const wrapper = mount(MdSlider, { props: { range: true } });
+    expect(wrapper.findAll('[aria-orientation]')).toHaveLength(0);
+    await wrapper.setProps({ orientation: 'vertical' });
+    expect(wrapper.findAll('input[aria-orientation="vertical"]')).toHaveLength(2);
   });
 
   it('draws no tick in the gap around the handle of a sized slider', async () => {

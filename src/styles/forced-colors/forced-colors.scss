@@ -212,6 +212,14 @@
       background: Highlight !important;
     }
 
+    .md-slider__track--active .md-slider__icon {
+      @include on-highlight;
+    }
+
+    .md-slider__track--inactive .md-slider__icon {
+      color: Canvas !important;
+    }
+
     .md-slider__label {
       background: Highlight !important;
       color: HighlightText !important;

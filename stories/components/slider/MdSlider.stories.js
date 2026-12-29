@@ -137,3 +137,12 @@ Sized.args = {
   modelValue: 40,
   size: 'medium',
 };
+
+export const Centered = SingleTemplate.bind({});
+Centered.args = { ariaLabel: 'Balance', min: -50, max: 50, modelValue: 20, size: 'small', centered: true };
+
+export const WithIcon = SingleTemplate.bind({});
+WithIcon.args = { ariaLabel: 'Volume', modelValue: 60, size: 'medium', icon: 'volume_up' };
+
+export const Vertical = SingleTemplate.bind({});
+Vertical.args = { ariaLabel: 'Level', modelValue: 40, size: 'medium', orientation: 'vertical', labeled: true };

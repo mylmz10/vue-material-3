@@ -128,6 +128,10 @@ const destinations = [
     </section>
     <section id="slider"><MdSlider v-model="state.slider" labeled :step="10" aria-label="Volume" /></section>
     <section id="slider-sized" class="mirror"><MdSlider v-model="state.slider" size="medium" aria-label="Sized volume" /></section>
+    <section id="slider-variants" class="mirror">
+      <MdSlider v-model="state.slider" size="large" icon="volume_up" aria-label="With icon" /><MdSlider v-model="state.slider" centered size="small" aria-label="Centered" />
+    </section>
+    <section id="slider-vertical"><MdSlider v-model="state.slider" orientation="vertical" size="small" labeled aria-label="Vertical" /></section>
     <section id="range"><MdSlider range v-model="state.range" aria-label="Price" /></section>
     <section id="chips" class="mirror">
       <MdFilterChip selected label="Selected" /><MdChipSet><MdFilterChip label="Other" /><MdInputChip label="Input" removable /></MdChipSet>

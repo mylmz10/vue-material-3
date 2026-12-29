@@ -192,6 +192,47 @@ try {
     }
   });
 
+  await check('a vertical slider grows upwards with the pointer and the arrow keys', async () => {
+    const slider = '#slider-vertical .md-slider';
+    const before = await ev('window.fixture.state.slider');
+    for (const dir of ['ltr', 'rtl']) {
+      await ev(`document.documentElement.dir = '${dir}'; window.fixture.state.slider = 30; document.querySelector('${slider}').scrollIntoView({ block: 'center' })`);
+      await frame();
+      const box = await ev(
+        `(() => { const r = document.querySelector('${slider} input').getBoundingClientRect(); return { x: r.left + r.width / 2, top: r.top, height: r.height, width: r.width }; })()`
+      );
+      assert.equal(box.height, 200);
+      const y = box.top + 2 + (box.height - 4) * 0.25;
+      for (const type of ['mousePressed', 'mouseReleased']) await command('Input.dispatchMouseEvent', { type, x: box.x, y, button: 'left', clickCount: 1 });
+      await waitFor('window.fixture.state.slider === 75');
+      await key('ArrowUp');
+      await waitFor('window.fixture.state.slider === 76');
+      await key('ArrowDown');
+      await key('ArrowDown');
+      await waitFor('window.fixture.state.slider === 74');
+      const gap = await ev(
+        `(() => { const box = (part) => document.querySelector('${slider} ' + part).getBoundingClientRect(); const input = box('input'); const center = input.bottom - 2 - (input.height - 4) * 0.74; return [box('.md-slider__track--active').top - center, center - box('.md-slider__track--inactive').bottom]; })()`
+      );
+      for (const side of gap) assert.ok(Math.abs(side - 8) < 0.5, `${dir}: ${gap}`);
+    }
+    await ev(`window.fixture.state.slider = ${before}; document.activeElement.blur()`);
+  });
+
+  await check('a slider icon stays in the part of the track that has room', async () => {
+    const before = await ev('window.fixture.state.slider');
+    const shown = async (value) => {
+      await ev(`window.fixture.state.slider = ${value}`);
+      await frame();
+      return ev(
+        `(() => [...document.querySelectorAll('#slider-variants .md-slider__icon')].map((icon) => { const i = icon.getBoundingClientRect(), t = icon.parentElement.getBoundingClientRect(); return i.left >= t.left && i.right <= t.right; }))()`
+      );
+    };
+    // The icon of the inactive track comes first.
+    assert.deepEqual(await shown(60), [false, true]);
+    assert.deepEqual(await shown(1), [true, false]);
+    await ev(`window.fixture.state.slider = ${before}`);
+  });
+
   await check('scroll fields take the value that comes to rest in the center', async () => {
     const field = '#scroll-field .md-scroll-field';
     const centered = () =>
