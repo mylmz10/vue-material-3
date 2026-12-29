@@ -244,6 +244,14 @@
     @include fill(Highlight);
   }
 
+  .md-linear-progress-indicator__wave path {
+    stroke: Highlight !important;
+  }
+
+  .md-circular-progress-indicator__track {
+    stroke: GrayText !important;
+  }
+
   .md-loading-indicator__shape {
     @include fill(Highlight);
   }

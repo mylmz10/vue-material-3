@@ -1,0 +1,251 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$theme: tokens.md-comp-progress-indicator-values(theme.dependencies());
+$linear: tokens.md-comp-progress-indicator-linear-values();
+$circular: tokens.md-comp-progress-indicator-circular-values();
+
+$ease: cubic-bezier(0.2, 0, 0, 1);
+$sweep: cubic-bezier(0.4, 0, 0.4, 1);
+
+// Registered, so that they can animate.
+@mixin properties {
+  @property --md-progress-start {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --md-progress-end {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --md-progress-phase {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  // The wave travels: the path moves back by one wavelength while the visible part moves forward along it.
+  @keyframes md-progress-wave {
+    to {
+      --md-progress-phase: var(--md-progress-wavelength);
+    }
+  }
+}
+
+@mixin _path {
+  fill: none;
+  stroke-width: var(--md-progress-thickness);
+  stroke-linecap: round;
+}
+
+@mixin linear {
+  @include properties;
+
+  .md-linear-progress-indicator.md-linear-progress-indicator--expressive {
+    --md-progress-thickness: #{map.get($linear, active-indicator-thickness)};
+    --md-progress-gap: #{map.get($linear, track-active-indicator-space)};
+    display: block;
+    container-type: inline-size;
+    height: map.get($linear, height);
+    transition: --md-progress-end 500ms $ease;
+
+    &.md-linear-progress-indicator--thick {
+      --md-progress-thickness: #{map.get($linear, thick-active-indicator-thickness)};
+      height: map.get($linear, thick-height);
+    }
+
+    &.md-linear-progress-indicator--wavy {
+      height: map.get($linear, with-wave-height);
+    }
+
+    &.md-linear-progress-indicator--wavy.md-linear-progress-indicator--thick {
+      height: map.get($linear, thick-with-wave-height);
+    }
+
+    .md-linear-progress-indicator__track {
+      position: absolute;
+      inset-block-start: calc(50% - var(--md-progress-thickness) / 2);
+      inset-inline: calc(var(--md-progress-end) * 1% + var(--md-progress-gap)) 0;
+      width: auto;
+      height: var(--md-progress-thickness);
+      border-radius: map.get($theme, track-shape);
+      background-color: map.get($theme, track-color);
+    }
+
+    .md-linear-progress-indicator__track--before {
+      inset-inline: 0 calc(100% - var(--md-progress-start) * 1% + var(--md-progress-gap));
+    }
+
+    &.md-linear-progress-indicator--empty .md-linear-progress-indicator__track {
+      inset-inline-start: 0;
+    }
+
+    .md-linear-progress-indicator__wave {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+
+      &:dir(rtl) {
+        transform: scaleX(-1);
+      }
+
+      path {
+        @include _path;
+        stroke: map.get($theme, active-indicator-color);
+        // The round ends add half the thickness on both sides.
+        stroke-dasharray: max(0px, (var(--md-progress-end) - var(--md-progress-start)) * 1cqw - var(--md-progress-thickness)) 99999px;
+        stroke-dashoffset: calc(var(--md-progress-start) * -1cqw - var(--md-progress-thickness) / 2 - var(--md-progress-phase) * 1px);
+        transform: translate(calc(var(--md-progress-phase) * -1px), var(--md-progress-middle));
+        transition: d 500ms $ease;
+      }
+    }
+
+    &.md-linear-progress-indicator--empty .md-linear-progress-indicator__wave {
+      display: none;
+    }
+
+    &.md-linear-progress-indicator--wavy path {
+      animation: md-progress-wave 1s linear infinite;
+    }
+
+    .md-linear-progress-indicator__stop {
+      inset-inline-end: 0;
+      background-color: map.get($theme, stop-indicator-color);
+    }
+
+    &.md-linear-progress-indicator--thick .md-linear-progress-indicator__stop {
+      inset-inline-end: map.get($linear, thick-stop-indicator-trailing-space);
+    }
+
+    &.md-linear-progress-indicator--indeterminate {
+      // What reduced motion shows.
+      --md-progress-start: 25;
+      --md-progress-end: 75;
+      animation: md-linear-progress-sweep 1750ms infinite;
+    }
+  }
+
+  @keyframes md-linear-progress-sweep {
+    0% {
+      --md-progress-start: -5;
+      --md-progress-end: -5;
+      animation-timing-function: $sweep;
+    }
+
+    // The end leaves first, and the start follows.
+    25% {
+      --md-progress-start: -5;
+      animation-timing-function: $sweep;
+    }
+
+    75% {
+      --md-progress-end: 105;
+    }
+
+    100% {
+      --md-progress-start: 105;
+      --md-progress-end: 105;
+    }
+  }
+}
+
+// Lengths here are percentages of the circle, because the paths have a `pathLength` of 100 per turn.
+@mixin circular {
+  .md-circular-progress-indicator.md-circular-progress-indicator--expressive {
+    --md-progress-thickness: #{map.get($circular, active-indicator-thickness)};
+    display: inline-block;
+    width: var(--md-progress-size);
+    height: var(--md-progress-size);
+    padding: 0;
+    border-radius: 0;
+    font-size: 0;
+    overflow: visible;
+    vertical-align: middle;
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+    transition: --md-progress-end 500ms $ease;
+
+    &::before {
+      content: none;
+    }
+
+    &.md-circular-progress-indicator--thick {
+      --md-progress-thickness: #{map.get($circular, thick-active-indicator-thickness)};
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .md-circular-progress-indicator__track {
+      @include _path;
+      stroke: map.get($theme, track-color);
+      stroke-dasharray: calc((100 - var(--md-progress-end) - 2 * var(--md-progress-track-inset)) * 1px) 999px;
+      stroke-dashoffset: calc((var(--md-progress-end) + var(--md-progress-track-inset)) * -1px);
+    }
+
+    &.md-circular-progress-indicator--empty .md-circular-progress-indicator__track {
+      stroke-dasharray: none;
+    }
+
+    &.md-circular-progress-indicator--complete .md-circular-progress-indicator__active {
+      stroke-dasharray: none;
+    }
+
+    &.md-circular-progress-indicator--full .md-circular-progress-indicator__track,
+    &.md-circular-progress-indicator--empty .md-circular-progress-indicator__active {
+      display: none;
+    }
+
+    .md-circular-progress-indicator__active {
+      @include _path;
+      stroke: currentColor;
+      stroke-dasharray: max(0px, (var(--md-progress-end) - 2 * var(--md-progress-cap)) * 1px) 999px;
+      stroke-dashoffset: calc((var(--md-progress-cap) + var(--md-progress-phase)) * -1px);
+      transform: rotate(calc(var(--md-progress-phase) * -3.6deg));
+      transform-origin: center;
+      transition: d 500ms $ease;
+    }
+
+    &.md-circular-progress-indicator--wavy .md-circular-progress-indicator__active {
+      animation: md-progress-wave 1s linear infinite;
+    }
+
+    &.md-circular-progress-indicator--indeterminate {
+      // What reduced motion shows.
+      --md-progress-end: 70;
+      animation: md-circular-progress-grow 6s infinite $ease;
+
+      svg {
+        animation: md-circular-progress-turn 2s linear infinite;
+      }
+    }
+  }
+
+  @keyframes md-circular-progress-grow {
+    0%,
+    100% {
+      --md-progress-end: 10;
+    }
+
+    50% {
+      --md-progress-end: 87;
+    }
+  }
+
+  @keyframes md-circular-progress-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

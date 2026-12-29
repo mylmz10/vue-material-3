@@ -112,4 +112,18 @@ describe('visual primitives', () => {
     expect(wrapper.attributes('value')).toBeUndefined();
     expect(wrapper.classes()).toContain('md-circular-progress-indicator--indeterminate');
   });
+
+  it.each([MdLinearProgressIndicator, MdCircularProgressIndicator])('draws a wave that flattens near both ends', async (component) => {
+    const wrapper = mount(component, { props: { value: 50, wavy: true } });
+    const path = () => wrapper.findAll('path').at(-1).attributes('d');
+    const wave = path();
+    expect(wrapper.attributes()).toMatchObject({ role: 'progressbar', 'aria-valuenow': '50' });
+    expect(wrapper.element.style.getPropertyValue('--md-progress-end')).toBe('50');
+    await wrapper.setProps({ value: 100 });
+    expect(path()).not.toBe(wave);
+    await wrapper.setProps({ indeterminate: true });
+    expect(wrapper.attributes('aria-valuenow')).toBeUndefined();
+    await wrapper.setProps({ wavy: false });
+    expect(wrapper.find('svg').exists()).toBe(false);
+  });
 });

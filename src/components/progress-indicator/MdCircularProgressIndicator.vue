@@ -1,5 +1,28 @@
 <template>
+  <div
+    v-if="wavy || thick"
+    class="md-circular-progress-indicator md-circular-progress-indicator--expressive"
+    :class="{
+      'md-circular-progress-indicator--indeterminate': indeterminate,
+      'md-circular-progress-indicator--wavy': wavy,
+      'md-circular-progress-indicator--thick': thick,
+      'md-circular-progress-indicator--empty': !indeterminate && boundedValue === 0,
+      'md-circular-progress-indicator--full': !indeterminate && boundedValue >= 100 - 2 * shape.trackInset,
+      'md-circular-progress-indicator--complete': !indeterminate && boundedValue === 100,
+    }"
+    :style="expressiveStyle"
+    role="progressbar"
+    :aria-valuemin="indeterminate ? undefined : 0"
+    :aria-valuemax="indeterminate ? undefined : 100"
+    :aria-valuenow="indeterminate ? undefined : boundedValue"
+  >
+    <svg :viewBox="`0 0 ${shape.size} ${shape.size}`" aria-hidden="true">
+      <path class="md-circular-progress-indicator__track" :d="trackPath.d" :pathLength="trackPath.length" />
+      <path class="md-circular-progress-indicator__active" :d="path.d" :pathLength="path.length" />
+    </svg>
+  </div>
   <progress
+    v-else
     :value="!indeterminate ? boundedValue : undefined"
     :style="{ '--p': boundedValue }"
     max="100"
@@ -10,21 +33,50 @@
 
 <script setup>
 import { computed } from 'vue';
+import { circularWave, hasWave } from './wavePaths';
 
 const props = defineProps({
   value: { type: [String, Number], default: 0 },
   indeterminate: { type: Boolean },
+  // Draw the active part as a wave that travels around the circle.
+  wavy: { type: Boolean },
+  // 8px in place of 4px.
+  thick: { type: Boolean },
 });
 const boundedValue = computed(() => {
   const value = Number(props.value);
   return Number.isNaN(value) ? 0 : Math.min(100, Math.max(0, value));
 });
+
+const AMPLITUDE = 1.6;
+const WAVELENGTH = 15;
+const GAP = 4;
+
+// Both options draw the M3 Expressive circle with a track. Sizes are px, `cap` and `trackInset` percentages of the circle.
+const shape = computed(() => {
+  const thickness = props.thick ? 8 : 4;
+  const size = props.thick ? 52 : 48;
+  const radius = (size - thickness) / 2 - (props.wavy ? AMPLITUDE : 0);
+  const circumference = 2 * Math.PI * radius;
+  const cap = (thickness / 2 / circumference) * 100;
+  return { size, radius, waves: Math.round(circumference / WAVELENGTH), cap, trackInset: cap + (GAP / circumference) * 100 };
+});
+const trackPath = computed(() => circularWave({ ...shape.value, amplitude: 0 }));
+const path = computed(() => circularWave({ ...shape.value, amplitude: props.wavy && (props.indeterminate || hasWave(boundedValue.value)) ? AMPLITUDE : 0 }));
+const expressiveStyle = computed(() => ({
+  '--md-progress-end': props.indeterminate ? undefined : boundedValue.value,
+  '--md-progress-size': `${shape.value.size}px`,
+  '--md-progress-wavelength': 100 / shape.value.waves,
+  '--md-progress-cap': shape.value.cap,
+  '--md-progress-track-inset': shape.value.trackInset,
+}));
 </script>
 
 <style lang="scss">
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use './wavy';
 
 $theme: tokens.md-comp-circular-progress-indicator-values();
 
@@ -168,6 +220,9 @@ $theme: tokens.md-comp-circular-progress-indicator-values();
     transform: rotate(225deg);
   }
 }
+
+@include wavy.properties;
+@include wavy.circular;
 </style>
 
 <style>

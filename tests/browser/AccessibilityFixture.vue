@@ -144,7 +144,7 @@ const destinations = [
     </section>
     <section id="card" class="mirror"><MdCard type="outlined" interactive :disabled="state.cardDisabled" header-title="Card">Body</MdCard></section>
     <section id="misc" class="mirror" style="position: relative; height: 40px"><MdBadge absolute value="3" /><MdDivider vertical /></section>
-    <section id="progress" class="mirror"><MdLinearProgressIndicator :value="40" /><MdLoadingIndicator /></section>
+    <section id="progress" class="mirror"><MdLinearProgressIndicator :value="40" /><MdLinearProgressIndicator wavy :value="40" /><MdLoadingIndicator /></section>
     <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>
     <section id="search" class="mirror"><MdSearch model-value="Tea" show-avatar supporting-text="Mail" /></section>
     <section id="app-bar" class="mirror"><MdTopAppBar title="Title" navigation-icon="menu" :actions="[{ label: 'More', icon: 'more_vert' }]" /></section>
