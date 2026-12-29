@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="md-fab--extended" :class="`md-fab--extended-${color}`" :disabled="disabled">
+  <button type="button" class="md-fab--extended" :class="[`md-fab--extended-${color}`, size && `md-fab--extended-${size}`]" :disabled="disabled">
     <MdRipple></MdRipple>
     <MdIcon class="md-fab__icon">{{ icon }}</MdIcon>
     <span class="md-fab__label">{{ label }}</span>
@@ -14,6 +14,12 @@ defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
   label: { type: String },
+  // Omit for the original layout.
+  size: {
+    type: /** @type {import('vue').PropType<'small' | 'medium' | 'large'>} */ (String),
+    default: undefined,
+    validator: (value) => ['small', 'medium', 'large'].includes(value),
+  },
   color: {
     type: /** @type {import('vue').PropType<'surface' | 'primary' | 'secondary' | 'tertiary'>} */ (String),
     default: 'surface',
@@ -124,6 +130,51 @@ defineProps({
       --md-ripple-hover-state-layer-color: #{map.get($theme, hovered-state-layer-color)};
       --md-ripple-focus-state-layer-color: #{map.get($theme, focused-state-layer-color)};
       --md-ripple-pressed-state-layer-color: #{map.get($theme, pressed-state-layer-color)};
+    }
+  }
+}
+
+$typescale: tokens.md-sys-typescale-values();
+$size-labels: (
+  'small': 'title-medium',
+  'medium': 'title-large',
+  'large': 'headline-small',
+);
+
+@each $size,
+  $theme
+    in (
+      'small': tokens.md-comp-extended-fab-small-values(theme.dependencies()),
+      'medium': tokens.md-comp-extended-fab-medium-values(theme.dependencies()),
+      'large': tokens.md-comp-extended-fab-large-values(theme.dependencies())
+    )
+{
+  .md-fab--extended-#{$size}.md-fab--extended {
+    $label: map.get($size-labels, $size);
+    $icon-size: map.get($theme, icon-size);
+    gap: map.get($theme, icon-label-space);
+    height: map.get($theme, container-height);
+    padding-block: 0;
+    padding-inline: map.get($theme, leading-space) map.get($theme, trailing-space);
+    border-radius: map.get($theme, container-shape);
+
+    .md-ripple {
+      border-radius: inherit;
+    }
+
+    .md-fab__icon {
+      width: $icon-size;
+      height: $icon-size;
+      font-size: $icon-size;
+      --mdc-icon-size: #{$icon-size};
+    }
+
+    .md-fab__label {
+      font-family: map.get($typescale, '#{$label}-font');
+      font-size: map.get($typescale, '#{$label}-size');
+      font-weight: map.get($typescale, '#{$label}-weight');
+      letter-spacing: map.get($typescale, '#{$label}-tracking');
+      line-height: map.get($typescale, '#{$label}-line-height');
     }
   }
 }

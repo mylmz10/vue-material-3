@@ -55,6 +55,12 @@ describe('fab variants', () => {
     expect(wrapper.text()).toContain('Compose');
   });
 
+  it('sizes the extended fab only when asked', () => {
+    const props = { icon: 'add', label: 'Create' };
+    expect(mount(MdFabExtended, { props }).classes()).toEqual(['md-fab--extended', 'md-fab--extended-surface']);
+    expect(mount(MdFabExtended, { props: { ...props, size: 'large' } }).classes()).toContain('md-fab--extended-large');
+  });
+
   it('renders extended fab label and disabled attribute', () => {
     const wrapper = mount(MdFabExtended, {
       props: {

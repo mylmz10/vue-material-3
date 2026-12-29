@@ -100,7 +100,9 @@ const destinations = [
       <MdIconButton outlined icon="star" aria-label="Outlined" />
       <MdIconButton filled size="medium" shape="square" icon="edit" aria-label="Edit" /><MdIconButton outlined toggle selected width="wide" icon="star" aria-label="Star" />
     </section>
-    <section id="fabs" class="mirror"><MdFab icon="add" aria-label="Add" /><MdFabExtended icon="add" label="Create" /><MdBrandedFab icon="add" label="Branded" /></section>
+    <section id="fabs" class="mirror">
+      <MdFab icon="add" aria-label="Add" /><MdFabExtended icon="add" label="Create" /><MdFabExtended icon="add" label="Medium" size="medium" /><MdBrandedFab icon="add" label="Branded" />
+    </section>
     <section id="fab-menu" class="mirror" style="text-align: end">
       <MdFabMenu
         label="New"
