@@ -62,6 +62,20 @@ describe('MdTopAppBar', () => {
     expect(wrapper.get('.md-top-app-bar__row .md-top-app-bar__subtitle').text()).toBe('24 books');
     wrapper.unmount();
   });
+  it('keeps its space in the layout only inside the scroll container that collapses it', async () => {
+    const target = document.createElement('div');
+    const props = { variant: 'medium-flexible', scrollBehavior: 'collapse', scrollTarget: target };
+    target.scrollTop = 30;
+    const outside = mount(MdTopAppBar, { props });
+    const inside = mount(MdTopAppBar, { props, attachTo: target });
+    await inside.vm.$nextTick();
+    expect(outside.attributes('style')).toBe('--md-top-app-bar-height: 82px;');
+    expect(outside.classes()).not.toContain('md-top-app-bar--collapsible');
+    expect(inside.attributes('style')).toBe('--md-top-app-bar-height: 82px; --md-top-app-bar-kept-space: 30px;');
+    expect(inside.classes()).toContain('md-top-app-bar--collapsible');
+    outside.unmount();
+    inside.unmount();
+  });
   it('centers any variant but the search bar, which keeps its title as a hidden heading', async () => {
     const wrapper = mount(MdTopAppBar, { props: { title: 'Mail', variant: 'medium-flexible', centered: true }, slots: { search: '<input aria-label="Search mail" />' } });
     expect(wrapper.classes()).toContain('md-top-app-bar--center-aligned');

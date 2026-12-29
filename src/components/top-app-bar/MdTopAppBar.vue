@@ -1,5 +1,6 @@
 <template>
   <header
+    ref="bar"
     class="md-top-app-bar"
     :class="[
       `md-top-app-bar--${variant}`,
@@ -7,6 +8,7 @@
         'md-top-app-bar--center-aligned': centered && variant !== 'search',
         'md-top-app-bar--scrolled': scrollTop > 0,
         'md-top-app-bar--collapsed': collapsed,
+        'md-top-app-bar--collapsible': keepsSpace,
       },
     ]"
     :style="barStyle"
@@ -89,7 +91,10 @@ const props = defineProps({
   scrollTarget: { type: [String, Object], default: undefined },
 });
 defineEmits(['navigation', 'action']);
+const bar = ref(null);
 const scrollTop = ref(0);
+// Whether the bar scrolls with the content that it reacts to.
+const insideTarget = ref(false);
 let target;
 const slots = useSlots();
 const hasSubtitle = computed(() => !!(props.subtitle || slots.subtitle));
@@ -98,8 +103,12 @@ const expandedVariant = computed(() => fullHeight.value > COLLAPSED_HEIGHT);
 const collapseDistance = computed(() => fullHeight.value - COLLAPSED_HEIGHT);
 const collapsed = computed(() => expandedVariant.value && props.scrollBehavior === 'collapse' && scrollTop.value >= collapseDistance.value);
 const expanded = computed(() => expandedVariant.value && !collapsed.value);
+const shrunkBy = computed(() => (props.scrollBehavior === 'collapse' ? Math.min(scrollTop.value, collapseDistance.value) : 0));
+// The space that a shrinking bar gives up stays in the layout. Otherwise the content moves and the browser corrects the scroll position, which changes the bar again.
+const keepsSpace = computed(() => insideTarget.value && expandedVariant.value && props.scrollBehavior === 'collapse');
 const barStyle = computed(() => ({
-  '--md-top-app-bar-height': `${fullHeight.value - (props.scrollBehavior === 'collapse' ? Math.min(scrollTop.value, collapseDistance.value) : 0)}px`,
+  '--md-top-app-bar-height': `${fullHeight.value - shrunkBy.value}px`,
+  '--md-top-app-bar-kept-space': keepsSpace.value ? `${shrunkBy.value}px` : undefined,
 }));
 const updateScroll = () => {
   scrollTop.value = Math.max(0, target === window ? window.scrollY : target?.scrollTop || 0);
@@ -107,6 +116,7 @@ const updateScroll = () => {
 const bindScroll = () => {
   target?.removeEventListener('scroll', updateScroll);
   target = typeof props.scrollTarget === 'string' ? document.querySelector(props.scrollTarget) : props.scrollTarget || window;
+  insideTarget.value = target === window || !!target?.contains?.(bar.value);
   target?.addEventListener('scroll', updateScroll, { passive: true });
   updateScroll();
 };
@@ -146,6 +156,12 @@ $typescale: tokens.md-sys-typescale-values();
   color: #{theme.value('on-surface')};
   display: flex;
   flex-direction: column;
+  &--collapsible {
+    // As an inline box, so that its margin does not collapse with the one of the content.
+    display: inline-flex;
+    vertical-align: top;
+    margin-block-end: var(--md-top-app-bar-kept-space);
+  }
   &--scrolled {
     background: #{theme.value('surface-container')};
   }

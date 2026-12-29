@@ -156,6 +156,10 @@ const destinations = [
         ><template #search><MdSearch aria-label="Search mail" /></template
       ></MdTopAppBar>
     </section>
+    <section id="app-bar-collapse" tabindex="-1" style="height: 300px; overflow: auto">
+      <MdTopAppBar variant="large-flexible" title="Lisbon" subtitle="May" scroll-behavior="collapse" scroll-target="#app-bar-collapse" />
+      <p style="height: 900px; margin: 16px">Content</p>
+    </section>
     <section id="select" class="mirror">
       <MdOutlinedSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdOutlinedSelect>
       <MdFilledSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdFilledSelect>

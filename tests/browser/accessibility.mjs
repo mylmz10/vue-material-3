@@ -319,6 +319,25 @@ try {
     await frame();
   });
 
+  await check('a collapsing app bar shrinks with the scroll position and never moves it', async () => {
+    const result = await ev(`(async () => {
+      const panel = document.querySelector('#app-bar-collapse'), bar = panel.querySelector('header'), content = panel.querySelector('p');
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const wrong = [];
+      for (const top of [0, 10, 40, 87, 100, 300, 60, 0]) {
+        panel.scrollTop = top;
+        for (let i = 0; i < 6; i++) {
+          await frame();
+          const gap = content.getBoundingClientRect().top - panel.getBoundingClientRect().top + top;
+          const state = [panel.scrollTop, bar.offsetHeight, Math.round(gap)].join();
+          if (i && state !== [top, 152 - Math.min(top, 88), 168].join()) wrong.push(top + ': ' + state);
+        }
+      }
+      return wrong;
+    })()`);
+    assert.deepEqual(result, []);
+  });
+
   await check('high contrast keeps selection and boundaries visible', async () => {
     await command('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
     await frame();
