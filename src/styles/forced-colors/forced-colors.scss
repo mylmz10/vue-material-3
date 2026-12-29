@@ -213,8 +213,13 @@
     }
 
     .md-slider__label {
-      background: Highlight;
-      color: HighlightText;
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
+
+    &.md-slider--sized .md-slider__track--inactive::after,
+    &.md-slider--sized .md-slider__tick {
+      background: Canvas !important;
     }
 
     @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {

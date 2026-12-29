@@ -1,0 +1,155 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$theme: tokens.md-comp-slider-values(theme.dependencies());
+$sizes: (
+  'xsmall': tokens.md-comp-slider-xsmall-values(),
+  'small': tokens.md-comp-slider-small-values(),
+  'medium': tokens.md-comp-slider-medium-values(),
+  'large': tokens.md-comp-slider-large-values(),
+  'xlarge': tokens.md-comp-slider-xlarge-values(),
+);
+$inner-corner: 2px;
+$stop-size: map.get($theme, stop-indicator-size);
+$stop-space: map.get($theme, stop-indicator-trailing-space);
+
+@mixin _stop {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - #{$stop-size} / 2);
+  inline-size: $stop-size;
+  block-size: $stop-size;
+  border-radius: 50%;
+  background: map.get($theme, stop-indicator-color);
+}
+
+// The M3 Expressive slider: a bar as handle, with a gap on both sides, between tracks of five heights.
+@mixin styles {
+  .md-slider.md-slider--sized {
+    --md-slider-thumb-size: #{map.get($theme, handle-width)};
+    --md-slider-label-height: 44px;
+    // From the center of the handle to the track beside it.
+    --md-slider-gap: calc(var(--md-slider-thumb-size) / 2 + #{map.get($theme, active-handle-leading-space)});
+    // The tracks reach the outer edge of a handle that sits at the end.
+    --md-slider-edge: calc(var(--md-slider-thumb-size) / -2);
+
+    &.md-slider--labeled {
+      --md-slider-top-offset: calc(var(--md-slider-label-height) + #{map.get($theme, value-indicator-active-bottom-space)});
+    }
+
+    .md-slider__label {
+      padding: 0 16px;
+      background: map.get($theme, value-indicator-container-color);
+      color: map.get($theme, value-indicator-label-label-text-color);
+      font: map.get($theme, value-indicator-label-label-text-type);
+      letter-spacing: map.get($theme, value-indicator-label-label-text-tracking);
+
+      &::before {
+        content: none;
+      }
+    }
+
+    .md-slider__track {
+      overflow: hidden;
+      border-radius: $inner-corner;
+    }
+
+    .md-slider__track--active {
+      inset-inline: var(--md-slider-edge) calc(100% - var(--slider-end-percent) + var(--md-slider-gap));
+      border-start-start-radius: var(--md-slider-track-corner);
+      border-end-start-radius: var(--md-slider-track-corner);
+    }
+
+    .md-slider__track--inactive {
+      inset-inline: calc(var(--slider-end-percent) + var(--md-slider-gap)) var(--md-slider-edge);
+      border-start-end-radius: var(--md-slider-track-corner);
+      border-end-end-radius: var(--md-slider-track-corner);
+    }
+
+    &.md-slider--range .md-slider__track--active {
+      inset-inline-start: calc(var(--slider-start-percent) + var(--md-slider-gap));
+      border-radius: $inner-corner;
+    }
+
+    .md-slider__track--before {
+      inset-inline: var(--md-slider-edge) calc(100% - var(--slider-start-percent) + var(--md-slider-gap));
+      border-radius: $inner-corner;
+      border-start-start-radius: var(--md-slider-track-corner);
+      border-end-start-radius: var(--md-slider-track-corner);
+    }
+
+    // Marks the ends of the range. Ticks do that themselves.
+    &:not(.md-slider--ticks) .md-slider__track--inactive::after {
+      @include _stop;
+      inset-inline-end: $stop-space;
+    }
+
+    &:not(.md-slider--ticks) .md-slider__track--before::after {
+      inset-inline: $stop-space auto;
+    }
+
+    .md-slider__tick-container {
+      block-size: $stop-size;
+    }
+
+    .md-slider__tick {
+      // The outer ticks stay inside the rounded corners.
+      inset-inline-start: clamp(#{$stop-space}, var(--md-slider-tick-percent), 100% - #{$stop-space});
+      inset-block-start: 0;
+      inline-size: $stop-size;
+      block-size: $stop-size;
+      background-color: map.get($theme, stop-indicator-color);
+      opacity: 1;
+      outline: none;
+      transform: translateX(var(--md-slider-center-shift));
+    }
+
+    .md-slider__tick--active {
+      background-color: map.get($theme, stop-indicator-color-selected);
+    }
+
+    .md-slider__input {
+      @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+        &#{$thumb} {
+          block-size: var(--md-slider-state-layer-size);
+          transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        &:hover#{$thumb},
+        &:focus-visible#{$thumb},
+        &:active#{$thumb} {
+          box-shadow: none;
+        }
+
+        &:active#{$thumb} {
+          transform: scaleX(calc(#{map.get($theme, pressed-handle-width)} / #{map.get($theme, handle-width)}));
+        }
+      }
+
+      &::-webkit-slider-thumb {
+        margin-top: calc((var(--md-slider-track-height) - var(--md-slider-state-layer-size)) / 2);
+      }
+    }
+
+    &.md-slider--disabled {
+      .md-slider__track--inactive::after,
+      .md-slider__tick {
+        background-color: map.get($theme, disabled-stop-indicator-color);
+      }
+
+      .md-slider__tick--active {
+        background-color: map.get($theme, disabled-stop-indicator-color-selected);
+      }
+    }
+  }
+
+  @each $size, $values in $sizes {
+    .md-slider.md-slider--#{$size} {
+      --md-slider-track-height: #{map.get($values, active-track-height)};
+      --md-slider-track-corner: #{map.get($values, active-track-shape-leading)};
+      // The handle is the tallest part here, as the state layer is without a size.
+      --md-slider-state-layer-size: #{map.get($values, active-handle-height)};
+    }
+  }
+}

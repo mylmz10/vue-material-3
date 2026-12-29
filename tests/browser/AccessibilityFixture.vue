@@ -125,6 +125,7 @@ const destinations = [
       <MdScrollField v-model="state.minutes" loop :digits="2" aria-label="Minutes" /><MdScrollField v-model="state.unit" size="large" :items="['Low', 'Medium', 'High']" aria-label="Level" />
     </section>
     <section id="slider"><MdSlider v-model="state.slider" labeled :step="10" aria-label="Volume" /></section>
+    <section id="slider-sized" class="mirror"><MdSlider v-model="state.slider" size="medium" aria-label="Sized volume" /></section>
     <section id="range"><MdSlider range v-model="state.range" aria-label="Price" /></section>
     <section id="chips" class="mirror">
       <MdFilterChip selected label="Selected" /><MdChipSet><MdFilterChip label="Other" /><MdInputChip label="Input" removable /></MdChipSet>

@@ -36,6 +36,7 @@ const ranges: ButtonGroupItem[] = [
 ];
 h(MdFilledButton, { label: 'Bold', size: 'large', shape: 'square', toggle: true, selected: true, 'onUpdate:selected': (selected: boolean) => selected });
 h(MdIconButton, { icon: 'edit', size: 'large', shape: 'square', width: 'wide' });
+h(MdSlider, { size: 'medium', modelValue: 40 });
 h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });
 h(MdButtonGroup, { items: ranges, modelValue: 'day', variant: 'connected' });
 h(MdFabMenu, { label: 'Create', items: [{ label: 'Photo', icon: 'photo' }] });

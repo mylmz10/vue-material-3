@@ -9,6 +9,7 @@ export default {
     labeled: { control: 'boolean' },
     max: { control: 'number' },
     min: { control: 'number' },
+    size: { control: 'select', options: [undefined, 'xsmall', 'small', 'medium', 'large', 'xlarge'] },
     step: { control: 'number' },
     ticks: { control: 'boolean' },
   },
@@ -26,7 +27,7 @@ const SingleTemplate = (args) => ({
           return;
         }
         singleValue.value = nextValue;
-      },
+      }
     );
 
     return { args, singleValue };
@@ -52,7 +53,7 @@ const RangeTemplate = (args) => ({
           return;
         }
         valueStart.value = nextValue;
-      },
+      }
     );
 
     watch(
@@ -62,7 +63,7 @@ const RangeTemplate = (args) => ({
           return;
         }
         valueEnd.value = nextValue;
-      },
+      }
     );
 
     return { args, valueEnd, valueStart };
@@ -128,4 +129,11 @@ RangeLabeledTicks.args = {
   ticks: true,
   labeled: true,
   disabled: false,
+};
+
+export const Sized = SingleTemplate.bind({});
+Sized.args = {
+  ariaLabel: 'Volume',
+  modelValue: 40,
+  size: 'medium',
 };

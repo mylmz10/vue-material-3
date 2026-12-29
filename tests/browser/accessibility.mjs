@@ -76,6 +76,7 @@ try {
         'selection',
         'scroll-field',
         'slider',
+        'slider-sized',
         'range',
         'chips',
         'tabs',
@@ -173,6 +174,22 @@ try {
   await check('toolbars color and space buttons inside tooltips', async () => {
     const button = '#toolbar .md-toolbar--floating .md-tooltip .md-icon-button';
     assert.deepEqual(await ev(`(() => { const s = getComputedStyle(document.querySelector('${button}')); return [s.marginLeft, s.backgroundColor !== 'rgba(0, 0, 0, 0)']; })()`), ['0px', true]);
+  });
+
+  await check('sized sliders leave the same gap on both sides of the handle', async () => {
+    for (const dir of ['ltr', 'rtl']) {
+      await ev(`document.documentElement.dir = '${dir}'`);
+      const gaps = await ev(`(() => {
+        const box = (part) => document.querySelector('#slider-sized ' + part).getBoundingClientRect();
+        const input = box('input'), active = box('.md-slider__track--active'), rest = box('.md-slider__track--inactive');
+        const value = document.querySelector('#slider-sized input').value / 100;
+        // The browser places the 4px thumb inside the input.
+        const center = 2 + (input.width - 4) * value;
+        const rtl = document.documentElement.dir === 'rtl';
+        return rtl ? [active.left - input.right + center, input.right - center - rest.right] : [input.left + center - active.right, rest.left - input.left - center];
+      })()`);
+      for (const gap of gaps) assert.ok(Math.abs(gap - 8) < 0.5, `${dir}: ${gaps}`);
+    }
   });
 
   await check('scroll fields take the value that comes to rest in the center', async () => {

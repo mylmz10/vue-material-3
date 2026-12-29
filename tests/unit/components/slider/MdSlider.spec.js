@@ -135,4 +135,24 @@ describe('MdSlider', () => {
 
     expect(wrapper.find('.md-slider__label--end').classes()).toContain('md-slider__label--visible');
   });
+
+  it('keeps the round handle without a size', () => {
+    const wrapper = mount(MdSlider, { props: { modelValue: 40 } });
+    expect(wrapper.classes()).not.toContain('md-slider--sized');
+    expect(wrapper.get('.md-slider__track--active').attributes('style')).toContain('width: 40%');
+  });
+
+  it('splits the track around the handles of a sized slider', () => {
+    const wrapper = mount(MdSlider, { props: { size: 'large', range: true, valueStart: 20, valueEnd: 60 } });
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['md-slider--sized', 'md-slider--large']));
+    expect(wrapper.findAll('.md-slider__track--inactive')).toHaveLength(2);
+    expect(wrapper.get('.md-slider__track--active').attributes('style')).toBeUndefined();
+  });
+
+  it('draws no tick in the gap around the handle of a sized slider', async () => {
+    const wrapper = mount(MdSlider, { props: { size: 'small', ticks: true, step: 25, modelValue: 50 } });
+    expect(wrapper.findAll('.md-slider__tick')).toHaveLength(4);
+    await wrapper.setProps({ size: undefined });
+    expect(wrapper.findAll('.md-slider__tick')).toHaveLength(5);
+  });
 });

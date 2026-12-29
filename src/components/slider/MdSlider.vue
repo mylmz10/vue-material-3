@@ -6,6 +6,9 @@
       'md-slider--disabled': disabled,
       'md-slider--labeled': labeled,
       'md-slider--range': range,
+      'md-slider--ticks': tickValues.length > 0,
+      'md-slider--sized': size,
+      [`md-slider--${size}`]: size,
     }"
     :style="sliderStyle"
     @mouseenter="hovered = true"
@@ -24,14 +27,15 @@
 
     <div class="md-slider__track-container">
       <div class="md-slider__track md-slider__track--inactive"></div>
-      <div class="md-slider__track md-slider__track--active" :style="activeTrackStyle"></div>
+      <div v-if="size && range" class="md-slider__track md-slider__track--inactive md-slider__track--before"></div>
+      <div class="md-slider__track md-slider__track--active" :style="size ? undefined : activeTrackStyle"></div>
       <div v-if="hasTicks && tickValues.length > 0" class="md-slider__tick-container">
         <div
           v-for="tick in tickValues"
           :key="`tick-${tick}`"
           class="md-slider__tick"
           :class="{ 'md-slider__tick--active': isTickActive(tick) }"
-          :style="{ insetInlineStart: `${toPercent(tick)}%` }"
+          :style="size ? { '--md-slider-tick-percent': `${toPercent(tick)}%` } : { insetInlineStart: `${toPercent(tick)}%` }"
         ></div>
       </div>
     </div>
@@ -99,6 +103,12 @@ const props = defineProps({
   nameStart: { type: String, default: '' },
   range: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  // Draws the bar-shaped handle of M3 Expressive between tracks of this height. Without it the handle stays round.
+  size: {
+    type: /** @type {import('vue').PropType<'xsmall' | 'small' | 'medium' | 'large' | 'xlarge'>} */ (String),
+    default: undefined,
+    validator: (value) => ['xsmall', 'small', 'medium', 'large', 'xlarge'].includes(value),
+  },
   step: { type: Number, default: 1 },
   ticks: { type: Boolean, default: false },
   value: { type: Number, default: undefined },
@@ -306,7 +316,9 @@ const tickValues = computed(() => {
     return [];
   }
 
-  return Array.from({ length: count }, (_, index) => Number((min + index * stepValue).toFixed(stepPrecision.value)));
+  const values = Array.from({ length: count }, (_, index) => Number((min + index * stepValue).toFixed(stepPrecision.value)));
+  // The bar-shaped handle has a gap around it, where a tick would float.
+  return props.size ? values.filter((value) => value !== endValue.value && !(props.range && value === startValue.value)) : values;
 });
 
 const isTickActive = (value) => {
@@ -532,11 +544,12 @@ defineExpose({
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../../styles/focus/focus-ring' as focus;
+@use './slider-sizes' as sizes;
 
 $theme: tokens.md-comp-slider-values(theme.dependencies());
 
 .md-slider {
-  // The current tokens describe the bar-shaped handle of M3 Expressive. This slider still draws the round one.
+  // The current tokens describe the bar-shaped handle of M3 Expressive, which `size` turns on. This is the round one.
   --md-slider-track-height: 4px;
   --md-slider-thumb-size: 20px;
   --md-slider-state-layer-size: #{map.get($theme, state-layer-size)};
@@ -798,4 +811,6 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     }
   }
 }
+
+@include sizes.styles;
 </style>
