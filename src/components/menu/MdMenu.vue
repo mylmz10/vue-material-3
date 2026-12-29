@@ -1,5 +1,5 @@
 <template>
-  <div ref="menuEl" class="md-menu" :class="{ 'md-menu--open': isOpen, 'md-menu--nested': nested }">
+  <div ref="menuEl" class="md-menu" :class="[{ 'md-menu--open': isOpen, 'md-menu--nested': nested }, menuVariant === 'expressive' && ['md-menu--expressive', `md-menu--${menuColor}`]]">
     <div v-if="hasActivator" ref="activatorEl" class="md-menu__activator">
       <slot name="activator" :onClick="onActivatorClick" :onKeydown="onActivatorKeydown" :open="open" :close="close" :toggle="toggle" :ariaExpanded="`${isOpen}`" :ariaHaspopup="'menu'" />
     </div>
@@ -67,6 +67,18 @@ const props = defineProps({
     default: 'bottom',
     validator: (value) => ['bottom', 'top'].includes(value),
   },
+  // Submenus take the variant and color of the menu around them. The defaults are `baseline` and `standard`.
+  variant: {
+    type: /** @type {import('vue').PropType<'baseline' | 'expressive'>} */ (String),
+    default: undefined,
+    validator: (value) => ['baseline', 'expressive'].includes(value),
+  },
+  // For the expressive variant.
+  color: {
+    type: /** @type {import('vue').PropType<'standard' | 'vibrant'>} */ (String),
+    default: undefined,
+    validator: (value) => ['standard', 'vibrant'].includes(value),
+  },
 });
 
 const slots = useSlots();
@@ -84,6 +96,9 @@ const mdSubMenuContextKey = 'mdSubMenuContext';
 const dialogOpen = inject('mdDialogOpen', null);
 const parentMenuContext = inject(mdMenuContextKey, null);
 const parentSubMenuContext = inject(mdSubMenuContextKey, null);
+const outerMenu = props.nested ? parentMenuContext : null;
+const menuVariant = computed(() => props.variant ?? outerMenu?.variant.value ?? 'baseline');
+const menuColor = computed(() => props.color ?? outerMenu?.color.value ?? 'standard');
 const hasActivator = computed(() => !!slots.activator);
 const emit = defineEmits(['update:modelValue', 'open', 'close', 'select']);
 
@@ -458,6 +473,8 @@ const handleOutsideClick = (event) => {
 };
 
 provide(mdMenuContextKey, {
+  variant: menuVariant,
+  color: menuColor,
   onItemSelect(payload) {
     emit('select', payload);
     parentMenuContext?.onDescendantItemSelect?.(payload);
@@ -514,6 +531,7 @@ defineExpose({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use './menu-expressive' as expressive;
 
 $theme: tokens.md-comp-menu-values();
 
@@ -598,4 +616,6 @@ $theme: tokens.md-comp-menu-values();
     }
   }
 }
+
+@include expressive.styles;
 </style>

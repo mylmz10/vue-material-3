@@ -36,7 +36,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [Icon](/components/icon)                           | `MdIcon`                                                                                        |
 | [List](/components/list)                           | `MdList`, `MdListItem`, `MdListDivider`                                                         |
 | [Loading Indicator](/components/loading-indicator) | `MdLoadingIndicator`                                                                            |
-| [Menu](/components/menu)                           | `MdMenu`, `MdMenuItem`, `MdSubMenu`                                                             |
+| [Menu](/components/menu)                           | `MdMenu`, `MdMenuGroup`, `MdMenuItem`, `MdSubMenu`                                              |
 | [Navigation Rail](/components/navigation-rail)     | `MdNavigationRail`                                                                              |
 | [Navigation](/components/navigation)               | `MdNavigationBar`, `MdNavigationDrawer`, `MdNavigationTab`                                      |
 | [Progress](/components/progress)                   | `MdLinearProgressIndicator`, `MdCircularProgressIndicator`                                      |

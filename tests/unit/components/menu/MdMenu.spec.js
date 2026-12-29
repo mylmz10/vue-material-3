@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import MdMenu from '@/components/menu/MdMenu.vue';
+import MdMenuGroup from '@/components/menu/MdMenuGroup.vue';
 import MdMenuItem from '@/components/menu/MdMenuItem.vue';
 import MdSubMenu from '@/components/menu/MdSubMenu.vue';
 
@@ -30,6 +31,23 @@ describe('MdMenu', () => {
       },
     ]);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
+  });
+
+  it('passes the expressive look on to submenus and names its groups', async () => {
+    const wrapper = mount(MdMenu, {
+      props: { modelValue: true },
+      slots: { default: '<MdMenuGroup label="Sort by"><MdMenuItem label="Name" /></MdMenuGroup><MdMenuGroup><MdSubMenu label="Share"><MdMenuItem label="Email" /></MdSubMenu></MdMenuGroup>' },
+      global: { components: { MdMenuGroup, MdMenuItem, MdSubMenu } },
+    });
+    const nested = wrapper.get('.md-menu--nested');
+    expect(wrapper.html()).not.toContain('md-menu--expressive');
+    await wrapper.setProps({ variant: 'expressive' });
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['md-menu--expressive', 'md-menu--standard']));
+    await wrapper.setProps({ color: 'vibrant' });
+    expect(nested.classes()).toEqual(expect.arrayContaining(['md-menu--expressive', 'md-menu--vibrant']));
+    const [named, unnamed] = wrapper.findAll('[role="group"]');
+    expect(wrapper.get(`[id="${named.attributes('aria-labelledby')}"]`).text()).toBe('Sort by');
+    expect(unnamed.attributes('aria-labelledby')).toBeUndefined();
   });
 
   it('does not interact with disabled menu items', async () => {

@@ -9,6 +9,8 @@ import {
   MdFilledButton,
   MdIconButton,
   MdLinearProgressIndicator,
+  MdMenu,
+  MdMenuGroup,
   MdNavigationBar,
   MdNavigationRail,
   MdScrollField,
@@ -41,6 +43,7 @@ const ranges: ButtonGroupItem[] = [
 h(MdFilledButton, { label: 'Bold', size: 'large', shape: 'square', toggle: true, selected: true, 'onUpdate:selected': (selected: boolean) => selected });
 h(MdIconButton, { icon: 'edit', size: 'large', shape: 'square', width: 'wide' });
 h(MdFabExtended, { icon: 'edit', label: 'Compose', size: 'large' });
+h(MdMenu, { variant: 'expressive', color: 'vibrant' }, () => h(MdMenuGroup, { label: 'Sort by' }));
 h(MdSlider, { size: 'medium', modelValue: 40 });
 h(MdLinearProgressIndicator, { wavy: true, thick: true, value: 40 });
 h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });
