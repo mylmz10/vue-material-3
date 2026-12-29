@@ -137,6 +137,9 @@ const destinations = [
       <MdTabs><MdSecondaryTab label="One" icon="star" /><MdSecondaryTab label="Second tab" /></MdTabs>
     </section>
     <section id="bar" class="mirror"><MdNavigationBar v-model="state.bar" :items="destinations" /></section>
+    <section id="bar-expressive" class="mirror">
+      <MdNavigationBar v-for="layout in ['vertical', 'horizontal']" :key="layout" v-model="state.bar" variant="expressive" :item-layout="layout" :items="destinations" :aria-label="layout" />
+    </section>
     <section id="rail" class="mirror"><MdNavigationRail v-model="state.rail" :items="destinations" /></section>
     <section id="segmented" class="mirror">
       <MdSegmentedButtonSet v-model="state.segment" :items="[{ label: 'Day' }, { label: 'Whole week' }]" />

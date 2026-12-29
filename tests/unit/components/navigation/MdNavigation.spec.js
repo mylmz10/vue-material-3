@@ -21,6 +21,18 @@ describe('navigation components', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[1]]);
   });
 
+  it('uses the expressive layout only when asked', async () => {
+    const items = [{ label: 'Flights' }, { label: 'Trips' }, { label: 'Explore' }, { label: 'Saved' }];
+    const wrapper = mount(MdNavigationBar, { props: { items, itemLayout: 'horizontal' } });
+    expect(wrapper.classes()).toEqual(['md-navigation-bar']);
+    expect(wrapper.attributes('style')).toBeUndefined();
+    await wrapper.setProps({ variant: 'expressive' });
+    expect(wrapper.classes()).toEqual(['md-navigation-bar', 'md-navigation-bar--expressive', 'md-navigation-bar--horizontal']);
+    expect(wrapper.attributes('style')).toContain('17.5%');
+    await wrapper.setProps({ itemLayout: undefined, items: [] });
+    expect(wrapper.classes()).toContain('md-navigation-bar--auto');
+  });
+
   it('renders selected navigation tab state', () => {
     const wrapper = mount(MdNavigationTab, {
       props: {

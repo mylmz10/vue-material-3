@@ -27,6 +27,7 @@ const destinations: NavigationItem[] = [
 const range: DateRange = { start: '2026-10-05', end: null };
 
 h(MdNavigationBar, { items: destinations, modelValue: 'home' });
+h(MdNavigationBar, { items: destinations, variant: 'expressive', itemLayout: 'horizontal' });
 h(MdNavigationRail, { items: destinations, modelValue: 0, variant: 'expressive' });
 h(MdDatePicker, { modelValue: range, selectionMode: 'range', labels: { selectDates: 'Tarih seçin' }, isDateDisabled: (isoDate) => isoDate.endsWith('-01') });
 h(MdTimePicker, { labels: { hour: 'Saat' }, entryMode: 'input' });

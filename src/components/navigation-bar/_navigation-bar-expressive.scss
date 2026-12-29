@@ -1,0 +1,116 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$bar: tokens.md-comp-nav-bar-values(theme.dependencies());
+$vertical: tokens.md-comp-nav-bar-item-vertical-values();
+$horizontal: tokens.md-comp-nav-bar-item-horizontal-values();
+$icon-size: map.get($bar, item-icon-size);
+
+// Places the icon and the label side by side inside the active indicator.
+@mixin _horizontal {
+  .md-navigation-tab {
+    $padding: map.get($horizontal, active-indicator-leading-space);
+    display: grid;
+    // Items are equally wide, but a long label may use the room that is left.
+    flex: 0 1 auto;
+    width: auto;
+    min-width: var(--_md-navigation-bar-item-width);
+    grid-template: #{map.get($horizontal, active-indicator-height)} / auto minmax(0, auto);
+    place-content: center;
+    align-items: center;
+    column-gap: map.get($horizontal, active-indicator-icon-label-space);
+    padding: 0 $padding;
+
+    .md-navigation-tab__content {
+      display: contents;
+    }
+
+    .md-ripple,
+    .md-navigation-tab__active-indicator {
+      grid-area: 1 / 1 / 2 / 3;
+      inset: 0 (-$padding);
+      width: auto;
+      height: auto;
+    }
+
+    &.md-navigation-tab--selected .md-navigation-tab__active-indicator {
+      width: auto;
+    }
+
+    .md-navigation-tab__icon {
+      grid-area: 1 / 1;
+    }
+
+    .md-navigation-tab__badge {
+      // An automatic end line would mean the edge of the item.
+      grid-area: 1 / 1 / 2 / 2;
+      inset-block-start: calc((#{map.get($horizontal, active-indicator-height)} - #{$icon-size}) / 2 + 2px);
+      inset-inline-end: 2px;
+    }
+
+    .md-navigation-tab__label {
+      grid-area: 1 / 2;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+@mixin styles {
+  .md-navigation-bar--expressive {
+    justify-content: center;
+    height: map.get($bar, container-height);
+
+    .md-navigation-tab {
+      $width: map.get($vertical, active-indicator-width);
+      $height: map.get($vertical, active-indicator-height);
+      padding: map.get($vertical, container-between-space) 0;
+      --md-navigation-tab-active-label-color: #{map.get($bar, item-active-label-text-color)};
+      --md-ripple-hover-state-layer-color: #{map.get($bar, item-active-hovered-state-layer-color)};
+      --md-ripple-focus-state-layer-color: #{map.get($bar, item-active-focused-state-layer-color)};
+      --md-ripple-pressed-state-layer-color: #{map.get($bar, item-active-pressed-state-layer-color)};
+
+      // The state layer covers the active indicator instead of the whole item.
+      .md-ripple {
+        z-index: 1;
+        inset: map.get($vertical, container-between-space) auto auto calc(50% - #{$width} / 2);
+        width: $width;
+        height: $height;
+        border-radius: map.get($bar, item-active-indicator-shape);
+      }
+
+      .md-navigation-tab__content {
+        width: $width;
+        height: $height;
+        margin-bottom: map.get($vertical, active-indicator-icon-label-space);
+      }
+
+      &.md-navigation-tab--selected .md-navigation-tab__active-indicator {
+        width: $width;
+      }
+
+      .md-navigation-tab__badge {
+        inset-block-start: calc((#{$height} - #{$icon-size}) / 2 + 2px);
+        inset-inline-end: calc((#{$width} - #{$icon-size}) / 2 + 2px);
+      }
+    }
+  }
+
+  .md-navigation-bar--horizontal {
+    @include _horizontal;
+  }
+
+  .md-navigation-bar--auto {
+    container-type: inline-size;
+  }
+
+  @container (inline-size >= 600px) {
+    .md-navigation-bar--auto {
+      @include _horizontal;
+    }
+  }
+}
