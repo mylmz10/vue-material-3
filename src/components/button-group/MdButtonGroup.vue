@@ -83,7 +83,19 @@ $connected: (
   'large': tokens.md-comp-button-group-connected-large-values(theme.dependencies()),
   'xlarge': tokens.md-comp-button-group-connected-xlarge-values(theme.dependencies()),
 );
-$enabled: ':not(:disabled):not(.md-button--soft-disabled)';
+$button: ':is(.md-button.md-button--sized, .md-icon-button.md-icon-button--sized)';
+$enabled: ':not(:disabled, .md-button--soft-disabled, .md-icon-button--disabled, .md-icon-button--soft-disabled)';
+
+// Icon buttons have a fixed width, other buttons fit their label.
+@mixin scale-width($factor) {
+  &.md-button {
+    width: calc-size(auto, size * #{$factor});
+  }
+
+  &.md-icon-button {
+    width: calc(var(--md-icon-button-width) * #{$factor});
+  }
+}
 
 .md-button-group {
   display: inline-flex;
@@ -94,6 +106,11 @@ $enabled: ':not(:disabled):not(.md-button--soft-disabled)';
   // A focus ring must not be covered by the next button.
   > :focus-visible {
     z-index: 1;
+  }
+
+  // The group sets the space between its buttons.
+  > .md-icon-button.md-icon-button--sized {
+    margin: 0;
   }
 }
 
@@ -113,24 +130,27 @@ $enabled: ':not(:disabled):not(.md-button--soft-disabled)';
     .md-button-group--standard {
       interpolate-size: allow-keywords;
 
-      > .md-button.md-button--sized {
+      > #{$button} {
         $spring: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
         transition: border-radius $spring, width $spring;
 
         &#{$enabled}:active {
-          width: calc-size(auto, size * 1.15);
+          @include scale-width(1.15);
         }
 
-        &:has(+ .md-button#{$enabled}:active),
-        &#{$enabled}:active + .md-button {
-          width: calc-size(auto, size * 0.925);
+        &:has(+ #{$button}#{$enabled}:active) {
+          @include scale-width(0.925);
         }
+      }
+
+      > #{$button}#{$enabled}:active + #{$button} {
+        @include scale-width(0.925);
       }
     }
   }
 }
 
-.md-button-group--connected > .md-button.md-button--sized {
+.md-button-group--connected > #{$button} {
   --md-button-group-outer: calc(var(--md-button-height) / 2);
   flex: 1 0 auto;
   border-radius: var(--md-button-group-inner);
@@ -150,14 +170,14 @@ $enabled: ':not(:disabled):not(.md-button--soft-disabled)';
   .md-button-group--connected.md-button-group--#{$size} {
     gap: map.get($theme, between-space);
 
-    > .md-button.md-button--sized {
+    > #{$button} {
       --md-button-group-inner: #{map.get($theme, inner-corner-corner-size)};
 
-      &.md-button--square {
+      &:is(.md-button--square, .md-icon-button--square) {
         --md-button-group-outer: #{map.get($theme, inner-corner-corner-size)};
       }
 
-      &.md-button--selected {
+      &:is(.md-button--selected, .md-icon-button--toggle.md-icon-button--selected) {
         --md-button-group-inner: calc(var(--md-button-height) / 2);
         --md-button-group-outer: calc(var(--md-button-height) / 2);
       }

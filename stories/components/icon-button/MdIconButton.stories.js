@@ -14,6 +14,9 @@ export default {
     outlined: { control: 'boolean' },
     toggle: { control: 'boolean' },
     selected: { control: 'boolean' },
+    size: { control: 'select', options: [undefined, 'xsmall', 'small', 'medium', 'large', 'xlarge'] },
+    shape: { control: 'select', options: [undefined, 'round', 'square'] },
+    width: { control: 'select', options: [undefined, 'narrow', 'default', 'wide'] },
     href: { control: 'text' },
     target: { control: 'text' },
     download: { control: 'text' },
@@ -61,4 +64,13 @@ export const SoftDisabled = Template.bind({});
 SoftDisabled.args = {
   icon: 'favorite',
   softDisabled: true,
+};
+
+export const Sized = Template.bind({});
+Sized.args = {
+  icon: 'edit',
+  filled: true,
+  size: 'large',
+  shape: 'square',
+  width: 'wide',
 };

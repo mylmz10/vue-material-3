@@ -64,13 +64,18 @@ A `standard` group keeps space between its buttons, and a pressed button grows w
 
 ### Actions
 
-Put buttons in the default slot when they run actions instead of holding a selection. They take the size and shape of the group.
+Put buttons in the default slot when they run actions instead of holding a selection. They take the size and shape of the group. [Icon buttons](/components/icon-button) work as well.
 
 <div class="md-doc-preview">
   <MdButtonGroup aria-label="Trip" size="medium">
     <MdFilledButton label="Start" icon="play_arrow" />
     <MdFilledTonalButton label="Share" />
     <MdOutlinedButton label="Save" />
+  </MdButtonGroup>
+  <MdButtonGroup variant="connected" aria-label="Playback">
+    <MdIconButton tonal icon="skip_previous" aria-label="Previous" />
+    <MdIconButton tonal width="wide" icon="play_arrow" aria-label="Play" />
+    <MdIconButton tonal icon="skip_next" aria-label="Next" />
   </MdButtonGroup>
 </div>
 
@@ -79,6 +84,12 @@ Put buttons in the default slot when they run actions instead of holding a selec
   <MdFilledButton label="Start" icon="play_arrow" />
   <MdFilledTonalButton label="Share" />
   <MdOutlinedButton label="Save" />
+</MdButtonGroup>
+
+<MdButtonGroup variant="connected" aria-label="Playback">
+  <MdIconButton tonal icon="skip_previous" aria-label="Previous" />
+  <MdIconButton tonal width="wide" icon="play_arrow" aria-label="Play" />
+  <MdIconButton tonal icon="skip_next" aria-label="Next" />
 </MdButtonGroup>
 ```
 

@@ -2,7 +2,7 @@
   <component
     :is="isLink ? 'a' : 'button'"
     class="md-icon-button"
-    :class="buttonClasses"
+    :class="[buttonClasses, sizeClasses]"
     :disabled="buttonDisabled"
     :type="buttonType"
     :href="anchorHref"
@@ -41,7 +41,8 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
+import { buttonSharedProps } from '../button/buttonSharedProps';
 import MdRipple from '../ripple/MdRipple.vue';
 import MdIcon from '../icon/MdIcon.vue';
 
@@ -71,6 +72,14 @@ const props = defineProps({
   outlined: {
     type: Boolean,
     default: false,
+  },
+  // Without a size, shape or width the button keeps its fixed 40px look and does not change shape.
+  size: buttonSharedProps.size,
+  shape: buttonSharedProps.shape,
+  width: {
+    type: /** @type {import('vue').PropType<'narrow' | 'default' | 'wide'>} */ (String),
+    default: undefined,
+    validator: (value) => ['narrow', 'default', 'wide'].includes(value),
   },
   toggle: {
     type: Boolean,
@@ -140,6 +149,20 @@ watch(
 
 const isLink = computed(() => !!props.href);
 const isSelected = computed(() => selectedState.value);
+
+// Set by MdButtonGroup, so buttons in its slot share one size and shape.
+const group = inject('mdButtonGroup', null);
+const resolvedSize = computed(() => props.size || group?.size || (props.shape || props.width ? 'small' : undefined));
+
+const sizeClasses = computed(() =>
+  resolvedSize.value
+    ? [
+        'md-icon-button--sized',
+        `md-icon-button--${resolvedSize.value}`,
+        { 'md-icon-button--square': (props.shape || group?.shape) === 'square', 'md-icon-button--narrow': props.width === 'narrow', 'md-icon-button--wide': props.width === 'wide' },
+      ]
+    : []
+);
 
 const buttonClasses = computed(() => ({
   'md-icon-button--filled': props.filled,
@@ -216,6 +239,7 @@ const handleClick = (event) => {
 @use '../ripple/ripple';
 @use '../../styles/density/density' as density;
 @use '../../styles/focus/focus-ring' as focus;
+@use './icon-button-sizes' as sizes;
 
 $theme: tokens.md-comp-icon-button-values(theme.dependencies());
 $standard-theme: tokens.md-comp-icon-button-standard-values(theme.dependencies());
@@ -616,4 +640,6 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
     }
   }
 }
+
+@include sizes.styles;
 </style>
