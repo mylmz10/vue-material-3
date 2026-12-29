@@ -150,6 +150,12 @@ const destinations = [
     <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>
     <section id="search" class="mirror"><MdSearch model-value="Tea" show-avatar supporting-text="Mail" /></section>
     <section id="app-bar" class="mirror"><MdTopAppBar title="Title" navigation-icon="menu" :actions="[{ label: 'More', icon: 'more_vert' }]" /></section>
+    <section id="app-bar-flexible" class="mirror">
+      <MdTopAppBar variant="large-flexible" title="Lisbon" subtitle="May" navigation-icon="arrow_back" :actions="[{ label: 'More', icon: 'more_vert' }]" />
+      <MdTopAppBar variant="search" navigation-icon="menu"
+        ><template #search><MdSearch aria-label="Search mail" /></template
+      ></MdTopAppBar>
+    </section>
     <section id="select" class="mirror">
       <MdOutlinedSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdOutlinedSelect>
       <MdFilledSelect label="Size" value="s"><MdSelectOption value="s">Small</MdSelectOption></MdFilledSelect>

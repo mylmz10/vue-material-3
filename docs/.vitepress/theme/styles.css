@@ -173,6 +173,17 @@
   border-radius: 8px;
 }
 
+/* Keep the page heading styles of VitePress away from app bar titles. */
+.vp-doc .md-top-app-bar__title {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.vp-doc .md-top-app-bar__title:not(.md-top-app-bar__expanded-title) {
+  font-size: 22px;
+  line-height: 28px;
+}
+
 .md-doc-preview__scroll-content {
   min-height: 600px;
   padding: 16px;

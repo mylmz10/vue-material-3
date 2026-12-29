@@ -16,6 +16,7 @@ import {
   MdSplitButton,
   MdTimePicker,
   MdToolbar,
+  MdTopAppBar,
 } from 'vue-material-3';
 import type { ButtonGroupItem, DateRange, NavigationItem } from 'vue-material-3';
 
@@ -45,6 +46,7 @@ h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });
 h(MdButtonGroup, { items: ranges, modelValue: 'day', variant: 'connected' });
 h(MdFabMenu, { label: 'Create', items: [{ label: 'Photo', icon: 'photo' }] });
 h(MdToolbar, { variant: 'docked', color: 'vibrant' });
+h(MdTopAppBar, { title: 'Lisbon', subtitle: '12–16 May', variant: 'large-flexible', centered: true });
 h(MdScrollField, { modelValue: 7, loop: true, 'onUpdate:editing': (editing: boolean) => editing });
 
 // @ts-expect-error A destination needs a label.
