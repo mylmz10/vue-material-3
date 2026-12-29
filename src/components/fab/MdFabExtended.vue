@@ -57,14 +57,6 @@ defineProps({
     box-shadow: elevation.resolve-box-shadow(map.get($theme, hover-container-elevation), map.get($theme, container-shadow-color));
   }
 
-  &__icon {
-    color: var(--md-fab-extended-icon-color, #{map.get($theme, icon-color)});
-    width: map.get($theme, icon-size);
-    height: map.get($theme, icon-size);
-    font-size: map.get($theme, icon-size);
-    --mdc-icon-size: map.get($theme, icon-size);
-  }
-
   &:focus-visible {
     @include focus.ring;
   }
@@ -97,6 +89,7 @@ defineProps({
   --md-fab-extended-label-text-color: #{theme.value('primary')};
 
   .md-fab__icon {
+    color: var(--md-fab-extended-icon-color);
     width: 28px;
     height: 28px;
     font-size: 28px;
