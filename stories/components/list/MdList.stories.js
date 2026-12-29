@@ -26,3 +26,14 @@ const Template = (args) => ({
 });
 
 export const List = Template.bind({});
+
+export const Segmented = () => ({
+  components: { MdList, MdListItem },
+  template: `<div style="padding: 16px; background: var(--md-sys-color-surface-container)">
+    <MdList variant="segmented">
+      <MdListItem interactive selected headline="Inbox" supporting-text="3 new messages" icon="inbox" trailing-text="3" />
+      <MdListItem interactive headline="Starred" icon="star" />
+      <MdListItem interactive headline="Sent" icon="send" />
+    </MdList>
+  </div>`,
+});

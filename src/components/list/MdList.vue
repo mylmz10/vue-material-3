@@ -1,5 +1,5 @@
 <template>
-  <ul class="md-list">
+  <ul class="md-list" :class="{ 'md-list--segmented': variant === 'segmented' }">
     <slot></slot>
   </ul>
 </template>
@@ -7,6 +7,14 @@
 <script>
 export default {
   name: 'MdList',
+  props: {
+    // `segmented` draws every item as a separate rounded surface.
+    variant: {
+      type: /** @type {import('vue').PropType<'baseline' | 'segmented'>} */ (String),
+      default: 'baseline',
+      validator: (value) => ['baseline', 'segmented'].includes(value),
+    },
+  },
 };
 </script>
 
@@ -14,6 +22,7 @@ export default {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use './list-segmented' as segmented;
 
 $theme: tokens.md-comp-list-values(theme.dependencies());
 
@@ -33,4 +42,6 @@ $theme: tokens.md-comp-list-values(theme.dependencies());
     --md-avatar-text-color: #{map.get($theme, list-item-leading-avatar-label-color)};
   }
 }
+
+@include segmented.styles;
 </style>

@@ -1,3 +1,13 @@
+<script setup>
+import { ref } from 'vue';
+const selected = ref('Inbox');
+const folders = [
+  { headline: 'Inbox', supportingText: '3 new messages', icon: 'inbox', trailingText: '3' },
+  { headline: 'Starred', supportingText: 'Messages to come back to', icon: 'star' },
+  { headline: 'Sent', supportingText: 'Last sent yesterday', icon: 'send' },
+];
+</script>
+
 # List
 
 Lists display related rows of content and actions.
@@ -12,6 +22,23 @@ Lists display related rows of content and actions.
     <MdListItem headline="Notifications" supporting-text="Manage app notifications" icon="notifications" />
   </MdList>
 </div>
+
+## Segmented list
+
+<div class="md-doc-preview md-doc-preview--column">
+  <MdList variant="segmented">
+    <MdListItem v-for="folder in folders" :key="folder.headline" v-bind="folder" interactive :selected="selected === folder.headline" :aria-pressed="selected === folder.headline" @click="selected = folder.headline" />
+  </MdList>
+</div>
+
+```vue
+<MdList variant="segmented">
+  <MdListItem interactive selected headline="Inbox" icon="inbox" />
+  <MdListItem interactive headline="Starred" icon="star" />
+</MdList>
+```
+
+`variant="segmented"` is the Expressive list. Each item is a surface of its own with a small gap to the next one, and its corners become rounder when it is hovered, focused, pressed, or selected. Place the list on a container color, such as `surface-container`, because the items use the `surface` color. Set `--md-list-item-container-color` on the list to change that. The gaps replace dividers.
 
 ## Import
 
@@ -51,13 +78,14 @@ For a row that opens a page, set `to` or `href`. The whole row becomes a real li
 
 ### Props
 
-| Prop                                   | Default     | Description                                                  |
-| -------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `MdListItem.headline / supportingText` | `undefined` | Primary and supporting row text.                             |
-| `MdListItem.icon / trailingText`       | `undefined` | Leading icon and trailing text.                              |
-| `MdListItem.interactive`               | `false`     | Enable keyboard activation.                                  |
-| `MdListItem.selected`                  | `false`     | Selected row styling. On a link it also sets `aria-current`. |
-| `MdListItem.to / href / target`        | `undefined` | Make the row a link. `to` is a Vue Router location.          |
+| Prop                                   | Default      | Description                                                  |
+| -------------------------------------- | ------------ | ------------------------------------------------------------ |
+| `MdList.variant`                       | `'baseline'` | `baseline` or `segmented`.                                   |
+| `MdListItem.headline / supportingText` | `undefined`  | Primary and supporting row text.                             |
+| `MdListItem.icon / trailingText`       | `undefined`  | Leading icon and trailing text.                              |
+| `MdListItem.interactive`               | `false`      | Enable keyboard activation.                                  |
+| `MdListItem.selected`                  | `false`      | Selected row styling. On a link it also sets `aria-current`. |
+| `MdListItem.to / href / target`        | `undefined`  | Make the row a link. `to` is a Vue Router location.          |
 
 ### Events
 

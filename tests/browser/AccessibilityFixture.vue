@@ -146,6 +146,9 @@ const destinations = [
     </section>
     <section id="list" class="mirror">
       <MdList><MdListItem interactive headline="Inbox" supporting-text="Three new" icon="inbox" trailing-text="3" selected /><MdListItem interactive headline="Sent" icon="send" /></MdList>
+      <MdList variant="segmented"
+        ><MdListItem interactive headline="Inbox" icon="inbox" trailing-text="3" selected /><MdListItem interactive headline="Sent" icon="send" /><MdListItem href="#help" headline="Help" icon="help"
+      /></MdList>
     </section>
     <section id="card" class="mirror"><MdCard type="outlined" interactive :disabled="state.cardDisabled" header-title="Card">Body</MdCard></section>
     <section id="misc" class="mirror" style="position: relative; height: 40px"><MdBadge absolute value="3" /><MdDivider vertical /></section>

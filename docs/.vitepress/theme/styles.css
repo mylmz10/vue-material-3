@@ -173,6 +173,11 @@
   border-radius: 8px;
 }
 
+/* The space that VitePress puts between list items would widen the gaps. */
+.vp-doc .md-list--segmented > .md-list-item {
+  margin-top: 0;
+}
+
 /* Keep the page heading styles of VitePress away from app bar titles in the examples. */
 .md-doc-preview .md-top-app-bar .md-top-app-bar__title {
   font-weight: 400;
