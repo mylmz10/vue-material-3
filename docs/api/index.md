@@ -34,7 +34,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 | [FAB](/components/fab)                             | `MdFab`, `MdBrandedFab`, `MdFabExtended`                                                        |
 | [Icon Button](/components/icon-button)             | `MdIconButton`                                                                                  |
 | [Icon](/components/icon)                           | `MdIcon`                                                                                        |
-| [List](/components/list)                           | `MdList`, `MdListItem`, `MdListDivider`                                                         |
+| [List](/components/list)                           | `MdList`, `MdListItem`, `MdListDivider`, `MdListDragHandle`, `MdListGroup`, `MdListSwipeItem`   |
 | [Loading Indicator](/components/loading-indicator) | `MdLoadingIndicator`                                                                            |
 | [Menu](/components/menu)                           | `MdMenu`, `MdMenuGroup`, `MdMenuItem`, `MdSubMenu`                                              |
 | [Navigation Rail](/components/navigation-rail)     | `MdNavigationRail`                                                                              |

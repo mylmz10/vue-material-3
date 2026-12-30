@@ -1,5 +1,6 @@
 <template>
-  <li
+  <component
+    :is="rootTag"
     class="md-list-item"
     :class="{
       'md-list-item--interactive': interactive || isLink,
@@ -37,11 +38,11 @@
       <span v-if="trailingText" class="md-list-item__trailing-text">{{ trailingText }}</span>
       <slot name="end" />
     </div>
-  </li>
+  </component>
 </template>
 
 <script setup>
-import { useSlots, computed, ref, toRefs, useId } from 'vue';
+import { inject, useSlots, computed, ref, toRefs, useId } from 'vue';
 import ActionElement from '../../composables/ActionElement';
 import { linkProps } from '../../composables/link';
 import MdIcon from '../icon/MdIcon.vue';
@@ -49,6 +50,8 @@ import MdRipple from '../ripple/MdRipple.vue';
 
 const props = defineProps({
   ...linkProps,
+  // The root element. `MdListSwipeItem` and `MdListGroup` set it, because they are the `li` themselves.
+  tag: { type: String, default: undefined },
   headline: {
     type: String,
   },
@@ -74,6 +77,8 @@ const props = defineProps({
 });
 const { headline, supportingText, supportingTextMultiline, trailingText, icon, selected, interactive } = toRefs(props);
 
+const listItemTag = inject('mdListItemTag', 'li');
+const rootTag = computed(() => props.tag || listItemTag);
 const isLink = computed(() => props.to !== undefined || !!props.href);
 const bodyId = `md-list-item-${useId()}`;
 const slots = useSlots();

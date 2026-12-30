@@ -25,6 +25,9 @@ const {
   MdNavigationRail,
   MdSegmentedButtonSet,
   MdList,
+  MdListDragHandle,
+  MdListGroup,
+  MdListSwipeItem,
   MdListItem,
   MdCard,
   MdBadge,
@@ -67,6 +70,10 @@ const state = reactive({
   dialog: false,
   fullScreen: false,
   railOpen: false,
+  group: true,
+  revealed: false,
+  archived: 0,
+  stops: ['Lisbon', 'Porto', 'Madrid', 'Seville'],
   searchOpen: false,
   searchText: '',
   timeOpen: false,
@@ -79,6 +86,7 @@ const state = reactive({
   range: { valueStart: 20, valueEnd: 60 },
 });
 window.fixture = { state };
+const move = ({ from, to }) => state.stops.splice(to, 0, ...state.stops.splice(from, 1));
 const destinations = [
   { label: 'Home', icon: 'home', activeIcon: 'home' },
   { label: 'Search', icon: 'search', activeIcon: 'search' },
@@ -163,6 +171,17 @@ const destinations = [
       <MdList variant="segmented"
         ><MdListItem interactive headline="Inbox" icon="inbox" trailing-text="3" selected /><MdListItem interactive headline="Sent" icon="send" /><MdListItem href="#help" headline="Help" icon="help"
       /></MdList>
+    </section>
+    <section id="list-behaviors" class="mirror">
+      <MdList variant="segmented"
+        ><MdListGroup v-model:expanded="state.group" headline="Labels" icon="label"><MdListItem interactive headline="Work" /><MdListItem interactive headline="Travel" /></MdListGroup
+        ><MdListSwipeItem v-model:revealed="state.revealed"
+          ><MdListItem interactive headline="Mail" /><template #actions><MdIconButton tonal icon="archive" aria-label="Archive" @click="state.archived++" /></template></MdListSwipeItem
+      ></MdList>
+      <MdList id="stops" @reorder="move"
+        ><MdListItem v-for="stop in state.stops" :key="stop" :headline="stop"
+          ><template #end><MdListDragHandle :label="`Move ${stop}`" /></template></MdListItem
+      ></MdList>
     </section>
     <section id="card" class="mirror"><MdCard type="outlined" interactive :disabled="state.cardDisabled" header-title="Card">Body</MdCard></section>
     <section id="misc" class="mirror" style="position: relative; height: 40px"><MdBadge absolute value="3" /><MdDivider vertical /></section>

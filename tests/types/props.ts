@@ -11,6 +11,9 @@ import {
   MdIconButton,
   MdLinearProgressIndicator,
   MdList,
+  MdListDragHandle,
+  MdListGroup,
+  MdListSwipeItem,
   MdMenu,
   MdMenuGroup,
   MdNavigationBar,
@@ -47,7 +50,11 @@ h(MdFilledButton, { label: 'Bold', size: 'large', shape: 'square', toggle: true,
 h(MdIconButton, { icon: 'edit', size: 'large', shape: 'square', width: 'wide' });
 h(MdFabExtended, { icon: 'edit', label: 'Compose', size: 'large' });
 h(MdDialog, { modelValue: true, fullScreen: 'compact', closeLabel: 'Kapat' });
-h(MdList, { variant: 'segmented' });
+h(MdList, { variant: 'segmented', moveMessage: (position, total) => `${position}/${total}`, onReorder: ({ from, to }) => from + to }, () => [
+  h(MdListGroup, { headline: 'Labels', expanded: true }),
+  h(MdListSwipeItem, { revealed: true, actionsLabel: 'Actions' }),
+  h(MdListDragHandle, { label: 'Move' }),
+]);
 h(MdMenu, { variant: 'expressive', color: 'vibrant' }, () => h(MdMenuGroup, { label: 'Sort by' }));
 h(MdSlider, { size: 'medium', modelValue: 40, icon: 'volume_up', orientation: 'vertical' });
 h(MdSearchView, { modelValue: '', open: true, layout: 'docked', onSearch: (text: string) => text });

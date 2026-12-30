@@ -22,6 +22,9 @@ export { default as MdNavigationDrawer } from './components/navigation-drawer/Md
 export { default as MdList } from './components/list/MdList.vue';
 export { default as MdListItem } from './components/list/MdListItem.vue';
 export { default as MdListDivider } from './components/list/MdListDivider.vue';
+export { default as MdListDragHandle } from './components/list/MdListDragHandle.vue';
+export { default as MdListGroup } from './components/list/MdListGroup.vue';
+export { default as MdListSwipeItem } from './components/list/MdListSwipeItem.vue';
 export { default as MdIconButton } from './components/icon-button/MdIconButton.vue';
 export { default as MdCheckbox } from './components/checkbox/MdCheckbox.vue';
 export { default as MdRadio } from './components/radio/MdRadio.vue';

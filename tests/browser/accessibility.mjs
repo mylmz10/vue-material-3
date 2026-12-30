@@ -112,6 +112,8 @@ try {
   const notMirrored = (ltr, rtl) => ltr.map((item, index) => ({ ltr: item, rtl: rtl[index] })).filter((pair) => Math.abs(pair.ltr.leading - pair.rtl.leading) > 1 || pair.ltr.edges !== pair.rtl.edges);
 
   await check('right-to-left mirrors every element and its edges', async () => {
+    // The keyboard check above has uncovered the swipe actions, which slide back.
+    await waitFor("document.querySelector('.md-list-swipe__scroller').scrollLeft === 0");
     const ltr = await measure();
     await ev('document.documentElement.dir = "rtl"');
     await frame();
@@ -348,6 +350,96 @@ try {
     }
     assert.equal(await ev('window.fixture.state.rail'), 1);
     await ev(`window.fixture.state.rail = ${before}`);
+  });
+
+  const center = (selector) =>
+    ev(
+      `(() => { const e = document.querySelector(${JSON.stringify(
+        selector
+      )}); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`
+    );
+  const mouse = (type, point) => command('Input.dispatchMouseEvent', { type, ...point, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+
+  await check('list rows move with the pointer and the keyboard', async () => {
+    const order = () => ev('window.fixture.state.stops.join()');
+    const handle = (name) => `[aria-label="Move ${name}"]`;
+    const from = await center(handle('Lisbon'));
+    await mouse('mousePressed', from);
+    await mouse('mouseMoved', { x: from.x, y: from.y + 70 });
+    await mouse('mouseMoved', { x: from.x, y: from.y + 100 });
+    await frame();
+    await screenshot('list-reorder');
+    assert.equal(await order(), 'Lisbon,Porto,Madrid,Seville');
+    assert.equal(await ev("[...document.querySelectorAll('#stops > li')].map((row) => Math.round(new DOMMatrix(getComputedStyle(row).transform).f)).join()"), '100,-56,-56,0');
+    await mouse('mouseReleased', { x: from.x, y: from.y + 100 });
+    await waitFor("window.fixture.state.stops.join() === 'Porto,Madrid,Lisbon,Seville'");
+    assert.equal(await ev("document.querySelectorAll('#stops > li[style*=transform], [data-md-dragging]').length"), 0);
+
+    await mouse('mousePressed', from);
+    await mouse('mouseMoved', { x: from.x, y: from.y + 100 });
+    await key('Escape');
+    await mouse('mouseReleased', { x: from.x, y: from.y + 100 });
+    assert.equal(await order(), 'Porto,Madrid,Lisbon,Seville');
+
+    await ev(`document.querySelector('${handle('Lisbon')}').focus()`);
+    await key('ArrowUp');
+    await key('ArrowUp');
+    await key('ArrowUp');
+    await waitFor("window.fixture.state.stops.join() === 'Lisbon,Porto,Madrid,Seville'");
+    assert.equal(await ev('document.activeElement.getAttribute("aria-label")'), 'Move Lisbon');
+    assert.equal(await ev(`[...document.querySelectorAll('body > [role=status]')].at(-1).textContent`), 'Moved to position 1 of 4');
+  });
+
+  await check('list actions appear for a drag and for the keyboard, in both directions', async () => {
+    const shown = () =>
+      ev(
+        `(() => { const a = document.querySelector('[aria-label=Archive]').getBoundingClientRect(), l = document.querySelector('#list-behaviors .md-list-swipe').getBoundingClientRect(); return a.left >= l.left && a.right <= l.right; })()`
+      );
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 500));
+    for (const dir of ['rtl', 'ltr']) {
+      const way = dir === 'rtl' ? 1 : -1;
+      await ev(`document.documentElement.dir = '${dir}'`);
+      assert.equal(await shown(), false);
+      const from = await center('#list-behaviors .md-list-swipe');
+      await mouse('mousePressed', from);
+      for (const distance of [10, 25, 50]) await mouse('mouseMoved', { x: from.x + way * distance, y: from.y });
+      await mouse('mouseReleased', { x: from.x + way * 50, y: from.y });
+      await waitFor('window.fixture.state.revealed');
+      await settled();
+      assert.equal(await shown(), true);
+      if (dir === 'ltr') await screenshot('list-behaviors');
+      await click('#list-behaviors .md-list-swipe .md-list-item__body');
+      await waitFor('!window.fixture.state.revealed');
+      await settled();
+      assert.equal(await shown(), false);
+      await ev("document.querySelector('#list-behaviors .md-list-swipe .md-list-item').focus()");
+      await key('Tab');
+      await waitFor("window.fixture.state.revealed && document.activeElement.getAttribute('aria-label') === 'Archive'");
+      await settled();
+      assert.equal(await shown(), true);
+      await key('Enter');
+      await key('Tab');
+      await waitFor('!window.fixture.state.revealed');
+      await settled();
+    }
+    assert.equal(await ev('window.fixture.state.archived'), 2);
+  });
+
+  await check('a closed list group takes no room and leaves the tab order', async () => {
+    const items = '#list-behaviors .md-list-group__panel';
+    const header = '#list-behaviors .md-list-group > .md-list-item';
+    const corners = () => ev(`(() => { const s = getComputedStyle(document.querySelector('${header}')); return [s.borderStartStartRadius, s.borderEndStartRadius].join(); })()`);
+    await ev(`document.querySelector('${header}').focus()`);
+    await key('Tab');
+    assert.equal(await ev("document.activeElement.closest('.md-list-group__items') !== null"), true);
+    await ev(`document.querySelector('${header}').focus()`);
+    await key('Enter');
+    await waitFor(`document.querySelector('${items}').getBoundingClientRect().height === 0`);
+    assert.equal(await ev(`document.querySelector('${header}').getAttribute('aria-expanded')`), 'false');
+    assert.equal((await corners()).split(',')[0], '16px');
+    await key('Tab');
+    assert.equal(await ev("document.activeElement.closest('.md-list-group') === null"), true);
+    await ev('window.fixture.state.group = true');
   });
 
   await check('a search view docks to its bar or fills a compact window', async () => {

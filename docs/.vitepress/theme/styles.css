@@ -179,8 +179,15 @@
 }
 
 /* The space that VitePress puts between list items would widen the gaps. */
-.vp-doc .md-list--segmented > .md-list-item {
+.vp-doc .md-list--segmented > li,
+.vp-doc .md-list-group__items > li {
   margin-top: 0;
+}
+
+.vp-doc .md-list-group__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* Keep the page heading styles of VitePress away from app bar titles in the examples. */
