@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 const destination = ref(0);
 const expanded = ref(false);
+const modalOpen = ref(false);
 const items = [
   { label: 'Home', icon: 'home' },
   { label: 'Inbox', icon: 'mail', badge: 3, badgeLabel: '3 unread messages' },
@@ -27,7 +28,29 @@ const items = [
   <MdNavigationRail id="expressive-rail-example" v-model="destination" variant="expressive" :expanded="expanded" :items="items" aria-label="Expressive navigation" />
 </div>
 
-Set `expanded` from the application layout or connect it to a menu button. Inline expansion preserves the destination buttons and their focus. For a modal rail, place the expanded rail inside `MdDialog` and close the dialog after choosing a destination. The Component Gallery demonstrates this pattern inside its preview frame.
+Set `expanded` from the application layout or connect it to a menu button. Inline expansion preserves the destination buttons and their focus.
+
+## Modal rail
+
+<div class="md-doc-preview">
+  <MdNavigationRail v-model="destination" v-model:expanded="modalOpen" variant="expressive" modal :items="items" aria-label="Modal navigation">
+    <template #header="{ expanded }">
+      <MdIconButton :icon="expanded ? 'menu_open' : 'menu'" :aria-label="expanded ? 'Close navigation' : 'Open navigation'" :aria-expanded="expanded" @click="modalOpen = !modalOpen" />
+    </template>
+  </MdNavigationRail>
+</div>
+
+```vue
+<MdNavigationRail v-model="destination" v-model:expanded="open" variant="expressive" modal :items="items">
+  <template #header="{ expanded }">
+    <MdIconButton :icon="expanded ? 'menu_open' : 'menu'" :aria-label="expanded ? 'Close navigation' : 'Open navigation'" @click="open = !open" />
+  </template>
+</MdNavigationRail>
+```
+
+With `modal` the expanded rail opens over the page and the collapsed rail keeps its place, so the content does not move. Choosing a destination, pressing Escape, or clicking the scrim closes it, and focus returns to the button that opened it. The `header` and `footer` slots show in both rails.
+
+On a narrow window add `hide-collapsed`, and open the rail from a menu button in the app bar. This replaces the navigation drawer in the Expressive design. Do not hide the component with CSS there, because that hides the modal rail too.
 
 ## Import
 
@@ -57,18 +80,20 @@ const items = [
 
 ### Props
 
-| Prop         | Default                | Description                                                           |
-| ------------ | ---------------------- | --------------------------------------------------------------------- |
-| `modelValue` | `undefined`            | The selected item's `value`, or its index when items have no `value`. |
-| `items`      | `[]`                   | Destination objects with label, icon, badge, and disabled state.      |
-| `variant`    | `'baseline'`           | Use `'expressive'` for the wide rail layouts.                         |
-| `expanded`   | `false`                | Show the horizontal layout in the Expressive variant.                 |
-| `labels`     | `'all'`                | Show `all`, `selected`, or `none` of the visible labels.              |
-| `ariaLabel`  | `'Primary navigation'` | Accessible navigation landmark name.                                  |
+| Prop            | Default                | Description                                                           |
+| --------------- | ---------------------- | --------------------------------------------------------------------- |
+| `modelValue`    | `undefined`            | The selected item's `value`, or its index when items have no `value`. |
+| `items`         | `[]`                   | Destination objects with label, icon, badge, and disabled state.      |
+| `variant`       | `'baseline'`           | Use `'expressive'` for the wide rail layouts.                         |
+| `expanded`      | `false`                | Show the horizontal layout in the Expressive variant.                 |
+| `modal`         | `false`                | Open the expanded Expressive rail over the page.                      |
+| `hideCollapsed` | `false`                | Leave out the collapsed rail beside a modal one.                      |
+| `labels`        | `'all'`                | Show `all`, `selected`, or `none` of the visible labels.              |
+| `ariaLabel`     | `'Primary navigation'` | Accessible navigation landmark name.                                  |
 
 ### Events
 
-`update:modelValue` requests a selection with the item's `value` or index. Ctrl, Cmd, Shift, or Alt with a click on a link opens it elsewhere and does not change the selection.
+`update:expanded` reports that a modal rail closes; bind with `v-model:expanded`. `update:modelValue` requests a selection with the item's `value` or index. Ctrl, Cmd, Shift, or Alt with a click on a link opens it elsewhere and does not change the selection.
 
 ### Slots
 

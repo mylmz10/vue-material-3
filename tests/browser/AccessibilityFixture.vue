@@ -66,6 +66,7 @@ const state = reactive({
   time: '10:30',
   dialog: false,
   fullScreen: false,
+  railOpen: false,
   searchOpen: false,
   searchText: '',
   timeOpen: false,
@@ -149,6 +150,11 @@ const destinations = [
       <MdNavigationBar v-for="layout in ['vertical', 'horizontal']" :key="layout" v-model="state.bar" variant="expressive" :item-layout="layout" :items="destinations" :aria-label="layout" />
     </section>
     <section id="rail" class="mirror"><MdNavigationRail v-model="state.rail" :items="destinations" /></section>
+    <section id="rail-modal" class="mirror">
+      <MdNavigationRail v-model="state.rail" v-model:expanded="state.railOpen" variant="expressive" modal :items="destinations" aria-label="Modal rail">
+        <template #header="{ expanded }"><MdIconButton icon="menu" :aria-label="expanded ? 'Close rail' : 'Open rail'" @click="state.railOpen = !state.railOpen" /></template>
+      </MdNavigationRail>
+    </section>
     <section id="segmented" class="mirror">
       <MdSegmentedButtonSet v-model="state.segment" :items="[{ label: 'Day' }, { label: 'Whole week' }]" />
     </section>

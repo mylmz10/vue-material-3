@@ -1,34 +1,47 @@
 <template>
-  <nav class="md-navigation-rail" :class="{ 'md-navigation-rail--expressive': variant === 'expressive', 'md-navigation-rail--expanded': isExpanded }" :aria-label="ariaLabel">
-    <div v-if="$slots.header" class="md-navigation-rail__header"><slot name="header" :expanded="isExpanded" /></div>
-    <div class="md-navigation-rail__destinations" @keydown="onKeydown">
-      <ActionElement
-        v-for="(item, index) in items"
-        :key="index"
-        :to="item.to"
-        :href="item.href"
-        :target="item.target"
-        class="md-navigation-rail__destination"
-        :class="{ 'md-navigation-rail__destination--selected': isSelected(index) }"
-        :disabled="item.disabled"
-        :aria-label="[item.label, item.badgeLabel].filter(Boolean).join(' — ')"
-        :aria-current="isSelected(index) ? 'page' : undefined"
-        :tabindex="index === tabStop ? 0 : -1"
-        @focus="focusedIndex = index"
-        @click="select($event, index)"
-      >
-        <MdRipple class="md-navigation-rail__ripple" />
-        <span class="md-navigation-rail__indicator">
-          <MdIcon aria-hidden="true">{{ isSelected(index) ? item.activeIcon || item.icon : item.icon || item.activeIcon }}</MdIcon>
-          <span v-if="isExpanded" class="md-navigation-rail__expanded-label">{{ item.label }}</span>
-          <MdBadge v-if="item.badge !== undefined && item.badge !== false" :value="item.badge === true ? undefined : item.badge" :absolute="!isExpanded" aria-hidden="true" />
-        </span>
-        <span v-if="!isExpanded && (labels === 'all' || (labels === 'selected' && isSelected(index)))" class="md-navigation-rail__label">{{ item.label }}</span>
-        <span v-if="item.badgeLabel" class="md-navigation-rail__badge-label">{{ item.badgeLabel }}</span>
-      </ActionElement>
-    </div>
-    <slot name="footer" />
-  </nav>
+  <component
+    :is="showsRail ? 'nav' : 'div'"
+    class="md-navigation-rail"
+    :class="{ 'md-navigation-rail--expressive': variant === 'expressive', 'md-navigation-rail--expanded': isExpanded, 'md-navigation-rail--hide-collapsed': !showsRail }"
+    :aria-label="showsRail ? ariaLabel : undefined"
+  >
+    <template v-if="showsRail">
+      <div v-if="$slots.header" class="md-navigation-rail__header"><slot name="header" :expanded="isExpanded" /></div>
+      <div class="md-navigation-rail__destinations" @keydown="onKeydown">
+        <ActionElement
+          v-for="(item, index) in items"
+          :key="index"
+          :to="item.to"
+          :href="item.href"
+          :target="item.target"
+          class="md-navigation-rail__destination"
+          :class="{ 'md-navigation-rail__destination--selected': isSelected(index) }"
+          :disabled="item.disabled"
+          :aria-label="[item.label, item.badgeLabel].filter(Boolean).join(' — ')"
+          :aria-current="isSelected(index) ? 'page' : undefined"
+          :tabindex="index === tabStop ? 0 : -1"
+          @focus="focusedIndex = index"
+          @click="select($event, index)"
+        >
+          <MdRipple class="md-navigation-rail__ripple" />
+          <span class="md-navigation-rail__indicator">
+            <MdIcon aria-hidden="true">{{ isSelected(index) ? item.activeIcon || item.icon : item.icon || item.activeIcon }}</MdIcon>
+            <span v-if="isExpanded" class="md-navigation-rail__expanded-label">{{ item.label }}</span>
+            <MdBadge v-if="item.badge !== undefined && item.badge !== false" :value="item.badge === true ? undefined : item.badge" :absolute="!isExpanded" aria-hidden="true" />
+          </span>
+          <span v-if="!isExpanded && (labels === 'all' || (labels === 'selected' && isSelected(index)))" class="md-navigation-rail__label">{{ item.label }}</span>
+          <span v-if="item.badgeLabel" class="md-navigation-rail__badge-label">{{ item.badgeLabel }}</span>
+        </ActionElement>
+      </div>
+      <slot name="footer" />
+    </template>
+    <MdDialog v-if="isModal" :model-value="expanded" container-class="md-navigation-rail__modal" :aria-label="ariaLabel" @update:model-value="emit('update:expanded', $event)">
+      <MdNavigationRail :items="items" :model-value="modelValue" :aria-label="ariaLabel" variant="expressive" expanded @update:model-value="selectInModal">
+        <template v-if="$slots.header" #header="scope"><slot name="header" v-bind="scope" /></template>
+        <template v-if="$slots.footer" #footer><slot name="footer" /></template>
+      </MdNavigationRail>
+    </MdDialog>
+  </component>
 </template>
 
 <script setup>
@@ -39,18 +52,25 @@ import { opensElsewhere } from '../../composables/link';
 import MdIcon from '../icon/MdIcon.vue';
 import MdBadge from '../badge/MdBadge.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdDialog from '../dialog/MdDialog.vue';
 
 const props = defineProps({
   variant: { type: /** @type {import('vue').PropType<'baseline' | 'expressive'>} */ (String), default: 'baseline', validator: (value) => ['baseline', 'expressive'].includes(value) },
   expanded: { type: Boolean, default: false },
+  // For the expressive variant: the expanded rail opens over the page, with a scrim.
+  modal: { type: Boolean, default: false },
+  // Leaves out the collapsed rail beside a modal one, for windows without room for it.
+  hideCollapsed: { type: Boolean, default: false },
   items: { type: /** @type {import('vue').PropType<import('../../types').NavigationItem[]>} */ (Array), default: () => [] },
   // The selected item's `value`, or its index when items have no value.
   modelValue: { type: [String, Number, Boolean, Object], default: undefined },
   ariaLabel: { type: String, default: 'Primary navigation' },
   labels: { type: /** @type {import('vue').PropType<'all' | 'selected' | 'none'>} */ (String), default: 'all', validator: (value) => ['all', 'selected', 'none'].includes(value) },
 });
-const emit = defineEmits(['update:modelValue']);
-const isExpanded = computed(() => props.variant === 'expressive' && props.expanded);
+const emit = defineEmits(['update:modelValue', 'update:expanded']);
+const isModal = computed(() => props.variant === 'expressive' && props.modal);
+const showsRail = computed(() => !isModal.value || !props.hideCollapsed);
+const isExpanded = computed(() => props.variant === 'expressive' && props.expanded && !isModal.value);
 const focusedIndex = ref(-1);
 const selectedIndex = computed(() => props.items.findIndex((item, index) => itemValue(item, index) === props.modelValue));
 const isSelected = (index) => index === selectedIndex.value;
@@ -59,6 +79,10 @@ const tabStop = computed(() => (enabled.value.includes(focusedIndex.value) ? foc
 const select = (event, index) => {
   const item = props.items[index];
   if (!item?.disabled && !opensElsewhere(event)) emit('update:modelValue', itemValue(item, index));
+};
+const selectInModal = (value) => {
+  emit('update:modelValue', value);
+  emit('update:expanded', false);
 };
 const onKeydown = (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || !enabled.value.length) return;
@@ -79,6 +103,7 @@ const onKeydown = (event) => {
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../../styles/focus/focus-ring' as focus;
+@use './navigation-rail-modal' as modal;
 $theme: tokens.md-comp-navigation-rail-values();
 .md-navigation-rail {
   width: map.get($theme, container-width);
@@ -271,4 +296,6 @@ $theme: tokens.md-comp-navigation-rail-values();
     animation: none;
   }
 }
+
+@include modal.styles;
 </style>

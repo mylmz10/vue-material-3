@@ -1,0 +1,73 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+@use '../elevation/elevation';
+
+$theme: tokens.md-comp-nav-rail-expanded-values(theme.dependencies());
+$motion: tokens.md-sys-motion-values();
+$corner: map.get($theme, modal-container-shape);
+
+@mixin styles {
+  // Without the collapsed rail only the dialog is left, which has a layer of its own.
+  .md-navigation-rail--hide-collapsed {
+    display: contents;
+  }
+
+  .md-navigation-rail > .md-modal > .md-navigation-rail__modal {
+    --_md-navigation-rail-from: -100%;
+    inset-block: 0;
+    inset-inline-start: 0;
+    min-inline-size: map.get($theme, container-width-minimum);
+    max-inline-size: min(#{map.get($theme, container-width-maximum)}, calc(100% - 56px));
+    max-block-size: none;
+    padding: 0;
+    border-radius: 0 $corner $corner 0;
+    background: var(--md-navigation-rail-container-color, #{map.get($theme, modal-container-color)});
+    box-shadow: elevation.resolve-box-shadow(map.get($theme, modal-container-elevation), theme.value('shadow'));
+
+    &:dir(rtl) {
+      --_md-navigation-rail-from: 100%;
+      border-radius: $corner 0 0 $corner;
+    }
+
+    > .md-modal__header,
+    > .md-modal__footer {
+      display: none;
+    }
+
+    > .md-modal__content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: contain;
+    }
+
+    .md-navigation-rail {
+      flex: 1 0 auto;
+      inline-size: auto;
+      background: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .md-navigation-rail > .md-modal.v-enter-active > .md-navigation-rail__modal {
+      animation: md-navigation-rail-slide #{map.get($motion, duration-medium3)} #{map.get($motion, easing-emphasized-decelerate)};
+    }
+
+    .md-navigation-rail > .md-modal.v-leave-active {
+      transition-duration: map.get($motion, duration-short4);
+
+      > .md-navigation-rail__modal {
+        animation: md-navigation-rail-slide #{map.get($motion, duration-short4)} #{map.get($motion, easing-emphasized-accelerate)} reverse forwards;
+      }
+    }
+  }
+
+  @keyframes md-navigation-rail-slide {
+    from {
+      translate: var(--_md-navigation-rail-from);
+    }
+  }
+}

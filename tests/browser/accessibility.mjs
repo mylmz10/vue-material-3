@@ -326,6 +326,30 @@ try {
     await size(1000);
   });
 
+  await check('a modal rail opens from the starting edge and gives the focus back', async () => {
+    const panel = '#rail-modal .md-navigation-rail__modal';
+    const before = await ev('window.fixture.state.rail');
+    for (const dir of ['rtl', 'ltr']) {
+      await ev(`document.documentElement.dir = '${dir}'`);
+      const place = () => ev(`document.querySelector('#rail-modal > .md-navigation-rail').getBoundingClientRect().width`);
+      const width = await place();
+      await click('#rail-modal [aria-label="Open rail"]');
+      await waitFor(`!!document.querySelector('${panel}')`);
+      await frame();
+      const rect = await ev(
+        `(() => { const r = document.querySelector('${panel}').getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, width: r.width, height: r.height }; })()`
+      );
+      assert.equal(dir === 'rtl' ? rect.right : rect.left, 0);
+      assert.deepEqual([rect.width, rect.height], [220, 1000]);
+      assert.equal(await place(), width);
+      if (dir === 'ltr') await key('Escape');
+      else await click(`${panel} .md-navigation-rail__destination:nth-child(2)`);
+      await waitFor("!window.fixture.state.railOpen && document.activeElement.getAttribute('aria-label') === 'Open rail'");
+    }
+    assert.equal(await ev('window.fixture.state.rail'), 1);
+    await ev(`window.fixture.state.rail = ${before}`);
+  });
+
   await check('a search view docks to its bar or fills a compact window', async () => {
     const box = (selector) => ev(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom].map(Math.round); })()`);
     const size = (width) => command('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
