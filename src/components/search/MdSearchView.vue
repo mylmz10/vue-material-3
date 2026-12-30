@@ -21,7 +21,7 @@
     <MdDialog v-if="isFullScreen" v-model="open" :aria-label="label()" container-class="md-search-view__full-screen" initial-focus="input" @opened="moveCaretToEnd">
       <template #header>
         <MdSearch
-          v-bind="{ ...controlAttrs(), ...searchProps }"
+          v-bind="{ ...controlAttrs(), ...searchProps, name: undefined }"
           v-model="query"
           leading-icon="arrow_back"
           :search-label="backLabel"
@@ -82,7 +82,7 @@ const searchProps = computed(() => {
 });
 
 const inputs = () => [...(rootEl.value?.querySelectorAll('.search-input') ?? [])];
-// A full-screen view has an input of its own, after the one of the search bar.
+// A full-screen view has an input of its own, after the one of the search bar. Only the first has the `name`, so a form sends the text once.
 const activeInput = () => inputs().at(-1);
 
 const show = () => {

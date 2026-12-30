@@ -75,6 +75,7 @@ const state = reactive({
   archived: 0,
   stops: ['Lisbon', 'Porto', 'Madrid', 'Seville'],
   searchOpen: false,
+  searchShown: true,
   searchText: '',
   timeOpen: false,
   dateOpen: false,
@@ -189,7 +190,7 @@ const destinations = [
     <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>
     <section id="search" class="mirror"><MdSearch model-value="Tea" show-avatar supporting-text="Mail" /></section>
     <section id="search-view" class="mirror">
-      <MdSearchView v-model="state.searchText" v-model:open="state.searchOpen" aria-label="Search trips">
+      <MdSearchView v-if="state.searchShown" v-model="state.searchText" v-model:open="state.searchOpen" aria-label="Search trips">
         <template #default="{ close }"
           ><MdList><MdListItem v-for="name in ['Lisbon', 'Tokyo']" :key="name" interactive :headline="name" @click="(state.searchText = name), close()" /></MdList
         ></template>

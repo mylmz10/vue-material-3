@@ -7,7 +7,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
   open: Boolean,
@@ -69,32 +69,34 @@ const stop = () => {
   if (nativePopover.value && surface.value?.matches(':popover-open')) surface.value.hidePopover();
 };
 
-onMounted(() => {
+const start = () => {
+  const panel = surface.value;
+  if (nativePopover.value && !panel.matches(':popover-open')) panel.showPopover();
+  position();
+  document.addEventListener('mousedown', onOutsidePress);
+  window.addEventListener('resize', position);
+  window.addEventListener('scroll', onScroll, true);
+  window.visualViewport?.addEventListener('resize', position);
+  window.visualViewport?.addEventListener('scroll', position);
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(position);
+    const anchor = props.anchor();
+    if (anchor) observer.observe(anchor);
+    if (panel.firstElementChild) observer.observe(panel.firstElementChild);
+  }
+};
+
+onMounted(async () => {
   nativePopover.value = typeof surface.value?.showPopover === 'function';
+  if (!props.open) return;
+  // The element becomes a popover with the next render. By then it may be closed or gone.
+  await nextTick();
+  if (props.open && surface.value) start();
 });
 
 watch(
   () => props.open,
-  (open) => {
-    if (!open) {
-      stop();
-      return;
-    }
-    const panel = surface.value;
-    if (nativePopover.value && !panel.matches(':popover-open')) panel.showPopover();
-    position();
-    document.addEventListener('mousedown', onOutsidePress);
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', onScroll, true);
-    window.visualViewport?.addEventListener('resize', position);
-    window.visualViewport?.addEventListener('scroll', position);
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(position);
-      const anchor = props.anchor();
-      if (anchor) observer.observe(anchor);
-      if (panel.firstElementChild) observer.observe(panel.firstElementChild);
-    }
-  },
+  (open) => (open ? start() : stop()),
   { flush: 'post' }
 );
 onBeforeUnmount(stop);

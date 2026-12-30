@@ -10,7 +10,7 @@ describe('MdSearchView', () => {
     (wrapper = mount(MdSearchView, {
       attachTo: document.body,
       props: { layout: 'docked', ...props },
-      attrs: { id: 'trips', 'aria-label': 'Search trips', class: 'wide' },
+      attrs: { id: 'trips', name: 'q', 'aria-label': 'Search trips', class: 'wide' },
       slots: { default: `<template #default="{ query, close }"><button @click="close()">{{ query }}</button></template>` },
     }));
 
@@ -54,6 +54,8 @@ describe('MdSearchView', () => {
     expect(inputs).toHaveLength(2);
     expect(document.activeElement).toBe(inputs[1].element);
     expect(inputs[1].attributes('id')).toBeUndefined();
+    // A form around the view sends the text once.
+    expect(inputs.map((input) => input.attributes('name'))).toEqual(['q', undefined]);
     await wrapper.get('button[aria-label="Back"]').trigger('click');
     expect(wrapper.emitted('update:open')).toEqual([[true], [false]]);
   });

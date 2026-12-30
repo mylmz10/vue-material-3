@@ -467,6 +467,20 @@ try {
     await ev("document.querySelector('#card [tabindex], #card button').focus()");
     await waitFor('!window.fixture.state.searchOpen');
 
+    // Mounted open.
+    await ev('window.fixture.state.searchShown = false');
+    await waitFor(`!document.querySelector('${input}')`);
+    await ev('window.fixture.state.searchOpen = window.fixture.state.searchShown = true');
+    await waitFor("document.querySelector('.md-search-view__docked')?.matches(':popover-open')");
+    await frame();
+    const movedBar = await box('#search-view .search-container');
+    const reopened = await box('.md-search-view__docked');
+    assert.deepEqual(reopened.slice(0, 3), [movedBar[0], movedBar[3] + 2, movedBar[2]]);
+    assert.equal(reopened[3] - reopened[1], panel[3] - panel[1]);
+    await click(input);
+    await key('Escape');
+    await waitFor("!window.fixture.state.searchOpen && !document.querySelector('.md-search-view__docked').matches(':popover-open')");
+
     await size(400);
     await ev(`document.querySelector('${input}').focus()`);
     await command('Input.insertText', { text: 'L' });
