@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 import MdListItem from '@/components/list/MdListItem.vue';
 import MdNavigationBar from '@/components/navigation-bar/MdNavigationBar.vue';
 import MdNavigationRail from '@/components/navigation-rail/MdNavigationRail.vue';
@@ -8,7 +9,7 @@ const RouterLink = { props: ['to'], template: '<a :href="`/app/${to.name || to}`
 const withRouter = { global: { components: { RouterLink } } };
 const items = [
   { label: 'Home', icon: 'home', value: 'home', to: { name: 'home' } },
-  { label: 'Help', icon: 'help', value: 'help', href: '/help', target: '_blank' },
+  { label: 'Help', icon: 'help', value: 'help', href: '/help' },
   { label: 'Off', icon: 'block', value: 'off', to: '/off', disabled: true },
   { label: 'Plain', icon: 'star', value: 'plain' },
 ];
@@ -29,7 +30,7 @@ describe.each([
     const [home, help, off, plain] = destinations(render());
     expect(home.element.tagName).toBe('A');
     expect(home.attributes('href')).toBe('/app/home');
-    expect(help.attributes()).toMatchObject({ href: '/help', target: '_blank' });
+    expect(help.attributes()).toMatchObject({ href: '/help' });
     expect(off.element.tagName).toBe('BUTTON');
     expect(off.element.disabled).toBe(true);
     expect(plain.element.tagName).toBe('BUTTON');
@@ -59,6 +60,24 @@ describe.each([
     // A button has nowhere else to open.
     await plain.trigger('click', { ctrlKey: true });
     expect(wrapper.emitted('update:modelValue')).toEqual([['plain']]);
+  });
+
+  it('keeps the selection when the link has a tab of its own', async () => {
+    const targets = ['_blank', 'help', '_self'].map((target) => ({ label: target, value: target, href: '/help', target }));
+    const wrapper = mount(component, { props: { items: targets } });
+    const links = destinations(wrapper);
+    expect(links[0].attributes('target')).toBe('_blank');
+    for (const link of links) await click(link);
+    expect(wrapper.emitted('update:modelValue')).toEqual([['_self']]);
+  });
+
+  it('finds an object value that the parent keeps in a ref', async () => {
+    const objects = [
+      { label: 'A', value: { id: 1 } },
+      { label: 'B', value: { id: 2 } },
+    ];
+    const wrapper = mount(component, { props: { items: objects, modelValue: ref(objects[1].value).value } });
+    expect(destinations(wrapper).map((item) => item.attributes('aria-current'))).toEqual([undefined, 'page']);
   });
 
   it('uses the position when items have no value', async () => {

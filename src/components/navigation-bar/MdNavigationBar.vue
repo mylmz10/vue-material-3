@@ -3,7 +3,7 @@
     <MdNavigationTab
       v-for="(item, index) in items"
       :key="itemValue(item, index)"
-      :selected="modelValue === itemValue(item, index)"
+      :selected="isSameValue(modelValue, itemValue(item, index))"
       :label="item.label"
       :icon="item.icon"
       :active-icon="item.activeIcon"
@@ -20,7 +20,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { itemValue } from '../../composables/itemValue';
+import { isSameValue, itemValue } from '../../composables/itemValue';
 import { opensElsewhere } from '../../composables/link';
 import MdNavigationTab from '../navigation-tab/MdNavigationTab.vue';
 

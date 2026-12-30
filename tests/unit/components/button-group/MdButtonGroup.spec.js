@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 import MdButtonGroup from '@/components/button-group/MdButtonGroup.vue';
 import MdFilledButton from '@/components/button/MdFilledButton.vue';
 
@@ -21,6 +22,31 @@ describe('MdButtonGroup', () => {
     await week.trigger('click');
     expect(wrapper.emitted('update:modelValue')).toEqual([['day'], ['week'], [null]]);
     expect(pressed(wrapper)).toEqual(['false', 'false', 'false']);
+  });
+
+  it.each([
+    ['plain', (list) => list],
+    ['reactive', (list) => ref(list).value],
+  ])('selects object values of %s items', async (_, wrap) => {
+    const objects = wrap([
+      { label: 'A', value: { id: 1 } },
+      { label: 'B', value: { id: 2 } },
+    ]);
+    const model = ref();
+    const wrapper = mount(MdButtonGroup, {
+      props: { items: objects, multiselect: true, required: true, 'onUpdate:modelValue': (value) => ((model.value = value), wrapper.setProps({ modelValue: model.value })) },
+    });
+    const [a, b] = wrapper.findAll('button');
+    await a.trigger('click');
+    await b.trigger('click');
+    expect(pressed(wrapper)).toEqual(['true', 'true']);
+    await a.trigger('click');
+    expect(model.value).toEqual([{ id: 2 }]);
+    await b.trigger('click');
+    expect(pressed(wrapper)).toEqual(['false', 'true']);
+
+    await wrapper.setProps({ multiselect: false, modelValue: ref(objects[0].value).value });
+    expect(pressed(wrapper)).toEqual(['true', 'false']);
   });
 
   it('keeps the last selected item when required', async () => {

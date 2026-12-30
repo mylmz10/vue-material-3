@@ -20,5 +20,10 @@ export const resolveLink = ({ to, href, target, disabled }) => {
   return { is: 'a', attrs: { href: typeof to === 'string' ? to : undefined, target } };
 };
 
+const SAME_TAB = ['', '_self', '_top', '_parent'];
+
 // These clicks open the link somewhere else and leave the current page as it is.
-export const opensElsewhere = (event) => !!event && !!event.currentTarget?.closest?.('a') && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+export const opensElsewhere = (event) => {
+  const link = event?.currentTarget?.closest?.('a');
+  return !!link && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !SAME_TAB.includes(link.target.toLowerCase()));
+};

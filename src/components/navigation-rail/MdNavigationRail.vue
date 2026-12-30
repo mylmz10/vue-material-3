@@ -47,7 +47,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import ActionElement from '../../composables/ActionElement';
-import { itemValue } from '../../composables/itemValue';
+import { isSameValue, itemValue } from '../../composables/itemValue';
 import { opensElsewhere } from '../../composables/link';
 import MdIcon from '../icon/MdIcon.vue';
 import MdBadge from '../badge/MdBadge.vue';
@@ -72,7 +72,7 @@ const isModal = computed(() => props.variant === 'expressive' && props.modal);
 const showsRail = computed(() => !isModal.value || !props.hideCollapsed);
 const isExpanded = computed(() => props.variant === 'expressive' && props.expanded && !isModal.value);
 const focusedIndex = ref(-1);
-const selectedIndex = computed(() => props.items.findIndex((item, index) => itemValue(item, index) === props.modelValue));
+const selectedIndex = computed(() => props.items.findIndex((item, index) => isSameValue(itemValue(item, index), props.modelValue)));
 const isSelected = (index) => index === selectedIndex.value;
 const enabled = computed(() => props.items.map((item, index) => (item.disabled ? -1 : index)).filter((index) => index !== -1));
 const tabStop = computed(() => (enabled.value.includes(focusedIndex.value) ? focusedIndex.value : enabled.value.includes(selectedIndex.value) ? selectedIndex.value : enabled.value[0]));
