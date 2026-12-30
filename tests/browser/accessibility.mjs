@@ -306,6 +306,26 @@ try {
     await ev('document.documentElement.dir = "ltr"; window.fixture.state.tab = 0');
   });
 
+  await check('a compact full-screen dialog follows the window and keeps its content and focus', async () => {
+    const box = (selector) => ev(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); })()`);
+    const size = (width) => command('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await ev('window.fixture.state.fullScreen = true');
+    await waitFor("document.activeElement.id === 'event-title'");
+    assert.equal(await ev("!!document.querySelector('.md-modal__footer #event-save')"), true);
+    await size(400);
+    await waitFor("!!document.querySelector('.md-modal__bar #event-save')");
+    await frame();
+    assert.equal(await ev('document.activeElement.id'), 'event-title');
+    assert.deepEqual(await box('.md-modal--full-screen .md-modal__container'), [0, 0, 400, 1000]);
+    assert.equal((await box('.md-modal__bar'))[3], 56);
+    await ev("document.querySelector('.md-modal--full-screen .md-modal__content').scrollTop = 100");
+    await waitFor("!!document.querySelector('.md-modal--scrolled')");
+    await screenshot('dialog-full-screen');
+    await click('.md-modal__bar button');
+    await waitFor('!window.fixture.state.fullScreen');
+    await size(1000);
+  });
+
   await check('dialogs use their container color without a tint', async () => {
     await ev('window.fixture.state.dialog = true');
     await waitFor('!!document.querySelector("dialog[open]")');

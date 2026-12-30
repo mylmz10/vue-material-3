@@ -64,6 +64,7 @@ const state = reactive({
   date: '2026-10-15',
   time: '10:30',
   dialog: false,
+  fullScreen: false,
   timeOpen: false,
   dateOpen: false,
   sheet: false,
@@ -187,6 +188,11 @@ const destinations = [
     <MdBottomSheet v-model="state.bottomSheet" modal headline="Share">Body</MdBottomSheet>
     <MdSnackbar v-model="state.snackbar" text="Saved" action-text="Undo" />
     <MdDialog v-model="state.dialog" aria-label="Plain dialog"><template #header>Dialog</template>Body</MdDialog>
+    <MdDialog v-model="state.fullScreen" full-screen="compact"
+      ><template #header>New event</template><input id="event-title" aria-label="Title" />
+      <p style="height: 1500px">Body</p>
+      <template #action><MdTextButton id="event-save" label="Save" /></template
+    ></MdDialog>
   </main>
 </template>
 <style>

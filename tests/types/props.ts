@@ -3,6 +3,7 @@ import {
   MdButtonGroup,
   MdCarousel,
   MdDatePicker,
+  MdDialog,
   MdFab,
   MdFabExtended,
   MdFabMenu,
@@ -44,6 +45,7 @@ const ranges: ButtonGroupItem[] = [
 h(MdFilledButton, { label: 'Bold', size: 'large', shape: 'square', toggle: true, selected: true, 'onUpdate:selected': (selected: boolean) => selected });
 h(MdIconButton, { icon: 'edit', size: 'large', shape: 'square', width: 'wide' });
 h(MdFabExtended, { icon: 'edit', label: 'Compose', size: 'large' });
+h(MdDialog, { modelValue: true, fullScreen: 'compact', closeLabel: 'Kapat' });
 h(MdList, { variant: 'segmented' });
 h(MdMenu, { variant: 'expressive', color: 'vibrant' }, () => h(MdMenuGroup, { label: 'Sort by' }));
 h(MdSlider, { size: 'medium', modelValue: 40, icon: 'volume_up', orientation: 'vertical' });

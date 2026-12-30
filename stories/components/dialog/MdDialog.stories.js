@@ -110,3 +110,16 @@ const DetailedTemplate = (args) => ({
 
 export const Dialog = BasicTemplate.bind({});
 export const DetailedDialog = DetailedTemplate.bind({});
+
+export const FullScreen = () => ({
+  components: { MdDialog, MdFilledButton, MdTextButton, MdOutlinedTextField },
+  setup: () => ({ open: ref(true), title: ref('') }),
+  template: `<div>
+    <MdFilledButton label="New event" @click="open = true" />
+    <MdDialog v-model="open" full-screen>
+      <template #header>New event</template>
+      <MdOutlinedTextField v-model="title" label="Title" />
+      <template #action><MdTextButton label="Save" @click="open = false" /></template>
+    </MdDialog>
+  </div>`,
+});

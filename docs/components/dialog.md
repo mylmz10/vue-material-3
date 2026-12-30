@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue';
 const open = ref(false);
+const fullScreen = ref(false);
+const event = ref({ title: '', place: '', notes: '' });
 </script>
 
 # Dialog
@@ -20,6 +22,36 @@ Dialogs interrupt the current flow to ask for confirmation or collect focused in
     </template>
   </MdDialog>
 </div>
+
+## Full-screen dialog
+
+<div class="md-doc-preview">
+  <MdFilledTonalButton label="New event" @click="fullScreen = true" />
+  <MdDialog v-model="fullScreen" full-screen>
+    <template #header>New event</template>
+    <div class="md-doc-preview__form">
+      <MdOutlinedTextField v-model="event.title" label="Title" />
+      <MdOutlinedTextField v-model="event.place" label="Place" />
+      <MdOutlinedTextField v-model="event.notes" label="Notes" />
+    </div>
+    <template #action><MdTextButton label="Save" @click="fullScreen = false" /></template>
+  </MdDialog>
+</div>
+
+```vue
+<MdDialog v-model="open" full-screen="compact">
+  <template #header>New event</template>
+  <MdOutlinedTextField v-model="title" label="Title" />
+  <template #footer="{ fullScreen }">
+    <MdTextButton v-if="!fullScreen" label="Cancel" @click="open = false" />
+  </template>
+  <template #action><MdTextButton label="Save" @click="save" /></template>
+</MdDialog>
+```
+
+A full-screen dialog suits a task with several steps or fields on a phone. A bar at the top holds the close button, the title, and the `action` slot for the button that confirms the task. `full-screen` always fills the window. `full-screen="compact"` fills it only below 600px, and is a basic dialog above that, where `action` joins the buttons in the footer. In a full-screen dialog the footer becomes a bar along the bottom, and is left out without the slot.
+
+Focus starts in the content and not on the close button. Set `initial-focus` to change that.
 
 ## Import
 
@@ -50,13 +82,15 @@ const open = ref(false);
 
 ### Props
 
-| Prop                                   | Default | Description                                                |
-| -------------------------------------- | ------- | ---------------------------------------------------------- |
-| `modelValue`                           | `false` | Open state; bind with `v-model`.                           |
-| `closeOnEscape / closeOnBackdropClick` | `true`  | Allow Escape and backdrop dismissal.                       |
-| `trapFocus / restoreFocus`             | `true`  | Wrap Tab focus and restore launcher focus.                 |
-| `initialFocus`                         | `null`  | Selector or function identifying the initial focus target. |
-| `keepMounted`                          | `false` | Retain hidden slot content while closed.                   |
+| Prop                                   | Default   | Description                                                    |
+| -------------------------------------- | --------- | -------------------------------------------------------------- |
+| `modelValue`                           | `false`   | Open state; bind with `v-model`.                               |
+| `fullScreen`                           | `false`   | `true` fills the window; `'compact'` does so only below 600px. |
+| `closeLabel`                           | `'Close'` | Accessible label of the close button in a full-screen dialog.  |
+| `closeOnEscape / closeOnBackdropClick` | `true`    | Allow Escape and backdrop dismissal.                           |
+| `trapFocus / restoreFocus`             | `true`    | Wrap Tab focus and restore launcher focus.                     |
+| `initialFocus`                         | `null`    | Selector or function identifying the initial focus target.     |
+| `keepMounted`                          | `false`   | Retain hidden slot content while closed.                       |
 
 ### Events
 
@@ -64,7 +98,7 @@ const open = ref(false);
 
 ### Slots
 
-`header` supplies the title, `default` the body, and `footer` the actions.
+`header` supplies the title, `default` the body, and `footer` the actions. `footer` receives `{ fullScreen }`. `action` holds the button that confirms a full-screen dialog.
 
 ### Accessibility
 
