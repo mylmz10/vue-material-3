@@ -31,7 +31,7 @@ Browse all 39 component groups. Each reference follows the same structure: **Exa
 | [Progress](/components/progress)                   | `MdLinearProgressIndicator`, `MdCircularProgressIndicator`                                      |
 | [Radio](/components/radio)                         | `MdRadio`                                                                                       |
 | [Scroll Field](/components/scroll-field)           | `MdScrollField`                                                                                 |
-| [Search](/components/search)                       | `MdSearch`                                                                                      |
+| [Search](/components/search)                       | `MdSearch`, `MdSearchView`                                                                      |
 | [Segmented Button](/components/segmented-button)   | `MdSegmentedButton`, `MdSegmentedButtonSet`                                                     |
 | [Select](/components/select)                       | `MdFilledSelect`, `MdOutlinedSelect`, `MdSelectOption`                                          |
 | [Side Sheet](/components/side-sheet)               | `MdSideSheet`                                                                                   |

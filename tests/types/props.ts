@@ -16,6 +16,7 @@ import {
   MdNavigationBar,
   MdNavigationRail,
   MdScrollField,
+  MdSearchView,
   MdSlider,
   MdSplitButton,
   MdTimePicker,
@@ -49,6 +50,7 @@ h(MdDialog, { modelValue: true, fullScreen: 'compact', closeLabel: 'Kapat' });
 h(MdList, { variant: 'segmented' });
 h(MdMenu, { variant: 'expressive', color: 'vibrant' }, () => h(MdMenuGroup, { label: 'Sort by' }));
 h(MdSlider, { size: 'medium', modelValue: 40, icon: 'volume_up', orientation: 'vertical' });
+h(MdSearchView, { modelValue: '', open: true, layout: 'docked', onSearch: (text: string) => text });
 h(MdSlider, { centered: true });
 h(MdLinearProgressIndicator, { wavy: true, thick: true, value: 40 });
 h(MdSplitButton, { label: 'Send', color: 'tonal', size: 'xsmall', open: true });

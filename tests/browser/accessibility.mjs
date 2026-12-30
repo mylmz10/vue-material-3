@@ -326,6 +326,46 @@ try {
     await size(1000);
   });
 
+  await check('a search view docks to its bar or fills a compact window', async () => {
+    const box = (selector) => ev(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom].map(Math.round); })()`);
+    const size = (width) => command('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+    const focused = (text) => waitFor(`document.activeElement.textContent.includes('${text}')`);
+    const input = '#search-view .search-input';
+    await ev(`document.querySelector('${input}').focus()`);
+    await frame();
+    assert.equal(await ev('window.fixture.state.searchOpen'), false);
+    await click(input);
+    await waitFor("window.fixture.state.searchOpen && document.querySelector('.md-search-view__docked').matches(':popover-open')");
+    await frame();
+    const bar = await box('#search-view .search-container');
+    const panel = await box('.md-search-view__docked');
+    assert.deepEqual([panel[0], panel[1], panel[2]], [bar[0], bar[3] + 2, bar[2]]);
+    await key('ArrowDown');
+    await focused('Lisbon');
+    await key('ArrowUp');
+    await waitFor(`document.activeElement === document.querySelector('${input}')`);
+    await key('Escape');
+    await waitFor('!window.fixture.state.searchOpen');
+    await key('ArrowDown');
+    await waitFor('window.fixture.state.searchOpen');
+    await ev("document.querySelector('#card [tabindex], #card button').focus()");
+    await waitFor('!window.fixture.state.searchOpen');
+
+    await size(400);
+    await ev(`document.querySelector('${input}').focus()`);
+    await command('Input.insertText', { text: 'L' });
+    await waitFor("window.fixture.state.searchOpen && !!document.activeElement.closest('.md-search-view__full-screen')");
+    assert.equal(await ev('document.activeElement.selectionStart'), 1);
+    assert.deepEqual(await box('.md-search-view__full-screen'), [0, 0, 400, 1000]);
+    await key('ArrowDown');
+    await key('ArrowDown');
+    await focused('Tokyo');
+    await key('Enter');
+    await waitFor("!window.fixture.state.searchOpen && window.fixture.state.searchText === 'Tokyo'");
+    await waitFor(`document.activeElement === document.querySelector('${input}')`);
+    await size(1000);
+  });
+
   await check('dialogs use their container color without a tint', async () => {
     await ev('window.fixture.state.dialog = true');
     await waitFor('!!document.querySelector("dialog[open]")');

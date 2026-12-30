@@ -12,6 +12,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 const props = defineProps({
   open: Boolean,
   anchor: { type: Function, required: true },
+  gap: { type: Number, default: 4 },
+  maxHeight: { type: Number, default: 280 },
 });
 const emit = defineEmits(['dismiss']);
 const surface = ref(null);
@@ -35,16 +37,16 @@ const position = () => {
     return;
   }
   const width = Math.min(rect.width, Math.max(0, rightEdge - leftEdge));
-  const below = Math.max(0, bottomEdge - rect.bottom - 4);
-  const above = Math.max(0, rect.top - topEdge - 4);
+  const below = Math.max(0, bottomEdge - rect.bottom - props.gap);
+  const above = Math.max(0, rect.top - topEdge - props.gap);
   panel.style.width = `${width}px`;
-  const desired = Math.min(280, panel.scrollHeight);
+  const desired = Math.min(props.maxHeight, panel.scrollHeight);
   const opensAbove = below < desired && above > below;
   const height = opensAbove ? above : below;
   panel.style.left = `${Math.max(leftEdge, Math.min(rect.left, rightEdge - width))}px`;
-  panel.style.top = opensAbove ? 'auto' : `${Math.max(topEdge, rect.bottom + 4)}px`;
-  panel.style.bottom = opensAbove ? `${window.innerHeight - Math.min(rect.top - 4, bottomEdge)}px` : 'auto';
-  panel.style.maxHeight = `${Math.min(280, height)}px`;
+  panel.style.top = opensAbove ? 'auto' : `${Math.max(topEdge, rect.bottom + props.gap)}px`;
+  panel.style.bottom = opensAbove ? `${window.innerHeight - Math.min(rect.top - props.gap, bottomEdge)}px` : 'auto';
+  panel.style.maxHeight = `${Math.min(props.maxHeight, height)}px`;
   panel.style.transformOrigin = opensAbove ? 'bottom' : 'top';
 };
 

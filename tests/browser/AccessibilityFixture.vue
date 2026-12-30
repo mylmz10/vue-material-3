@@ -41,6 +41,7 @@ const {
   MdSideSheet,
   MdBottomSheet,
   MdSearch,
+  MdSearchView,
   MdTopAppBar,
   MdOutlinedSelect,
   MdFilledSelect,
@@ -65,6 +66,8 @@ const state = reactive({
   time: '10:30',
   dialog: false,
   fullScreen: false,
+  searchOpen: false,
+  searchText: '',
   timeOpen: false,
   dateOpen: false,
   sheet: false,
@@ -160,6 +163,13 @@ const destinations = [
     <section id="progress" class="mirror"><MdLinearProgressIndicator :value="40" /><MdLinearProgressIndicator wavy :value="40" /><MdLoadingIndicator /></section>
     <section id="fields" class="mirror"><MdOutlinedTextField model-value="Ada" label="Outlined" /><MdFilledTextField model-value="Ada" label="Filled" /><MdOutlinedTextField label="Empty" /></section>
     <section id="search" class="mirror"><MdSearch model-value="Tea" show-avatar supporting-text="Mail" /></section>
+    <section id="search-view" class="mirror">
+      <MdSearchView v-model="state.searchText" v-model:open="state.searchOpen" aria-label="Search trips">
+        <template #default="{ close }"
+          ><MdList><MdListItem v-for="name in ['Lisbon', 'Tokyo']" :key="name" interactive :headline="name" @click="(state.searchText = name), close()" /></MdList
+        ></template>
+      </MdSearchView>
+    </section>
     <section id="app-bar" class="mirror"><MdTopAppBar title="Title" navigation-icon="menu" :actions="[{ label: 'More', icon: 'more_vert' }]" /></section>
     <section id="app-bar-flexible" class="mirror">
       <MdTopAppBar variant="large-flexible" title="Lisbon" subtitle="May" navigation-icon="arrow_back" :actions="[{ label: 'More', icon: 'more_vert' }]" />

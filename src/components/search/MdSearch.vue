@@ -2,7 +2,7 @@
   <div class="search-wrapper" :class="$attrs.class" :style="$attrs.style">
     <div class="search-container" :class="{ 'search-container--two-line': twoLine }">
       <button :aria-label="searchLabel" class="search-action search-action--leading" type="button" :disabled="disabled" @click="$emit('searchClick')">
-        <MdIcon>search</MdIcon>
+        <MdIcon>{{ leadingIcon }}</MdIcon>
       </button>
 
       <span class="search-text">
@@ -54,6 +54,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
   disabled: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
+  leadingIcon: { type: String, default: 'search' },
   searchLabel: { type: String, default: 'Search' },
   trailingLabel: { type: String, default: 'Voice search' },
   // An empty icon leaves only the clear button, shown while there is text.
