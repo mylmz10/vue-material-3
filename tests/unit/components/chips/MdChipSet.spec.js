@@ -126,10 +126,10 @@ describe('MdChipSet', () => {
     await nextTick();
     await nextTick();
     const stops = () => wrapper.findAll('.md-chip[tabindex="0"]');
-    expect(stops().map((chip) => chip.text())).toEqual(['B']);
+    expect(stops().map((chip) => chip.get('.md-chip__text').text())).toEqual(['B']);
     disabled.value = true;
     await nextTick();
-    expect(stops().map((chip) => chip.text())).toEqual(['A']);
+    expect(stops().map((chip) => chip.get('.md-chip__text').text())).toEqual(['A']);
     removed.value = true;
     await nextTick();
     expect(stops()).toHaveLength(1);

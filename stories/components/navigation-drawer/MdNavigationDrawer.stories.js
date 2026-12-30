@@ -27,7 +27,7 @@ const Template = (args) => ({
   template: `<div style="position: relative; min-height: 320px; padding: 16px;">
     <MdFilledButton :label="opened ? 'Close Drawer' : 'Open Drawer'" @click="toggle" />
     <div style="margin-top: 12px; max-width: 360px;">
-      <MdNavigationDrawer :opened="opened" :modal="args.modal" @change="opened = $event">
+      <MdNavigationDrawer v-model="opened" :modal="args.modal">
         <MdList>
           <MdListItem headline="Inbox" icon="inbox" :selected="true" />
           <MdListItem headline="Starred" icon="star" />

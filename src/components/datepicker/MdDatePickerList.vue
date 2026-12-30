@@ -127,6 +127,7 @@ watch(
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
 
@@ -154,7 +155,7 @@ $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
     min-height: var(--menu-list-item-container-height, #{map.get($theme, menu-list-item-container-height)});
     padding: 0 16px;
     position: relative;
-    text-align: left;
+    text-align: start;
     transition: background-color 150ms ease, color 150ms ease;
     width: 100%;
 
@@ -172,11 +173,13 @@ $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
 
     &:hover:not(:disabled),
     &:focus-visible:not(:disabled) {
-      outline: none;
-
       &::before {
         opacity: var(--menu-list-item-hover-state-layer-opacity, #{map.get($theme, menu-list-item-hover-state-layer-opacity)});
       }
+    }
+
+    &:focus-visible:not(:disabled) {
+      @include focus.ring(-3px);
     }
 
     &:focus-visible:not(:disabled)::before {

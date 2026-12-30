@@ -3,7 +3,10 @@ import MdCircularProgressIndicator from '../../../src/components/progress-indica
 export default {
   title: 'Components/Progress Indicators',
   component: MdCircularProgressIndicator,
-  argTypes: {},
+  argTypes: {
+    wavy: { control: 'boolean' },
+    thick: { control: 'boolean' },
+  },
 };
 
 const Template = (args) => ({
@@ -18,4 +21,10 @@ export const CircularProgressIndicator = Template.bind({});
 CircularProgressIndicator.args = {
   value: 40,
   indeterminate: true,
+};
+
+export const WavyCircularProgressIndicator = Template.bind({});
+WavyCircularProgressIndicator.args = {
+  value: 40,
+  wavy: true,
 };

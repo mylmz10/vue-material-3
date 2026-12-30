@@ -1,0 +1,115 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$theme: tokens.md-comp-list-values(theme.dependencies());
+$outer: map.get($theme, container-shape);
+
+@mixin _all-corners($radius) {
+  --_md-list-item-start-corner: #{$radius};
+  --_md-list-item-end-corner: #{$radius};
+}
+
+// The M3 Expressive list: every item is a surface of its own, and its corners follow its state.
+@mixin styles {
+  .md-list--segmented {
+    display: flex;
+    flex-direction: column;
+    gap: map.get($theme, segmented-gap);
+    padding-block: 0;
+    border-radius: $outer;
+    background-color: transparent;
+    // The outer corners of the whole list, whatever the state of the item there.
+    --_md-list-first-corner: 0px;
+    --_md-list-last-corner: 0px;
+
+    > :first-child {
+      --_md-list-first-corner: #{$outer};
+    }
+
+    > :last-child {
+      --_md-list-last-corner: #{$outer};
+    }
+
+    > .md-list-group > .md-list-group__panel {
+      --_md-list-first-corner: 0px;
+
+      > .md-list-group__items {
+        display: flex;
+        flex-direction: column;
+        gap: map.get($theme, segmented-gap);
+
+        > :first-child {
+          margin-block-start: map.get($theme, segmented-gap);
+        }
+
+        > :not(:last-child) {
+          --_md-list-last-corner: 0px;
+        }
+      }
+    }
+
+    > .md-list-group--expanded > .md-list-item {
+      --_md-list-last-corner: 0px;
+    }
+
+    // Keeps the item clear of its actions, and both inside the corners of the row.
+    > .md-list-swipe > .md-list-swipe__scroller {
+      border-radius: max(#{map.get($theme, list-item-container-expressive-shape)}, var(--_md-list-first-corner))
+        max(#{map.get($theme, list-item-container-expressive-shape)}, var(--_md-list-first-corner)) max(#{map.get($theme, list-item-container-expressive-shape)}, var(--_md-list-last-corner))
+        max(#{map.get($theme, list-item-container-expressive-shape)}, var(--_md-list-last-corner));
+    }
+
+    > .md-list-swipe--revealed .md-list-item {
+      @include _all-corners($outer);
+    }
+
+    > .md-list-item,
+    > .md-list-group > .md-list-item,
+    > .md-list-group > .md-list-group__panel > .md-list-group__items > .md-list-item,
+    > .md-list-swipe > .md-list-swipe__scroller > .md-list-item {
+      @include _all-corners(map.get($theme, list-item-container-expressive-shape));
+      flex: none;
+      --_start: max(var(--_md-list-item-start-corner), var(--_md-list-first-corner));
+      --_end: max(var(--_md-list-item-end-corner), var(--_md-list-last-corner));
+      border-radius: var(--_start) var(--_start) var(--_end) var(--_end);
+      background-color: var(--md-list-item-container-color, #{map.get($theme, list-item-segmented-container-color)});
+      transition: border-radius 200ms cubic-bezier(0.2, 0, 0, 1);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      .md-ripple {
+        border-radius: inherit;
+      }
+
+      &--interactive:hover {
+        @include _all-corners(map.get($theme, list-item-hovered-container-expressive-shape));
+      }
+
+      &--selected,
+      &--interactive:active,
+      &:focus-visible {
+        @include _all-corners(map.get($theme, list-item-selected-container-expressive-shape));
+      }
+
+      // Kept apart, so that a browser without :has() still applies the rule above.
+      &:has(> .md-list-item__link:focus-visible) {
+        @include _all-corners(map.get($theme, list-item-focused-container-expressive-shape));
+      }
+
+      &--selected {
+        --md-list-item-label-text-color: #{map.get($theme, list-item-selected-label-text-color)};
+        --md-list-item-supporting-text-color: #{map.get($theme, list-item-selected-supporting-text-color)};
+        --md-list-item-trailing-text-color: #{map.get($theme, list-item-selected-trailing-supporting-text-color)};
+        background-color: map.get($theme, list-item-selected-container-color);
+        color: map.get($theme, list-item-selected-leading-icon-color);
+
+        .md-list-item__state-layer {
+          opacity: 0;
+        }
+      }
+    }
+  }
+}

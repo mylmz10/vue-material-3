@@ -1,29 +1,34 @@
 <template>
-  <div class="md-tabs" role="tablist" :aria-label="ariaLabel || undefined" :aria-orientation="orientation" @keydown="onTabListKeydown">
+  <div class="md-tabs" :class="{ 'md-tabs--scrollable': scrollable }" role="tablist" :aria-label="ariaLabel || undefined" :aria-orientation="orientation" @keydown="onTabListKeydown">
     <slot />
   </div>
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, nextTick, provide, ref, watch, onUpdated } from 'vue';
+import { itemValue } from '../../composables/itemValue';
 import { mdTabsContextKey } from './tabsContext';
 
 const props = defineProps({
+  // The selected tab's `value`, or its index when tabs have no value.
   modelValue: {
-    type: Number,
+    type: [String, Number],
     default: undefined,
   },
   activationMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'auto' | 'manual'>} */ (String),
     default: 'auto',
     validator: (value) => ['auto', 'manual'].includes(value),
   },
+  // Keeps tabs at their natural width and scrolls the row when they do not fit.
+  scrollable: { type: Boolean, default: false },
   loop: {
     type: Boolean,
     default: true,
   },
   orientation: {
-    type: String,
+    type: /** @type {import('vue').PropType<'horizontal' | 'vertical'>} */ (String),
     default: 'horizontal',
     validator: (value) => ['horizontal', 'vertical'].includes(value),
   },
@@ -39,6 +44,8 @@ const selectedIndex = ref(0);
 const focusedIndex = ref(0);
 
 const isControlled = computed(() => props.modelValue !== undefined);
+const valueAt = (index) => itemValue(tabs.value[index], index);
+const modelIndex = () => tabs.value.findIndex((tab, index) => itemValue(tab, index) === props.modelValue);
 
 const orderTabs = (tabList) => {
   const ordered = [...tabList];
@@ -110,15 +117,17 @@ const syncState = ({ emitCorrection = true } = {}) => {
     return;
   }
 
-  const desiredSelectedIndex = isControlled.value ? props.modelValue : selectedIndex.value;
+  const requestedIndex = isControlled.value ? modelIndex() : selectedIndex.value;
+  // An index past the end still selects the nearest tab.
+  const desiredSelectedIndex = requestedIndex === -1 && typeof props.modelValue === 'number' ? props.modelValue : requestedIndex;
   const nextSelectedIndex = findNearestEnabledIndex(desiredSelectedIndex);
   const nextFocusedIndex = findNearestEnabledIndex(focusedIndex.value);
 
   selectedIndex.value = nextSelectedIndex === -1 ? 0 : nextSelectedIndex;
   focusedIndex.value = nextFocusedIndex === -1 ? selectedIndex.value : nextFocusedIndex;
 
-  if (emitCorrection && isControlled.value && nextSelectedIndex !== -1 && props.modelValue !== nextSelectedIndex) {
-    emit('update:modelValue', nextSelectedIndex);
+  if (emitCorrection && isControlled.value && nextSelectedIndex !== -1 && props.modelValue !== valueAt(nextSelectedIndex)) {
+    emit('update:modelValue', valueAt(nextSelectedIndex));
   }
 };
 
@@ -129,8 +138,9 @@ const emitSelection = (index, reason) => {
 
   selectedIndex.value = index;
   focusedIndex.value = index;
-  emit('change', { index, reason });
-  emit('update:modelValue', index);
+  const value = valueAt(index);
+  emit('change', { index, value, reason });
+  emit('update:modelValue', value);
 };
 
 const getTabIndexById = (tabId) => {
@@ -284,8 +294,9 @@ const onTabListKeydown = (event) => {
 
   const currentIndex = resolveCurrentFocusIndex(event.target);
 
-  const nextKey = props.orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight';
-  const previousKey = props.orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
+  const [forward, back] = isRtl(event.currentTarget) ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+  const nextKey = props.orientation === 'vertical' ? 'ArrowDown' : forward;
+  const previousKey = props.orientation === 'vertical' ? 'ArrowUp' : back;
 
   if (event.key === nextKey) {
     event.preventDefault();
@@ -382,5 +393,15 @@ defineExpose({
   display: flex;
   flex-wrap: nowrap;
   width: 100%;
+
+  &--scrollable {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+
+    > * {
+      flex: none;
+    }
+  }
 }
 </style>

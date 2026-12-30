@@ -1,0 +1,15 @@
+@use '../theme/md-sys-color' as theme;
+
+// The state layer alone is about 1.2:1 against its container, so every control
+// also draws this ring for keyboard focus. Use a negative offset where an ancestor clips.
+@mixin ring($offset: 2px, $color: theme.value('secondary')) {
+  outline: 3px solid var(--md-focus-ring-color, #{$color});
+  outline-offset: $offset;
+}
+
+// For controls whose focusable input is visually hidden.
+@mixin input-ring($offset: 2px) {
+  &:has(> input:focus-visible) {
+    @include ring($offset);
+  }
+}

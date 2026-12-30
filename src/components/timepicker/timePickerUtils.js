@@ -53,9 +53,7 @@ export const withHour = (value, hourValue, meridiem, hourCycle = HOUR_CYCLE_12) 
   const parts = toDisplayParts(value);
   const resolvedHourCycle = normalizeHourCycle(hourCycle);
   return {
-    hour24: resolvedHourCycle === HOUR_CYCLE_24
-      ? clamp(Number(hourValue) || 0, 0, 23)
-      : to24Hour(hourValue, meridiem ?? parts.meridiem),
+    hour24: resolvedHourCycle === HOUR_CYCLE_24 ? clamp(Number(hourValue) || 0, 0, 23) : to24Hour(hourValue, meridiem ?? parts.meridiem),
     minute: parts.minute,
   };
 };
@@ -204,7 +202,7 @@ export const getDialDistanceFromPointer = (event, element) => {
   const centerY = rect.top + rect.height / 2;
   const dx = event.clientX - centerX;
   const dy = event.clientY - centerY;
-  return Math.sqrt((dx ** 2) + (dy ** 2));
+  return Math.sqrt(dx ** 2 + dy ** 2);
 };
 
 export const sanitizeHourInput = (value) => `${value}`.replace(/\D/g, '').slice(0, 2);

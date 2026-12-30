@@ -15,7 +15,7 @@
         :disabled="disabled"
       >
         <template #end>
-          <button type="button" class="md-time-picker-field__icon-button" :disabled="disabled" aria-label="Open time picker" @click.stop="openPicker">
+          <button type="button" class="md-time-picker-field__icon-button" :disabled="disabled" :aria-label="text.openPicker" @click.stop="openPicker">
             <MdIcon>schedule</MdIcon>
           </button>
         </template>
@@ -29,6 +29,7 @@
       :entry-mode="entryMode"
       :hour-cycle="hourCycle"
       :locale="locale"
+      :labels="labels"
       :cancel-text="cancelText"
       :confirm-text="confirmText"
       @update:modelValue="handlePickerValueUpdate"
@@ -44,6 +45,7 @@ import MdFilledTextField from '../text-field/MdFilledTextField.vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdOutlinedTextField from '../text-field/MdOutlinedTextField.vue';
 import MdRequiredSelection from '../field/MdRequiredSelection.vue';
+import { TIME_PICKER_LABELS } from './timePickerLabels';
 import MdTimePicker from './MdTimePicker.vue';
 import { formatDisplayValue, parseModelValue } from './timePickerUtils';
 
@@ -66,7 +68,7 @@ const props = defineProps({
     default: false,
   },
   entryMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'dial' | 'input'>} */ (String),
     default: 'dial',
   },
   error: {
@@ -89,6 +91,11 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // Replaces any of the fixed texts, for example `{ selectTime: 'Saat seçin' }`.
+  labels: {
+    type: /** @type {import('vue').PropType<Partial<import('../../types').TimePickerLabels>>} */ (Object),
+    default: () => ({}),
+  },
   locale: {
     type: String,
     default: 'en-US',
@@ -105,6 +112,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
+const text = computed(() => ({ ...TIME_PICKER_LABELS, ...props.labels }));
 const isOpen = ref(false);
 const fieldEl = ref(null);
 const hasSelection = computed(() => !!parseModelValue(props.modelValue));
@@ -113,7 +121,7 @@ onBeforeMount(() => {
   initialValue = props.modelValue;
 });
 const fieldComponent = computed(() => (props.fieldVariant === 'filled' ? MdFilledTextField : MdOutlinedTextField));
-const resolvedLabel = computed(() => props.label || 'Time');
+const resolvedLabel = computed(() => props.label || text.value.time);
 const displayValue = ref('');
 const syncDisplayValue = (value) => {
   displayValue.value = value ? formatDisplayValue(value, props.locale, props.hourCycle) : '';

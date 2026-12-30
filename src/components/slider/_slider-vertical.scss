@@ -1,0 +1,65 @@
+// A vertical slider is the horizontal one in a vertical writing mode that runs from bottom to top.
+// Logical properties turn by themselves, so only transforms and clip paths are left.
+@mixin styles {
+  .md-slider.md-slider--vertical {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    inline-size: 200px;
+    block-size: min-content;
+
+    .md-slider__label {
+      transform: translateY(50%) scale(0);
+      transform-origin: right center;
+
+      span {
+        writing-mode: horizontal-tb;
+        direction: ltr;
+      }
+    }
+
+    .md-slider__label--visible {
+      transform: translateY(50%) scale(1);
+    }
+
+    .md-slider__track-container,
+    .md-slider__tick-container {
+      transform: translateX(-50%);
+    }
+
+    .md-slider__tick {
+      transform: translate(-50%, 50%);
+    }
+
+    &.md-slider--sized {
+      .md-slider__tick {
+        transform: translateY(50%);
+      }
+
+      .md-slider__input {
+        @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+          &:active#{$thumb} {
+            transform: scaleY(var(--md-slider-pressed-scale));
+          }
+        }
+      }
+    }
+
+    &.md-slider--range {
+      .md-slider__input--start {
+        clip-path: inset(var(--md-slider-clip-start) 0 0 0);
+
+        &:focus-visible {
+          clip-path: inset(calc(var(--md-slider-clip-start) - 5px) 0 -5px 0);
+        }
+      }
+
+      .md-slider__input--end {
+        clip-path: inset(0 0 var(--md-slider-clip-end) 0);
+
+        &:focus-visible {
+          clip-path: inset(-5px 0 calc(var(--md-slider-clip-end) - 5px) 0);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$theme: tokens.md-comp-full-screen-dialog-values(theme.dependencies());
+$motion: tokens.md-sys-motion-values();
+
+// Child selectors keep a dialog that is opened from the content intact.
+@mixin styles {
+  .md-modal--full-screen > .md-modal__container {
+    inset: 0;
+    max-block-size: none;
+    max-inline-size: none;
+    padding: 0;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    border-radius: map.get($theme, container-shape);
+    background-color: var(--md-dialog-container-color);
+    --md-dialog-container-color: #{map.get($theme, container-color)};
+
+    > .md-modal__bar {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 4px;
+      box-sizing: content-box;
+      min-block-size: map.get($theme, header-container-height);
+      padding-block-start: env(safe-area-inset-top, 0px);
+      padding-inline: 4px 8px;
+      transition: background-color 200ms linear;
+
+      > .md-modal__header {
+        flex: 1;
+        min-inline-size: 0;
+        padding: 0;
+        overflow: hidden;
+        font-size: map.get($theme, header-headline-size);
+        font-weight: map.get($theme, header-headline-weight);
+        letter-spacing: map.get($theme, header-headline-tracking);
+        line-height: map.get($theme, header-headline-line-height);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    > .md-modal__content {
+      flex: 1;
+      margin: 0;
+      padding-block: 16px 24px;
+      overscroll-behavior: contain;
+    }
+
+    > .md-modal__footer {
+      box-sizing: border-box;
+      min-block-size: map.get($theme, action-bar-container-height);
+      padding-block: 8px;
+      border-block-start: map.get($theme, with-divider-divider-height) solid theme.value('outline-variant');
+    }
+  }
+
+  .md-modal--scrolled > .md-modal__container > .md-modal__bar {
+    background-color: map.get($theme, header-on-scroll-container-color);
+  }
+
+  .md-modal--full-screen.v-enter-active > .md-modal__container {
+    animation: md-dialog-full-screen-enter #{map.get($motion, duration-medium3)} #{map.get($motion, easing-emphasized-decelerate)};
+  }
+
+  @keyframes md-dialog-full-screen-enter {
+    from {
+      translate: 0 56px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-modal--full-screen > .md-modal__container {
+      animation: none !important;
+
+      > .md-modal__bar {
+        transition: none;
+      }
+    }
+  }
+}

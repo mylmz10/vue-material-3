@@ -304,6 +304,7 @@ onBeforeUnmount(cancelFilter);
 
 <style lang="scss">
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 .md-autocomplete__option--committed {
   background-color: #{theme.value('secondary-container')};
@@ -341,7 +342,7 @@ onBeforeUnmount(cancelFilter);
   color: inherit;
   cursor: pointer;
   &:focus-visible {
-    outline: 2px solid currentColor;
+    @include focus.ring(-3px);
   }
 }
 .md-autocomplete__option--disabled {
@@ -354,6 +355,7 @@ onBeforeUnmount(cancelFilter);
     width: 100%;
   }
   .md-list {
+    --md-sys-density-scale: 0;
     width: 100%;
     min-width: 0;
     max-height: min(50dvh, 400px);

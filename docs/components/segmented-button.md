@@ -5,7 +5,7 @@ const selected = ref(1);
 
 # Segmented Button
 
-Segmented buttons let users select from a small set of related options.
+Segmented buttons let users select from a small set of related options. For new designs, Material 3 Expressive recommends a connected [button group](/components/button-group).
 
 ## Example
 
@@ -38,16 +38,17 @@ const items = [{ label: 'Day' }, { label: 'Week' }, { label: 'Month' }];
 
 ### Props
 
-| Prop                                                  | Default     | Description                                     |
-| ----------------------------------------------------- | ----------- | ----------------------------------------------- |
-| `MdSegmentedButtonSet.modelValue`                     | `undefined` | Selected index or index array.                  |
-| `MdSegmentedButtonSet.items`                          | `[]`        | Objects with label, icon, and disabled state.   |
-| `MdSegmentedButtonSet.multiselect`                    | `false`     | Allow multiple selected indices.                |
-| `MdSegmentedButton.selected / disabled / noCheckmark` | `false`     | Standalone button state and selected indicator. |
+| Prop                                                  | Default     | Description                                                                         |
+| ----------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| `MdSegmentedButtonSet.modelValue`                     | `undefined` | The selected item's `value`, or its index without one. An array with `multiselect`. |
+| `MdSegmentedButtonSet.items`                          | `[]`        | Objects with `label`, `value`, and `disabled`.                                      |
+| `MdSegmentedButtonSet.multiselect`                    | `false`     | Allow several selected segments.                                                    |
+| `MdSegmentedButtonSet.required`                       | `false`     | Keep at least one segment selected.                                                 |
+| `MdSegmentedButton.selected / disabled / noCheckmark` | `false`     | Standalone button state and selected indicator.                                     |
 
 ### Events
 
-`MdSegmentedButtonSet` emits `update:modelValue(index)`, `null`, or an index array. Standalone buttons accept native `@click`.
+`MdSegmentedButtonSet` emits `update:modelValue` with a value (or index), `null` when the selection is cleared, or an array. A second press clears a single selection unless `required` is set. Standalone buttons accept native `@click`.
 
 ### Slots
 

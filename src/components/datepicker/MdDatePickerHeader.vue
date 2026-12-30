@@ -2,21 +2,21 @@
   <div class="md-date-picker-header" :class="`md-date-picker-header--${variant}`">
     <template v-if="variant === 'docked'">
       <div class="md-date-picker-header__group">
-        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevMonth" aria-label="Previous month" @click="$emit('prev-month')" />
+        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevMonth" :aria-label="text.previousMonth" @click="$emit('prev-month')" />
         <button type="button" class="md-date-picker-header__value" :class="{ 'md-date-picker-header__value--disabled': viewMode === 'years' }" @click="$emit('toggle-months')">
           <span>{{ monthLabel }}</span>
           <MdIcon>arrow_drop_down</MdIcon>
         </button>
-        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextMonth" aria-label="Next month" @click="$emit('next-month')" />
+        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextMonth" :aria-label="text.nextMonth" @click="$emit('next-month')" />
       </div>
 
       <div class="md-date-picker-header__group">
-        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevYear" aria-label="Previous year" @click="$emit('prev-year')" />
+        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevYear" :aria-label="text.previousYear" @click="$emit('prev-year')" />
         <button type="button" class="md-date-picker-header__value" :class="{ 'md-date-picker-header__value--disabled': viewMode === 'months' }" @click="$emit('toggle-years')">
           <span>{{ year }}</span>
           <MdIcon>arrow_drop_down</MdIcon>
         </button>
-        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextYear" aria-label="Next year" @click="$emit('next-year')" />
+        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextYear" :aria-label="text.nextYear" @click="$emit('next-year')" />
       </div>
     </template>
 
@@ -31,8 +31,8 @@
         <MdIcon>{{ viewMode === 'years' ? 'arrow_drop_up' : 'arrow_drop_down' }}</MdIcon>
       </button>
       <div v-if="viewMode !== 'years'" class="md-date-picker-header__group md-date-picker-header__group--trailing">
-        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevMonth" aria-label="Previous month" @click="$emit('prev-month')" />
-        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextMonth" aria-label="Next month" @click="$emit('next-month')" />
+        <MdIconButton icon="chevron_left" type="button" :disabled="!canPrevMonth" :aria-label="text.previousMonth" @click="$emit('prev-month')" />
+        <MdIconButton icon="chevron_right" type="button" :disabled="!canNextMonth" :aria-label="text.nextMonth" @click="$emit('next-month')" />
       </div>
     </template>
   </div>
@@ -42,6 +42,7 @@
 import { computed } from 'vue';
 import MdIconButton from '../icon-button/MdIconButton.vue';
 import MdIcon from '../icon/MdIcon.vue';
+import { DATE_PICKER_LABELS } from './datePickerLabels';
 import { formatMonthLabel, getCombinedMonthYearLabel } from './datePickerUtils';
 
 const props = defineProps({
@@ -60,6 +61,11 @@ const props = defineProps({
   canPrevYear: {
     type: Boolean,
     default: true,
+  },
+  // Replaces any of the fixed texts, for example `{ selectDate: 'Tarih seçin' }`.
+  labels: {
+    type: Object,
+    default: () => ({}),
   },
   locale: {
     type: String,
@@ -85,6 +91,7 @@ const props = defineProps({
 
 defineEmits(['next-month', 'next-year', 'prev-month', 'prev-year', 'toggle-months', 'toggle-years']);
 
+const text = computed(() => ({ ...DATE_PICKER_LABELS, ...props.labels }));
 const monthLabel = computed(() => formatMonthLabel(props.year, props.month, props.locale, { short: props.variant === 'docked' }));
 const combinedMonthYearLabel = computed(() => getCombinedMonthYearLabel(props.year, props.month, props.locale));
 </script>
@@ -93,6 +100,7 @@ const combinedMonthYearLabel = computed(() => getCombinedMonthYearLabel(props.ye
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $docked-theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
 $modal-theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
@@ -103,6 +111,11 @@ $modal-theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
   gap: 8px;
   justify-content: space-between;
   padding: 8px 12px 12px;
+
+  // Previous and next follow the reading direction.
+  .md-icon-button:dir(rtl) .md-icon {
+    transform: scaleX(-1);
+  }
 
   &--docked {
     gap: 12px;
@@ -162,11 +175,13 @@ $modal-theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
 
     &:hover,
     &:focus-visible {
-      outline: none;
-
       &::before {
         opacity: var(--menu-button-hover-state-layer-opacity, #{map.get($docked-theme, menu-button-hover-state-layer-opacity)});
       }
+    }
+
+    &:focus-visible {
+      @include focus.ring;
     }
 
     &:focus-visible::before {
@@ -189,7 +204,8 @@ $modal-theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
     align-items: center;
     gap: 8px;
     min-height: var(--date-grid-row-height, #{map.get($docked-theme, date-container-height)});
-    padding: 4px 8px 4px 24px;
+    padding-block: 4px;
+    padding-inline: 24px 8px;
 
     .md-date-picker-header__value {
       color: var(--modal-menu-button-label-text-color, #{map.get($modal-theme, weekdays-label-text-color)});

@@ -39,13 +39,14 @@ const open = ref(false);
 
 ### Props
 
-| Prop                       | Default     | Description                                                                   |
-| -------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| `modelValue`               | `false`     | Open state; bind with `v-model`.                                              |
-| `text`                     | `''`        | Message content.                                                              |
-| `actionText`               | `undefined` | Optional action label; keeps the snackbar available.                          |
-| `timeout`                  | `20000`     | Automatic dismissal delay in milliseconds without an action; `0` disables it. |
-| `multiLine / longerAction` | `false`     | Layout variants.                                                              |
+| Prop                       | Default            | Description                                                                   |
+| -------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `modelValue`               | `false`            | Open state; bind with `v-model`.                                              |
+| `text`                     | `''`               | Message content.                                                              |
+| `actionText`               | `undefined`        | Optional action label; keeps the snackbar available.                          |
+| `closeLabel`               | `'Close snackbar'` | Accessible label of the close button.                                         |
+| `timeout`                  | `20000`            | Automatic dismissal delay in milliseconds without an action; `0` disables it. |
+| `multiLine / longerAction` | `false`            | Layout variants.                                                              |
 
 ### Events
 

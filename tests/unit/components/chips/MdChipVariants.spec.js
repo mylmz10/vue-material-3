@@ -55,4 +55,12 @@ describe('chip variants', () => {
 
     expect(wrapper.text()).toContain('lightbulb');
   });
+
+  it('shows the check on a selected filter chip and renders no empty icon slots', async () => {
+    const wrapper = mount(MdFilterChip, { props: { label: 'Deals' } });
+    expect(wrapper.find('.md-chip__leading').exists()).toBe(false);
+    expect(wrapper.find('.md-chip__trailing').exists()).toBe(false);
+    await wrapper.trigger('click');
+    expect(wrapper.get('.md-chip__leading').text()).toBe('check');
+  });
 });

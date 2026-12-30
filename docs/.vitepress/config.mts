@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitepress';
 
 export default defineConfig({
@@ -8,9 +9,10 @@ export default defineConfig({
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;600;700;900&display=swap' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/icon?family=Material+Icons' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined' }],
   ],
+  // Examples import the package by name so their source can be copied as is.
+  vite: { resolve: { alias: { 'vue-material-3': fileURLToPath(new URL('../../src/main.js', import.meta.url)) } } },
   cleanUrls: true,
   ignoreDeadLinks: [/^\/storybook\//],
   lastUpdated: true,
@@ -18,6 +20,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/installation' },
       { text: 'Components', link: '/components/' },
+      { text: 'Examples', link: '/examples/' },
       { text: 'API', link: '/api/' },
       { text: 'Migration', link: '/migration/' },
       { text: 'Storybook', link: 'https://mylmz10.github.io/vue-material-3/storybook/', target: '_blank' },
@@ -29,6 +32,18 @@ export default defineConfig({
           { text: 'Installation', link: '/guide/installation' },
           { text: 'Quick Start', link: '/guide/quick-start' },
           { text: 'Theming', link: '/guide/theming' },
+          { text: 'Density', link: '/guide/density' },
+          { text: 'Accessibility', link: '/guide/accessibility' },
+        ],
+      },
+      {
+        text: 'Examples',
+        items: [
+          { text: 'Overview', link: '/examples/' },
+          { text: 'Inbox', link: '/examples/inbox' },
+          { text: 'Chat', link: '/examples/chat' },
+          { text: 'Stays', link: '/examples/stays' },
+          { text: 'Food Delivery', link: '/examples/food-delivery' },
         ],
       },
       {
@@ -40,6 +55,7 @@ export default defineConfig({
           { text: 'Badge', link: '/components/badge' },
           { text: 'Bottom Sheet', link: '/components/bottom-sheet' },
           { text: 'Button', link: '/components/button' },
+          { text: 'Button Group', link: '/components/button-group' },
           { text: 'Card', link: '/components/card' },
           { text: 'Carousel', link: '/components/carousel' },
           { text: 'Checkbox', link: '/components/checkbox' },
@@ -48,24 +64,29 @@ export default defineConfig({
           { text: 'Dialog', link: '/components/dialog' },
           { text: 'Divider', link: '/components/divider' },
           { text: 'FAB', link: '/components/fab' },
+          { text: 'FAB Menu', link: '/components/fab-menu' },
           { text: 'Icon', link: '/components/icon' },
           { text: 'Icon Button', link: '/components/icon-button' },
           { text: 'List', link: '/components/list' },
+          { text: 'Loading Indicator', link: '/components/loading-indicator' },
           { text: 'Menu', link: '/components/menu' },
           { text: 'Navigation', link: '/components/navigation' },
           { text: 'Navigation Rail', link: '/components/navigation-rail' },
           { text: 'Progress', link: '/components/progress' },
           { text: 'Radio', link: '/components/radio' },
+          { text: 'Scroll Field', link: '/components/scroll-field' },
           { text: 'Search', link: '/components/search' },
           { text: 'Segmented Button', link: '/components/segmented-button' },
           { text: 'Select', link: '/components/select' },
           { text: 'Side Sheet', link: '/components/side-sheet' },
           { text: 'Slider', link: '/components/slider' },
           { text: 'Snackbar', link: '/components/snackbar' },
+          { text: 'Split Button', link: '/components/split-button' },
           { text: 'Switch', link: '/components/switch' },
           { text: 'Tabs', link: '/components/tabs' },
           { text: 'Text Field', link: '/components/text-field' },
           { text: 'Time Picker', link: '/components/time-picker' },
+          { text: 'Toolbar', link: '/components/toolbar' },
           { text: 'Tooltip', link: '/components/tooltip' },
           { text: 'Top App Bar', link: '/components/top-app-bar' },
           { text: 'API Reference', link: '/api/' },
@@ -74,9 +95,7 @@ export default defineConfig({
       },
       {
         text: 'Testing',
-        items: [
-          { text: 'Browser and Package Checks', link: '/testing/browser' },
-        ],
+        items: [{ text: 'Browser and Package Checks', link: '/testing/browser' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/mylmz10/vue-material-3' }],

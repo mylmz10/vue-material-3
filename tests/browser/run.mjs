@@ -1,23 +1,14 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { launchChrome } from './chrome.mjs';
+import { startFixtureServer, stopFixtureServer } from './server.mjs';
 
 const visual = process.argv.includes('--visual');
 const update = process.argv.includes('--update');
 const output = path.resolve('test-results/browser');
 await mkdir(output, { recursive: true });
-const server = await createServer({
-  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
-  optimizeDeps: {
-    noDiscovery: true,
-    include: ['vue', 'dayjs', 'dayjs/plugin/customParseFormat', 'dayjs/plugin/isToday', 'dayjs/plugin/localeData', 'dayjs/plugin/weekday', 'dayjs/locale/en', 'dayjs/locale/tr'],
-  },
-  logLevel: 'error',
-  css: { preprocessorOptions: { scss: { silenceDeprecations: ['if-function', 'global-builtin', 'color-functions', 'import'] } } },
-});
-await server.listen();
+const server = await startFixtureServer();
 let browser;
 try {
   browser = await launchChrome();
@@ -417,6 +408,171 @@ try {
       await key('ArrowLeft');
       await key('Escape');
     });
+    await check('select outside a dialog escapes clipping and opens toward the available space', async () => {
+      const trigger = '#clipped [role=combobox]';
+      const scrollTrigger = (block) => ev(`document.querySelector('${trigger}').scrollIntoView({ block: '${block}' })`);
+      const geometry = () =>
+        ev(`(() => {
+          const anchor = document.querySelector('#clipped .md-menu__activator').getBoundingClientRect();
+          const surface = document.querySelector('#clipped .md-menu__content').getBoundingClientRect();
+          const option = document.activeElement, r = option.getBoundingClientRect();
+          return { above: surface.bottom <= anchor.top, below: surface.top >= anchor.bottom, inside: surface.top >= 0 && surface.bottom <= innerHeight, width: Math.abs(surface.width - anchor.width),
+            hit: option.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) };
+        })()`);
+      for (const [block, side] of [
+        ['start', 'below'],
+        ['end', 'above'],
+      ]) {
+        await scrollTrigger(block);
+        // Native click avoids the helper's centering scroll.
+        await ev(`document.querySelector('${trigger}').click()`);
+        await waitFor('document.activeElement.matches("#clipped [role=option]")');
+        await waitFor('document.querySelector("#clipped .md-menu__content").getAnimations().every((a) => a.playState === "finished")');
+        const result = await geometry();
+        assert.equal(result[side], true, `${block}: ${JSON.stringify(result)}`);
+        assert.equal(result.inside, true, JSON.stringify(result));
+        assert.equal(result.hit, true);
+        assert.ok(result.width < 1);
+        await key('Escape');
+        await waitFor(`document.activeElement === document.querySelector('${trigger}')`);
+      }
+      // Neither side fits: the list is capped and the last option stays reachable.
+      await command('Emulation.setDeviceMetricsOverride', { width: 1000, height: 360, deviceScaleFactor: 1, mobile: false });
+      await scrollTrigger('center');
+      await ev(`document.querySelector('${trigger}').click()`);
+      await waitFor('document.activeElement.matches("#clipped [role=option]")');
+      await key('End');
+      await waitFor('document.activeElement.textContent.trim() === "h"');
+      await waitFor('document.querySelector("#clipped .md-menu__content").getAnimations().every((a) => a.playState === "finished")');
+      const short = await geometry();
+      assert.equal(short.inside && short.hit, true, JSON.stringify(short));
+      await key('Enter');
+      await waitFor('window.fixture.state.clippedSelect === "h"');
+      await command('Emulation.setDeviceMetricsOverride', { width: 1000, height: 900, deviceScaleFactor: 1, mobile: false });
+    });
+    await check('menu and submenu stay inside the inline edge and follow page scroll', async () => {
+      await click('#edge-menu-open');
+      await waitFor('document.activeElement.matches("#edge-menu [role=menuitem]")');
+      await key('ArrowRight');
+      await waitFor('document.activeElement.textContent.includes("Edge nested")');
+      const nested = await ev(`(() => {
+        const child = document.activeElement.closest('.md-menu__content').getBoundingClientRect();
+        const parent = document.querySelector('#edge-menu .md-menu__content').getBoundingClientRect();
+        return { right: child.right <= innerWidth && parent.right <= innerWidth, overlap: child.right - parent.left };
+      })()`);
+      assert.equal(nested.right, true);
+      assert.ok(nested.overlap <= 9, `submenu covers its parent: ${JSON.stringify(nested)}`);
+      await key('ArrowLeft');
+      const offset = () => ev('document.querySelector("#edge-menu .md-menu__content").getBoundingClientRect().top - document.querySelector("#edge-menu-open").getBoundingClientRect().top');
+      const before = await offset();
+      await ev('window.scrollBy({ top: 40, behavior: "instant" })');
+      await ev('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+      assert.ok(Math.abs((await offset()) - before) < 1);
+      await key('Escape');
+      await waitFor('document.activeElement.id === "edge-menu-open"');
+    });
+    await check('lists grow with their rows outside menus, and surface colors are configurable', async () => {
+      await click('#list-menu-open');
+      const result = await ev(`(() => {
+        const height = (id) => document.querySelector(id).offsetHeight;
+        const background = (id) => getComputedStyle(document.querySelector(id)).backgroundColor;
+        const probe = document.body.appendChild(document.createElement('i'));
+        probe.style.backgroundColor = 'var(--md-sys-color-primary-container)';
+        const primary = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { page: height('#page-list'), menu: height('#menu-list'), rail: background('#surface-rail'), pill: height('#expanded-rail .md-navigation-rail__indicator'), sheet: background('#surface-sheet'), primary, fab: background('#fab-primary'), extended: background('#fab-extended-primary'), surface: background('#fab-surface') };
+      })()`);
+      assert.ok(result.page > 440, JSON.stringify(result));
+      assert.equal(result.menu, 296); // 280px of rows plus the list's block padding
+      assert.equal(result.pill, 56);
+      assert.equal(result.rail, 'rgb(1, 2, 3)');
+      assert.equal(result.sheet, 'rgb(4, 5, 6)');
+      assert.equal(result.fab, result.primary);
+      assert.equal(result.extended, result.primary);
+      assert.notEqual(result.surface, result.primary);
+      await click('#list-menu-open');
+    });
+    await check('a modal date picker inside a modal sheet keeps its actions clickable', async () => {
+      await click('#open-nested');
+      await waitFor('document.querySelector("#nested-sheet")?.open');
+      await waitFor('document.querySelector("#nested-sheet > .md-sheet__panel").getAnimations().every(a => a.playState === "finished")');
+      await click('#nested-sheet [aria-label="Open date range picker"]');
+      await waitFor('document.querySelectorAll("dialog[open]").length === 2');
+      await ev('new Promise(resolve => setTimeout(resolve, 400))');
+      const ok = await ev(`(() => {
+        const button = Array.from(document.querySelectorAll('#nested-sheet dialog[open] button')).find((item) => item.textContent.trim() === 'OK');
+        button.id = 'nested-ok';
+        const r = button.getBoundingClientRect();
+        return r.width > 0 && button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })()`);
+      assert.equal(ok, true);
+      await click('#nested-ok');
+      await waitFor('document.querySelectorAll("dialog[open]").length === 1');
+      await key('Escape');
+      await waitFor('!document.querySelector("dialog[open]")');
+    });
+    await check('a selected filter chip paints its container above the page background', async () => {
+      const chip = await ev(`(() => {
+        const chip = document.querySelector('#filter-chip .md-chip');
+        chip.scrollIntoView({ block: 'center' });
+        const r = chip.getBoundingClientRect();
+        return { x: r.x + scrollX, y: r.y + scrollY + r.height / 2 - 12, width: r.width, height: 24, check: !!chip.querySelector('.md-chip__leading .md-icon') };
+      })()`);
+      assert.equal(chip.check, true);
+      const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: chip.x, y: chip.y, width: chip.width, height: chip.height, scale: 1 } });
+      // Sample the empty strip near the top edge, left of the label.
+      const pixel = await ev(`(async () => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,${data}';
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return Array.from(context.getImageData(image.width / 2, 2, 1, 1).data).slice(0, 3);
+      })()`);
+      assert.notDeepEqual(pixel, [255, 255, 255]);
+    });
+    await check('two-line search fits its bar and scrollable tabs reveal the focused tab', async () => {
+      const search = await ev(`(() => {
+        const text = document.querySelector('#two-line .supporting-text').getBoundingClientRect();
+        const input = document.querySelector('#two-line input').getBoundingClientRect();
+        const bar = document.querySelector('#two-line .search-container').getBoundingClientRect();
+        return { stacked: text.top >= input.bottom - 1, height: bar.height, inside: text.right <= bar.right && input.right <= bar.right };
+      })()`);
+      assert.deepEqual(search, { stacked: true, height: 56, inside: true });
+      await focus('#scroll-tabs [role=tab]');
+      await key('End');
+      const tabs = await ev(`(() => {
+        const row = document.querySelector('#scroll-tabs .md-tabs').getBoundingClientRect(), tab = document.activeElement.getBoundingClientRect();
+        return { text: document.activeElement.innerText.includes('Category 8'), visible: tab.right <= row.right + 1 && tab.left >= row.left - 1, width: row.width };
+      })()`);
+      assert.deepEqual(tabs, { text: true, visible: true, width: 300 });
+    });
+    await check('floating labels align with the field regardless of label length', async () => {
+      const inset = await ev(`Array.from(document.querySelectorAll('#long-label .md-field')).map((field) => {
+        const label = field.querySelector('.md-field__label'), r = label.getBoundingClientRect();
+        const text = r.left + parseFloat(getComputedStyle(label).paddingLeft) * 0.75 - field.getBoundingClientRect().left;
+        return { text, inside: r.right <= field.getBoundingClientRect().right };
+      })`);
+      assert.ok(Math.abs(inset[0].text - 16) < 1 && Math.abs(inset[2].text - 16) < 1, JSON.stringify(inset));
+      const notch = await ev(`(() => {
+        const field = document.querySelector('#long-label .md-field--outlined');
+        return field.querySelector('.md-field__outline-notch-label').getBoundingClientRect().left - field.getBoundingClientRect().left;
+      })()`);
+      assert.ok(Math.abs(inset[1].text - notch) < 1, JSON.stringify({ inset, notch }));
+      assert.ok(inset.every((item) => item.inside));
+    });
+    await check('icon buttons submit only on request and package styles leave consumer transitions alone', async () => {
+      await click('#icon-form [aria-label="Default type"]');
+      assert.equal(await ev('window.fixture.state.iconSubmits'), 0);
+      await click('#icon-form [aria-label="Submit type"]');
+      assert.equal(await ev('window.fixture.state.iconSubmits'), 1);
+      assert.match(await ev('getComputedStyle(document.querySelector("#icon-form .md-fab .md-icon")).fontFamily'), /Material Symbols Outlined/);
+      assert.equal(
+        await ev('(() => {const p=document.createElement("p");p.className="v-enter-active";document.body.append(p);const d=getComputedStyle(p).transitionDuration;p.remove();return d;})()'),
+        '0s'
+      );
+    });
     await check('tabs and controlled slider return parent updates', async () => {
       await focus('[role=tab]');
       await key('ArrowRight');
@@ -538,6 +694,5 @@ try {
   }
 } finally {
   await browser?.close();
-  server.httpServer?.closeAllConnections();
-  await server.close();
+  await stopFixtureServer(server);
 }

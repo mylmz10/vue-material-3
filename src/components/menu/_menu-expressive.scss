@@ -1,0 +1,145 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+
+$menu: tokens.md-comp-menus-values(theme.dependencies());
+$colors: (
+  'standard': tokens.md-comp-menus-standard-values(theme.dependencies()),
+  'vibrant': tokens.md-comp-menus-vibrant-values(theme.dependencies()),
+);
+$group-corner: map.get($menu, group-shape);
+$menu-corner: map.get($menu, container-shape);
+
+@mixin _start-corners($radius) {
+  border-start-start-radius: $radius;
+  border-start-end-radius: $radius;
+}
+
+@mixin _end-corners($radius) {
+  border-end-start-radius: $radius;
+  border-end-end-radius: $radius;
+}
+
+@mixin _item {
+  gap: map.get($menu, menu-item-between-space);
+  min-height: map.get($menu, menu-item-height);
+  padding-block: map.get($menu, menu-item-top-space) map.get($menu, menu-item-bottom-space);
+  padding-inline: map.get($menu, menu-item-leading-space) map.get($menu, menu-item-trailing-space);
+  border-radius: map.get($menu, menu-item-shape);
+  transition: border-radius 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  .md-ripple {
+    border-radius: inherit;
+  }
+
+  .md-menu-item__start,
+  .md-menu-item__end {
+    margin: 0;
+
+    .md-icon {
+      --mdc-icon-size: #{map.get($menu, menu-item-leading-icon-size)};
+      width: map.get($menu, menu-item-leading-icon-size);
+      height: map.get($menu, menu-item-leading-icon-size);
+      font-size: map.get($menu, menu-item-leading-icon-size);
+    }
+  }
+
+  .md-menu-item__label {
+    font-family: map.get($menu, menu-item-label-text-font);
+    font-size: map.get($menu, menu-item-label-text-size);
+    font-weight: map.get($menu, menu-item-label-text-weight);
+    letter-spacing: map.get($menu, menu-item-label-text-tracking);
+    line-height: map.get($menu, menu-item-label-text-line-height);
+  }
+
+  &:focus-visible {
+    outline-color: map.get($menu, menu-item-focus-indicator-color);
+  }
+}
+
+// The first and last items follow the corners of what they sit in.
+@mixin _outer-items {
+  > .md-menu-item:first-child,
+  > .md-sub-menu:first-child > .md-menu-item,
+  > .md-menu__surface + .md-menu-item,
+  > .md-menu__surface + .md-sub-menu > .md-menu-item {
+    @include _start-corners(map.get($menu, menu-item-first-child-shape));
+  }
+
+  > .md-menu-item:last-child,
+  > .md-sub-menu:last-child > .md-menu-item {
+    @include _end-corners(map.get($menu, menu-item-last-child-shape));
+  }
+}
+
+// The M3 Expressive menu: rounded, inset items. Groups become separate surfaces.
+@mixin styles {
+  .md-menu--expressive > .md-menu__content {
+    box-sizing: border-box;
+    padding: map.get($menu, group-padding);
+    border-radius: $menu-corner;
+
+    .md-menu-item {
+      @include _item;
+    }
+
+    @include _outer-items;
+
+    .md-menu-item.md-menu-item--selected {
+      border-radius: map.get($menu, menu-item-selected-shape);
+    }
+
+    // The shadow stays on the whole menu, as a scrolling menu would cut those of its groups.
+    &:has(> .md-menu-group) {
+      padding: 0;
+      background-color: transparent;
+    }
+
+    > .md-menu-group {
+      padding: map.get($menu, group-padding);
+      border: 0;
+      border-radius: $group-corner;
+      background-color: var(--md-menu-container-color);
+      @include _outer-items;
+
+      & + .md-menu-group {
+        margin-block-start: map.get($menu, gap);
+      }
+
+      &:nth-child(1 of .md-menu-group) {
+        @include _start-corners($menu-corner);
+      }
+
+      &:nth-last-child(1 of .md-menu-group) {
+        @include _end-corners($menu-corner);
+      }
+    }
+  }
+
+  @each $name, $color in $colors {
+    .md-menu--expressive.md-menu--#{$name} {
+      --md-menu-container-color: #{map.get($color, container-color)};
+      --md-menu-group-label-color: #{map.get($color, section-label-text-color)};
+
+      > .md-menu__content .md-menu-item {
+        --md-menu-item-label-text-color: #{map.get($color, menu-item-label-text-color)};
+        --md-menu-item-icon-color: #{map.get($color, menu-item-leading-icon-color)};
+        --md-menu-item-selected-container-color: #{map.get($color, menu-item-selected-container-color)};
+        --md-menu-item-selected-label-text-color: #{map.get($color, menu-item-selected-label-text-color)};
+        --md-ripple-hover-state-layer-color: #{map.get($color, menu-item-hovered-state-layer-color)};
+        --md-ripple-focus-state-layer-color: #{map.get($color, menu-item-focused-state-layer-color)};
+        --md-ripple-pressed-state-layer-color: #{map.get($color, menu-item-pressed-state-layer-color)};
+      }
+
+      > .md-menu__content .md-menu-item--selected {
+        --md-ripple-hover-state-layer-color: #{map.get($color, menu-item-selected-hovered-state-layer-color)};
+        --md-ripple-focus-state-layer-color: #{map.get($color, menu-item-selected-focused-state-layer-color)};
+        --md-ripple-pressed-state-layer-color: #{map.get($color, menu-item-selected-pressed-state-layer-color)};
+      }
+    }
+  }
+}

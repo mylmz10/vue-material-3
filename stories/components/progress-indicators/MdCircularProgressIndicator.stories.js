@@ -3,7 +3,10 @@ import MdLinearProgressIndicator from '../../../src/components/progress-indicato
 export default {
   title: 'Components/Progress Indicators',
   component: MdLinearProgressIndicator,
-  argTypes: {},
+  argTypes: {
+    wavy: { control: 'boolean' },
+    thick: { control: 'boolean' },
+  },
 };
 
 const Template = (args) => ({
@@ -18,4 +21,10 @@ export const LinearProgressIndicator = Template.bind({});
 LinearProgressIndicator.args = {
   value: 40,
   indeterminate: true,
+};
+
+export const WavyLinearProgressIndicator = Template.bind({});
+WavyLinearProgressIndicator.args = {
+  value: 40,
+  wavy: true,
 };

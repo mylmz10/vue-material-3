@@ -6,6 +6,7 @@ import weekday from 'dayjs/plugin/weekday';
 
 import 'dayjs/locale/en';
 import 'dayjs/locale/tr';
+import { DATE_PICKER_LABELS } from './datePickerLabels';
 
 dayjs.extend(customParseFormat);
 dayjs.extend(isToday);
@@ -15,11 +16,10 @@ dayjs.extend(weekday);
 export const MODEL_FORMAT = 'YYYY-MM-DD';
 export const DEFAULT_DISPLAY_FORMAT = 'MM/DD/YYYY';
 
-const SUPPORTED_DAYJS_LOCALES = new Set(['en', 'tr']);
-
 export const resolveDayjsLocale = (locale = 'en-US') => {
-  const baseLocale = `${locale}`.toLowerCase().replace('_', '-').split('-')[0];
-  return SUPPORTED_DAYJS_LOCALES.has(baseLocale) ? baseLocale : 'en';
+  const tag = `${locale}`.toLowerCase().replace('_', '-');
+  // English and Turkish are built in. Importing another dayjs locale file registers it here too.
+  return [tag, tag.split('-')[0]].find((name) => Object.hasOwn(dayjs.Ls, name)) || 'en';
 };
 
 export const parseModelValue = (value) => {
@@ -209,11 +209,11 @@ export const parseRangeDisplayValue = (value, displayFormat = DEFAULT_DISPLAY_FO
   return sortRangeDates(startDate, endDate);
 };
 
-export const formatHeadlineDate = (value, locale = 'en-US') => {
+export const formatHeadlineDate = (value, locale = 'en-US', emptyText = DATE_PICKER_LABELS.noDateSelected) => {
   const parsedValue = typeof value === 'string' ? parseModelValue(value) : value;
 
   if (!parsedValue) {
-    return 'No date selected';
+    return emptyText;
   }
 
   return new Intl.DateTimeFormat(locale, {
@@ -223,13 +223,13 @@ export const formatHeadlineDate = (value, locale = 'en-US') => {
   }).format(parsedValue.toDate());
 };
 
-export const formatRangeHeadlineDate = (value, locale = 'en-US') => {
+export const formatRangeHeadlineDate = (value, locale = 'en-US', emptyText = DATE_PICKER_LABELS.enterDates) => {
   const parsedRange = value?.start !== undefined || value?.end !== undefined ? parseRangeModelValue(value) : value;
   const startDate = parsedRange?.start ?? null;
   const endDate = parsedRange?.end ?? null;
 
   if (!startDate && !endDate) {
-    return 'Enter dates';
+    return emptyText;
   }
 
   const formatter = new Intl.DateTimeFormat(locale, {
@@ -347,17 +347,7 @@ export const getYearOptions = (visibleYear, constraints = {}) => {
   }));
 };
 
-export const buildMonthGrid = ({
-  year,
-  month,
-  locale = 'en-US',
-  selectedIso = null,
-  focusedIso = null,
-  constraints = {},
-  rangeStartIso = null,
-  rangeEndIso = null,
-  previewRangeEndIso = null,
-}) => {
+export const buildMonthGrid = ({ year, month, locale = 'en-US', selectedIso = null, focusedIso = null, constraints = {}, rangeStartIso = null, rangeEndIso = null, previewRangeEndIso = null }) => {
   const localeKey = resolveDayjsLocale(locale);
   const monthStart = dayjs().locale(localeKey).year(year).month(month).date(1).startOf('day');
   const monthEnd = monthStart.endOf('month').startOf('day');
@@ -375,9 +365,7 @@ export const buildMonthGrid = ({
   const selectedDate = parseModelValue(selectedIso);
   const focusedDate = parseModelValue(focusedIso);
   const parsedRange = sortRangeDates(parseModelValue(rangeStartIso), parseModelValue(rangeEndIso));
-  const previewRange = parsedRange.end
-    ? { start: null, end: null }
-    : sortRangeDates(parsedRange.start, parseModelValue(previewRangeEndIso));
+  const previewRange = parsedRange.end ? { start: null, end: null } : sortRangeDates(parsedRange.start, parseModelValue(previewRangeEndIso));
   const days = [];
   let cursor = gridStart;
 
@@ -387,19 +375,9 @@ export const buildMonthGrid = ({
     const allowed = isDateAllowed(cursor, constraints);
     const isRangeStart = !!parsedRange.start && cursor.isSame(parsedRange.start, 'day');
     const isRangeEnd = !!parsedRange.end && cursor.isSame(parsedRange.end, 'day');
-    const isInRange = !!parsedRange.start
-      && !!parsedRange.end
-      && cursor.isAfter(parsedRange.start, 'day')
-      && cursor.isBefore(parsedRange.end, 'day');
-    const isPreviewRangeEnd = !!previewRange.start
-      && !!previewRange.end
-      && !parsedRange.end
-      && cursor.isSame(previewRange.end, 'day');
-    const isPreviewInRange = !!previewRange.start
-      && !!previewRange.end
-      && !parsedRange.end
-      && cursor.isAfter(previewRange.start, 'day')
-      && cursor.isBefore(previewRange.end, 'day');
+    const isInRange = !!parsedRange.start && !!parsedRange.end && cursor.isAfter(parsedRange.start, 'day') && cursor.isBefore(parsedRange.end, 'day');
+    const isPreviewRangeEnd = !!previewRange.start && !!previewRange.end && !parsedRange.end && cursor.isSame(previewRange.end, 'day');
+    const isPreviewInRange = !!previewRange.start && !!previewRange.end && !parsedRange.end && cursor.isAfter(previewRange.start, 'day') && cursor.isBefore(previewRange.end, 'day');
     days.push({
       iso,
       label: cursor.date(),
@@ -452,7 +430,9 @@ export const canNavigateMonth = ({ year, month }, amount, constraints = {}) => {
 };
 
 export const canNavigateYear = (year, amount, constraints = {}) => {
-  const next = dayjs().date(1).year(year + amount);
+  const next = dayjs()
+    .date(1)
+    .year(year + amount);
   return isPeriodWithinBounds(next, 'year', constraints);
 };
 

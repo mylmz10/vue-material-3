@@ -24,11 +24,26 @@ Add these links to the application's HTML document head, or self-host the equiva
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;600;700;900&display=swap" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 ```
 
-Roboto supplies the default typography. Material Symbols Outlined and legacy Material Icons supply the icon ligatures used by components. These fonts are external assets, not bundled package files. Storybook and this documentation site load them for their examples.
+Roboto supplies the default typography. Material Symbols Outlined supplies the icon ligatures used by components. These fonts are external assets, not bundled package files. Storybook and this documentation site load them for their examples.
+
+## Bundle size
+
+The package contains one ES module per component. A bundler such as Vite includes only the components you import. `vue` and `dayjs` stay external, so an application that already uses them keeps a single copy. The stylesheet is one file for all components.
+
+Pages without a bundler can load `dist/vue-material-3.umd.js` after Vue.
+
+## TypeScript
+
+Type declarations are included. Props, events, and models are checked in templates by [Vue - Official](https://github.com/vuejs/language-tools) and `vue-tsc`. Item shapes are exported as types:
+
+```ts
+import type { NavigationItem, DateRange, SegmentedButtonItem } from 'vue-material-3';
+
+const items: NavigationItem[] = [{ label: 'Home', icon: 'home', to: '/' }];
+```
 
 ## Local development
 
@@ -51,5 +66,6 @@ Open local Storybook at `http://localhost:6006`. Documentation links target the 
 
 - [Quick Start](/guide/quick-start)
 - [Theming](/guide/theming)
+- [Accessibility](/guide/accessibility)
 - [Components](/components/)
 - [Storybook](https://mylmz10.github.io/vue-material-3/storybook/)

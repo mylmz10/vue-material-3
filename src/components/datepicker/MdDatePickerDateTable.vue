@@ -56,6 +56,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { DATE_PICKER_LABELS } from './datePickerLabels';
 import { getWeekdayLabels, parseModelValue } from './datePickerUtils';
 
 const props = defineProps({
@@ -67,6 +68,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Replaces any of the fixed texts, for example `{ selectDate: 'Tarih seçin' }`.
+  labels: {
+    type: Object,
+    default: () => ({}),
+  },
   locale: {
     type: String,
     default: 'en-US',
@@ -75,6 +81,7 @@ const props = defineProps({
 
 defineEmits(['focus-date', 'hover-date', 'select']);
 
+const text = computed(() => ({ ...DATE_PICKER_LABELS, ...props.labels }));
 const weeks = computed(() => Array.from({ length: Math.ceil(props.days.length / 7) }, (_, index) => props.days.slice(index * 7, index * 7 + 7)));
 const weekDays = computed(() => getWeekdayLabels(props.locale));
 
@@ -90,35 +97,35 @@ const getAriaLabel = (day) => {
   ];
 
   if (day.isToday) {
-    parts.push('Today');
+    parts.push(text.value.today);
   }
 
   if (day.isSelected) {
-    parts.push('Selected');
+    parts.push(text.value.selected);
   }
 
   if (day.isRangeStart && day.isRangeEnd) {
-    parts.push('Start and end date');
+    parts.push(text.value.startAndEndDate);
   } else {
     if (day.isRangeStart) {
-      parts.push('Start date');
+      parts.push(text.value.startDate);
     }
 
     if (day.isRangeEnd) {
-      parts.push('End date');
+      parts.push(text.value.endDate);
     }
   }
 
   if (day.isInRange || day.isPreviewInRange) {
-    parts.push('In selected range');
+    parts.push(text.value.inRange);
   }
 
   if (day.isDisabled) {
-    parts.push('Unavailable');
+    parts.push(text.value.unavailable);
   }
 
   if (!day.isCurrentMonth) {
-    parts.push('Outside current month');
+    parts.push(text.value.outsideMonth);
   }
 
   return parts.join(', ');
@@ -129,6 +136,7 @@ const getAriaLabel = (day) => {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
 
@@ -227,8 +235,7 @@ $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
     width: var(--date-state-layer-width, #{map.get($theme, date-state-layer-width)});
 
     &:focus-visible {
-      outline: 3px solid #{theme.value('secondary')};
-      outline-offset: 2px;
+      @include focus.ring;
       z-index: 2;
     }
 
@@ -246,7 +253,7 @@ $theme: tokens.md-comp-date-picker-docked-values(theme.dependencies());
     }
 
     &--out-of-month {
-      color: var(--date-unselected-outside-month-label-text-color, #{map.get($theme, date-unselected-outside-month-label-text-color)});
+      color: var(--date-unselected-outside-month-label-text-color, #{theme.value('on-surface-variant')});
     }
 
     &--today {

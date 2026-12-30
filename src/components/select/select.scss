@@ -52,9 +52,9 @@
       cursor: pointer;
       display: inline-flex;
       gap: 0;
-      min-height: 56px;
+      min-height: var(--md-field-container-height);
       padding: 0;
-      text-align: left;
+      text-align: start;
       width: 100%;
 
       &:focus {
@@ -97,7 +97,7 @@
     }
 
     &__list {
-      max-height: 320px;
+      max-height: min(320px, var(--md-menu-available-height, 320px));
       min-width: 100%;
       padding-block: 0;
     }

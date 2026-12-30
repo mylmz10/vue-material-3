@@ -4,7 +4,7 @@
       v-if="_open || keepMounted"
       ref="dialogEl"
       class="md-modal"
-      :class="[dialogClass, { 'md-modal--open': _open }]"
+      :class="[dialogClass, { 'md-modal--open': _open, 'md-modal--full-screen': isFullScreen, 'md-modal--scrolled': isFullScreen && scrolled }]"
       v-bind="$attrs"
       :inert="!_open || undefined"
       :aria-hidden="!_open ? 'true' : $attrs['aria-hidden']"
@@ -16,16 +16,21 @@
       @keydown="onDialogKeydown"
     >
       <div ref="containerEl" class="md-modal__container" :class="containerClass" tabindex="-1">
-        <div :id="headerId" class="md-modal__header" :class="headerClass">
+        <div v-if="isFullScreen" class="md-modal__bar">
+          <MdIconButton type="button" icon="close" :aria-label="closeLabel" @click="requestClose('close-button')" />
+          <div :id="headerId" class="md-modal__header" :class="headerClass"><slot name="header" /></div>
+          <slot name="action" />
+        </div>
+        <div v-else :id="headerId" class="md-modal__header" :class="headerClass">
           <slot name="header" />
         </div>
-        <div class="md-modal__content" :class="contentClass">
+        <div class="md-modal__content" :class="contentClass" @scroll="scrolled = $event.target.scrollTop > 0">
           <slot />
         </div>
-        <div class="md-modal__footer" :class="footerClass">
-          <slot name="footer" />
+        <div v-if="!isFullScreen || slots.footer" class="md-modal__footer" :class="footerClass">
+          <slot name="footer" :full-screen="isFullScreen" />
+          <slot v-if="!isFullScreen" name="action" />
         </div>
-        <MdElevationOverlay />
       </div>
     </dialog>
   </Transition>
@@ -37,8 +42,9 @@ let bodyOverflowBeforeLock = '';
 </script>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
-import { nextTick, onBeforeUnmount, provide, ref, useId, useSlots, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, provide, ref, useId, useSlots, watch } from 'vue';
+import MdIconButton from '../icon-button/MdIconButton.vue';
+import { COMPACT_WINDOW, useMediaQuery } from '../../composables/useMediaQuery';
 
 defineOptions({ inheritAttrs: false });
 
@@ -51,6 +57,9 @@ const containerEl = ref(null);
 const previousFocusedElement = ref(null);
 
 const props = defineProps({
+  // `compact` fills the window only while it is narrower than 600px.
+  fullScreen: { type: /** @type {import('vue').PropType<boolean | 'compact'>} */ ([Boolean, String]), default: false, validator: (value) => [true, false, 'compact'].includes(value) },
+  closeLabel: { type: String, default: 'Close' },
   keepMounted: { type: Boolean, default: false },
   modelValue: {
     type: Boolean,
@@ -97,6 +106,10 @@ const props = defineProps({
     default: null,
   },
 });
+
+const isCompact = useMediaQuery(COMPACT_WINDOW);
+const isFullScreen = computed(() => (props.fullScreen === 'compact' ? isCompact.value : props.fullScreen));
+const scrolled = ref(false);
 
 const emit = defineEmits(['update:modelValue', 'open', 'opened', 'close', 'closed', 'cancel']);
 
@@ -164,7 +177,8 @@ const resolveInitialFocusTarget = () => {
 
   const focusables = getFocusableElements();
   if (focusables.length) {
-    return focusables[0];
+    // The close button comes first in a full-screen dialog, but the content matters more.
+    return focusables.find((element) => !element.closest('.md-modal__bar')) || focusables[0];
   }
 
   return containerEl.value;
@@ -182,6 +196,7 @@ const openDialog = ({ source = 'programmatic', emitModelUpdate = false } = {}) =
 
   previousFocusedElement.value = typeof document !== 'undefined' ? document.activeElement : null;
   _open.value = true;
+  scrolled.value = false;
   lockBodyScroll();
 
   emit('open', { source });
@@ -348,15 +363,16 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 @use 'sass:map';
+@use 'sass:string';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
+@use './dialog-full-screen' as full-screen;
 
 $theme: tokens.md-comp-dialog-values();
-$sys-color: theme.values();
 
 @function dialog-token($token) {
-  @return unquote('var(--md-dialog-#{$token}, #{map.get($theme, $token)})');
+  @return string.unquote('var(--md-dialog-#{$token}, #{map.get($theme, $token)})');
 }
 
 .md-modal {
@@ -377,12 +393,9 @@ $sys-color: theme.values();
   z-index: 1000;
   display: none;
 
-  --overlay-z-index: 1;
-  --overlay-opacity: 0.14;
   --md-dialog-container-color: #{theme.value('surface-container-high')};
   --md-dialog-headline-color: #{theme.value('on-surface')};
   --md-dialog-supporting-text-color: #{theme.value('on-surface-variant')};
-  --surface-tint-layer-color: #{map.get($sys-color, surface-tint)};
 
   $this: &;
 
@@ -459,4 +472,6 @@ $sys-color: theme.values();
     }
   }
 }
+
+@include full-screen.styles;
 </style>

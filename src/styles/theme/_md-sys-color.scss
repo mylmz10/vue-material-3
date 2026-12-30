@@ -1,10 +1,11 @@
 @use 'sass:map';
+@use 'sass:string';
 @use '../tokens';
 
 @function value($token, $fallbacks: tokens.md-sys-color-values-light()) {
   $fallback: map.get($fallbacks, $token);
 
-  @return unquote('var(--md-sys-color-#{$token}, #{$fallback})');
+  @return string.unquote('var(--md-sys-color-#{$token}, #{$fallback})');
 }
 
 @function values($fallbacks: tokens.md-sys-color-values-light()) {
@@ -24,6 +25,7 @@
     'md-sys-motion': tokens.md-sys-motion-values(),
     'md-sys-shape': tokens.md-sys-shape-values(),
     'md-sys-state': tokens.md-sys-state-values(),
+    'md-sys-state-focus-indicator': tokens.md-sys-state-focus-indicator-values(),
     'md-sys-typescale': tokens.md-sys-typescale-values()
   );
 }

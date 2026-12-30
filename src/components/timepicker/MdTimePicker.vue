@@ -40,7 +40,7 @@
               maxlength="2"
               :value="hourInputText"
               data-input="hour"
-              aria-label="Hour"
+              :aria-label="text.hour"
               @focus="activeSegment = 'hour'"
               @input="handleHourInput"
               @blur="normalizeInputSegments"
@@ -54,6 +54,8 @@
           class="md-time-picker__time-selector"
           :class="{ 'md-time-picker__time-selector--active': activeSegment === 'hour' }"
           data-segment="hour"
+          :aria-label="`${text.hour} ${displayHour}`"
+          :aria-pressed="`${activeSegment === 'hour'}`"
           @click="activeSegment = 'hour'"
         >
           {{ displayHour }}
@@ -71,7 +73,7 @@
               maxlength="2"
               :value="minuteInputText"
               data-input="minute"
-              aria-label="Minute"
+              :aria-label="text.minute"
               @focus="activeSegment = 'minute'"
               @input="handleMinuteInput"
               @blur="normalizeInputSegments"
@@ -85,12 +87,14 @@
           class="md-time-picker__time-selector"
           :class="{ 'md-time-picker__time-selector--active': activeSegment === 'minute' }"
           data-segment="minute"
+          :aria-label="`${text.minute} ${displayMinute}`"
+          :aria-pressed="`${activeSegment === 'minute'}`"
           @click="activeSegment = 'minute'"
         >
           {{ displayMinute }}
         </button>
 
-        <div v-if="!is24Hour" class="md-time-picker__period-selector" role="group" aria-label="Period">
+        <div v-if="!is24Hour" class="md-time-picker__period-selector" role="group" :aria-label="text.period">
           <button
             v-for="periodOption in periodOptions"
             :key="periodOption.value"
@@ -98,6 +102,7 @@
             class="md-time-picker__period-button"
             :class="{ 'md-time-picker__period-button--active': meridiem === periodOption.value }"
             :data-period="periodOption.value"
+            :aria-pressed="`${meridiem === periodOption.value}`"
             @click="setMeridiem(periodOption.value)"
           >
             {{ periodOption.label }}
@@ -106,8 +111,8 @@
       </div>
 
       <div v-if="viewMode === 'input'" class="md-time-picker__supporting-row">
-        <span class="md-time-picker__supporting-text">Hour</span>
-        <span class="md-time-picker__supporting-text">Minute</span>
+        <span class="md-time-picker__supporting-text">{{ text.hour }}</span>
+        <span class="md-time-picker__supporting-text">{{ text.minute }}</span>
       </div>
 
       <transition name="fade-grow" mode="out-in">
@@ -117,6 +122,7 @@
             :minute="draftTime.minute"
             :mode="activeSegment"
             :hour-cycle="resolvedHourCycle"
+            :labels="labels"
             @select-hour="selectHour"
             @select-minute="selectMinute"
             @selection-complete="completeDialSelection"
@@ -127,13 +133,7 @@
 
     <template #footer>
       <div class="md-time-picker__actions-row">
-        <button
-          type="button"
-          class="md-time-picker__entry-toggle"
-          data-entry-toggle
-          :aria-label="viewMode === 'dial' ? 'Switch to text input mode' : 'Switch to dial mode'"
-          @click="toggleEntryMode"
-        >
+        <button type="button" class="md-time-picker__entry-toggle" data-entry-toggle :aria-label="viewMode === 'dial' ? text.switchToInput : text.switchToDial" @click="toggleEntryMode">
           <MdIcon>{{ viewMode === 'dial' ? 'keyboard' : 'schedule' }}</MdIcon>
         </button>
 
@@ -151,6 +151,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import MdDialog from '../dialog/MdDialog.vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdTextButton from '../button/MdTextButton.vue';
+import { TIME_PICKER_LABELS } from './timePickerLabels';
 import MdTimePickerDial from './MdTimePickerDial.vue';
 import {
   HOUR_CYCLE_24,
@@ -180,8 +181,13 @@ const props = defineProps({
     default: 'OK',
   },
   entryMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'dial' | 'input'>} */ (String),
     default: 'dial',
+  },
+  // Replaces any of the fixed texts, for example `{ selectTime: 'Saat seçin' }`.
+  labels: {
+    type: /** @type {import('vue').PropType<Partial<import('../../types').TimePickerLabels>>} */ (Object),
+    default: () => ({}),
   },
   locale: {
     type: String,
@@ -203,6 +209,7 @@ const props = defineProps({
 
 const emit = defineEmits(['cancel', 'confirm', 'update:modelValue', 'update:open']);
 
+const text = computed(() => ({ ...TIME_PICKER_LABELS, ...props.labels }));
 const dialogOpen = ref(false);
 const viewMode = ref(props.entryMode === 'input' ? 'input' : 'dial');
 const activeSegment = ref('hour');
@@ -217,17 +224,17 @@ const isClosingInternally = ref(false);
 const resolvedHourCycle = computed(() => normalizeHourCycle(props.hourCycle));
 const is24Hour = computed(() => resolvedHourCycle.value === HOUR_CYCLE_24);
 const periodLabels = computed(() => getDayPeriodLabels(props.locale));
-const periodOptions = computed(() => ([
+const periodOptions = computed(() => [
   { value: 'AM', label: periodLabels.value.am || 'AM' },
   { value: 'PM', label: periodLabels.value.pm || 'PM' },
-]));
+]);
 const displayParts = computed(() => toDisplayParts(draftTime.value));
 const displayHour = computed(() => padTwo(is24Hour.value ? displayParts.value.hour24 : displayParts.value.hour12));
 const displayMinute = computed(() => padTwo(displayParts.value.minute));
-const meridiem = computed(() => (is24Hour.value ? null : (viewMode.value === 'input' ? periodValue.value : displayParts.value.meridiem)));
+const meridiem = computed(() => (is24Hour.value ? null : viewMode.value === 'input' ? periodValue.value : displayParts.value.meridiem));
 const parsedInputValue = computed(() => parseInputSegments(hourInputText.value, minuteInputText.value, periodValue.value, resolvedHourCycle.value));
 const canConfirm = computed(() => (viewMode.value === 'input' ? !!parsedInputValue.value : true));
-const headlineText = computed(() => (viewMode.value === 'input' ? 'Enter time' : 'Select time'));
+const headlineText = computed(() => (viewMode.value === 'input' ? text.value.enterTime : text.value.selectTime));
 
 const syncInputSegments = () => {
   const segments = formatInputSegments(draftTime.value, resolvedHourCycle.value);
@@ -433,9 +440,7 @@ const handleDialogModelValue = (value) => {
 
 const resolveDialogInitialFocus = (containerEl) => {
   if (viewMode.value === 'input') {
-    return activeSegment.value === 'minute'
-      ? containerEl.querySelector('[data-input="minute"]')
-      : containerEl.querySelector('[data-input="hour"]');
+    return activeSegment.value === 'minute' ? containerEl.querySelector('[data-input="minute"]') : containerEl.querySelector('[data-input="hour"]');
   }
 
   return containerEl.querySelector(`[data-segment="${activeSegment.value}"]`) || containerEl.querySelector('.md-time-picker__time-selector');
@@ -482,6 +487,7 @@ watch(
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 $picker-theme: tokens.md-comp-time-picker-values();
 $input-theme: tokens.md-comp-time-input-values();
@@ -544,12 +550,7 @@ $motion: tokens.md-sys-motion-values();
   --clock-selector-handle-shape: #{map.get($picker-theme, clock-dial-selector-handle-container-shape)};
   --clock-selector-track-color: #{theme.value('primary')};
   --clock-selector-track-width: #{map.get($picker-theme, clock-dial-selector-track-container-width)};
-  --time-picker-display-row-width: calc(
-    (var(--time-selector-width) * 2) +
-    var(--time-picker-separator-width) +
-    (var(--time-picker-display-row-gap) * 3) +
-    var(--period-selector-width)
-  );
+  --time-picker-display-row-width: calc((var(--time-selector-width) * 2) + var(--time-picker-separator-width) + (var(--time-picker-display-row-gap) * 3) + var(--period-selector-width));
   --time-picker-content-width: max(var(--time-picker-display-row-width), var(--clock-dial-size));
   --time-picker-dialog-width: calc(var(--time-picker-content-width) + (var(--time-picker-dialog-padding-inline) * 2));
 
@@ -578,11 +579,7 @@ $motion: tokens.md-sys-motion-values();
 }
 
 .md-time-picker-dialog--24h {
-  --time-picker-display-row-width: calc(
-    (var(--time-selector-width) * 2) +
-    var(--time-picker-separator-width) +
-    (var(--time-picker-display-row-gap) * 2)
-  );
+  --time-picker-display-row-width: calc((var(--time-selector-width) * 2) + var(--time-picker-separator-width) + (var(--time-picker-display-row-gap) * 2));
 }
 
 .md-time-picker-dialog--input {
@@ -648,6 +645,8 @@ $motion: tokens.md-sys-motion-values();
 
 .md-time-picker__display-row {
   align-items: flex-start;
+  // Hours precede minutes in right-to-left locales too.
+  direction: ltr;
   display: grid;
   gap: var(--time-picker-display-row-gap);
   grid-template-columns: var(--time-selector-width) var(--time-picker-separator-width) var(--time-selector-width) var(--period-selector-width);
@@ -708,6 +707,16 @@ $motion: tokens.md-sys-motion-values();
   text-align: center;
 }
 
+.md-time-picker__time-selector:focus-visible,
+.md-time-picker__entry-toggle:focus-visible {
+  @include focus.ring;
+}
+
+// The period selector clips its buttons.
+.md-time-picker__period-button:focus-visible {
+  @include focus.ring(-4px);
+}
+
 .md-time-picker__separator {
   align-items: center;
   color: var(--time-selector-separator-color);
@@ -756,6 +765,7 @@ $motion: tokens.md-sys-motion-values();
 
 .md-time-picker__supporting-row {
   color: #{theme.value('on-surface-variant')};
+  direction: ltr;
   display: grid;
   font-family: #{map.get($input-theme, time-input-field-supporting-text-font)};
   font-size: #{map.get($input-theme, time-input-field-supporting-text-size)};
@@ -802,9 +812,7 @@ $motion: tokens.md-sys-motion-values();
 
 .fade-grow-enter-active,
 .fade-grow-leave-active {
-  transition:
-    opacity #{map.get($motion, duration-medium2)} #{map.get($motion, easing-standard)},
-    transform #{map.get($motion, duration-medium2)} #{map.get($motion, easing-standard)};
+  transition: opacity #{map.get($motion, duration-medium2)} #{map.get($motion, easing-standard)}, transform #{map.get($motion, duration-medium2)} #{map.get($motion, easing-standard)};
 }
 
 .fade-grow-enter-from,

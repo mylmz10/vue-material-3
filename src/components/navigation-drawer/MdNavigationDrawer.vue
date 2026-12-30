@@ -26,25 +26,29 @@ import MdDialog from '../dialog/MdDialog.vue';
 
 defineOptions({ inheritAttrs: false });
 
-const emit = defineEmits(['change']);
-const props = defineProps({ opened: { type: Boolean }, modal: { type: Boolean } });
-const _opened = ref(props.opened);
+const emit = defineEmits(['update:modelValue', 'change']);
+const props = defineProps({
+  modelValue: { type: Boolean, default: undefined },
+  // Older name for `modelValue`, paired with `change`.
+  opened: { type: Boolean, default: undefined },
+  modal: { type: Boolean },
+});
+const requested = () => props.modelValue ?? props.opened ?? false;
+const _opened = ref(requested());
 
 const close = () => {
   if (!_opened.value) return;
   _opened.value = false;
+  emit('update:modelValue', false);
   emit('change', false);
 };
 const onModalUpdate = (opened) => {
   if (!opened) close();
 };
 
-watch(
-  () => props.opened,
-  (opened) => {
-    _opened.value = opened;
-  }
-);
+watch(requested, (opened) => {
+  _opened.value = opened;
+});
 </script>
 
 <style lang="scss">
@@ -57,6 +61,7 @@ $theme: tokens.md-comp-navigation-drawer-values();
 $sys-color: theme.values();
 
 .md-navigation-drawer {
+  --md-sys-density-scale: 0;
   --md-navigation-drawer-container-color: #{theme.value('surface')};
   --md-navigation-drawer-modal-container-color: #{theme.value('surface-container-low')};
   --md-navigation-drawer-item-color: #{theme.value('on-surface-variant')};
@@ -187,8 +192,7 @@ $sys-color: theme.values();
       margin: 0;
     }
 
-    .md-navigation-drawer__empty,
-    .md-navigation-drawer__modal-container > .md-elevation-overlay {
+    .md-navigation-drawer__empty {
       display: none;
     }
 

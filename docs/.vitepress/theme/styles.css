@@ -54,22 +54,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.material-icons {
-  font-family: 'Material Icons';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-}
-
 .md-doc-preview {
   display: flex;
   flex-wrap: wrap;
@@ -80,6 +64,18 @@
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   background: var(--vp-c-bg-soft);
+}
+
+/* Wide examples scroll inside their box on phones. */
+.md-doc-preview--scroll {
+  overflow-x: auto;
+}
+
+/* Scrolling would cut off open menus, so the widest example gets smaller instead. */
+@media (max-width: 480px) {
+  .md-doc-preview--fit > .md-split-button--xlarge {
+    zoom: 0.7;
+  }
 }
 
 .md-doc-preview--column {
@@ -119,6 +115,11 @@
 
 .md-doc-preview__field {
   width: min(100%, 320px);
+}
+
+.md-doc-preview__form {
+  display: grid;
+  gap: 16px;
 }
 
 .md-doc-preview__avatar-row {
@@ -177,7 +178,60 @@
   border-radius: 8px;
 }
 
+/* The space that VitePress puts between list items would widen the gaps. */
+.vp-doc .md-list--segmented > li,
+.vp-doc .md-list-group__items > li {
+  margin-top: 0;
+}
+
+.vp-doc .md-list-group__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keep the page heading styles of VitePress away from app bar titles in the examples. */
+.md-doc-preview .md-top-app-bar .md-top-app-bar__title {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.md-doc-preview .md-top-app-bar .md-top-app-bar__title:not(.md-top-app-bar__expanded-title) {
+  font-size: 22px;
+  line-height: 28px;
+}
+
 .md-doc-preview__scroll-content {
   min-height: 600px;
   padding: 16px;
+}
+
+.docs-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
+  margin-block: 24px;
+}
+
+.docs-example-card {
+  position: relative;
+}
+
+.vp-doc .docs-example-card h2 {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.vp-doc .docs-example-card h2 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
+}
+
+.vp-doc .docs-example-card p {
+  margin: 4px 0 0;
 }

@@ -1,3 +1,4 @@
+import MdSearch from '../../../src/components/search/MdSearch.vue';
 import MdTopAppBar from '../../../src/components/top-app-bar/MdTopAppBar.vue';
 export default { title: 'Components/TopAppBar', component: MdTopAppBar };
 const actions = [
@@ -8,6 +9,16 @@ export const Small = { args: { title: 'Library', navigationIcon: 'menu', actions
 export const CenterAligned = { args: { ...Small.args, variant: 'center-aligned' } };
 export const Medium = { args: { ...Small.args, variant: 'medium' } };
 export const Large = { args: { ...Small.args, title: 'A long library title that keeps actions reachable on smaller screens', variant: 'large' } };
+export const MediumFlexible = { args: { ...Small.args, subtitle: '24 books', variant: 'medium-flexible' } };
+export const LargeFlexible = { args: { ...Small.args, subtitle: '24 books', variant: 'large-flexible', centered: true } };
+export const Search = {
+  render: () => ({
+    components: { MdSearch, MdTopAppBar },
+    setup: () => ({ actions }),
+    template:
+      '<MdTopAppBar variant="search" title="Library" navigation-icon="menu" :actions="actions"><template #search><MdSearch placeholder="Search library" trailing-icon="" /></template></MdTopAppBar>',
+  }),
+};
 export const Collapsing = {
   render: () => ({
     components: { MdTopAppBar },

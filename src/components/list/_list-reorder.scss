@@ -1,0 +1,48 @@
+@use 'sass:map';
+@use '../../styles/tokens';
+@use '../../styles/theme/md-sys-color' as theme;
+@use '../elevation/elevation';
+
+$theme: tokens.md-comp-list-reorder-values(theme.dependencies());
+
+@mixin styles {
+  .md-list[data-md-reordering] {
+    user-select: none;
+    cursor: grabbing;
+
+    > * {
+      position: relative;
+      transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    > [data-md-dragging] {
+      z-index: 1;
+      border-radius: map.get($theme, list-item-shape);
+      box-shadow: elevation.resolve-box-shadow(6px, map.get($theme, list-item-shadow-color));
+      transition: none;
+      // Only high contrast draws it, where the colors and the shadow are gone.
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+
+      &.md-list-item,
+      .md-list-item {
+        --md-list-item-label-text-color: #{map.get($theme, list-item-label-text-color)};
+        --md-list-item-supporting-text-color: #{map.get($theme, list-item-supporting-text-color)};
+        --md-list-item-trailing-text-color: #{map.get($theme, list-item-trailing-supporting-text-color)};
+        border-radius: map.get($theme, list-item-shape);
+        background-color: map.get($theme, list-item-container-color);
+        color: map.get($theme, list-item-leading-icon-color);
+      }
+    }
+
+    .md-list-drag-handle {
+      cursor: inherit;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      > * {
+        transition: none;
+      }
+    }
+  }
+}

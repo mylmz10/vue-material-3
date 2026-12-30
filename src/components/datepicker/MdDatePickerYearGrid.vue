@@ -24,6 +24,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -62,10 +63,7 @@ const scrollSelectedIntoView = async () => {
     return;
   }
 
-  gridEl.value.scrollTop = Math.max(
-    0,
-    selectedEl.offsetTop - (gridEl.value.clientHeight - selectedEl.offsetHeight) / 2
-  );
+  gridEl.value.scrollTop = Math.max(0, selectedEl.offsetTop - (gridEl.value.clientHeight - selectedEl.offsetHeight) / 2);
 };
 
 const focusValue = async (value) => {
@@ -92,11 +90,12 @@ const handleKeydown = async (event, currentValue) => {
     await focusValue(nextItem.value);
   };
 
-  if (event.key === 'ArrowRight') {
+  const [forward, back] = isRtl(event.target) ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+  if (event.key === forward) {
     await focusByIndex(Math.min(enabledItems.length - 1, currentIndex + 1));
   }
 
-  if (event.key === 'ArrowLeft') {
+  if (event.key === back) {
     await focusByIndex(Math.max(0, currentIndex - 1));
   }
 
@@ -131,6 +130,7 @@ watch(
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
 
@@ -182,11 +182,13 @@ $theme: tokens.md-comp-date-picker-modal-values(theme.dependencies());
 
     &:hover:not(:disabled),
     &:focus-visible:not(:disabled) {
-      outline: none;
-
       &::before {
         opacity: var(--year-selection-year-unselected-hover-state-layer-opacity, #{map.get($theme, year-selection-year-hover-state-layer-opacity)});
       }
+    }
+
+    &:focus-visible:not(:disabled) {
+      @include focus.ring;
     }
 
     &:focus-visible:not(:disabled)::before {

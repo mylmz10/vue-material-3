@@ -2,7 +2,7 @@
   <component
     :is="isLink ? 'a' : 'button'"
     class="md-icon-button"
-    :class="buttonClasses"
+    :class="[buttonClasses, sizeClasses]"
     :disabled="buttonDisabled"
     :type="buttonType"
     :href="anchorHref"
@@ -41,7 +41,8 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
+import { buttonSharedProps } from '../button/buttonSharedProps';
 import MdRipple from '../ripple/MdRipple.vue';
 import MdIcon from '../icon/MdIcon.vue';
 
@@ -72,6 +73,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Without a size, shape or width the button keeps its fixed 40px look and does not change shape.
+  size: buttonSharedProps.size,
+  shape: buttonSharedProps.shape,
+  width: {
+    type: /** @type {import('vue').PropType<'narrow' | 'default' | 'wide'>} */ (String),
+    default: undefined,
+    validator: (value) => ['narrow', 'default', 'wide'].includes(value),
+  },
   toggle: {
     type: Boolean,
     default: false,
@@ -93,8 +102,8 @@ const props = defineProps({
     default: '',
   },
   type: {
-    type: String,
-    default: 'submit',
+    type: /** @type {import('vue').PropType<'button' | 'submit' | 'reset'>} */ (String),
+    default: 'button',
   },
   name: {
     type: String,
@@ -140,6 +149,20 @@ watch(
 
 const isLink = computed(() => !!props.href);
 const isSelected = computed(() => selectedState.value);
+
+// Set by MdButtonGroup, so buttons in its slot share one size and shape.
+const group = inject('mdButtonGroup', null);
+const resolvedSize = computed(() => props.size || group?.size || (props.shape || props.width ? 'small' : undefined));
+
+const sizeClasses = computed(() =>
+  resolvedSize.value
+    ? [
+        'md-icon-button--sized',
+        `md-icon-button--${resolvedSize.value}`,
+        { 'md-icon-button--square': (props.shape || group?.shape) === 'square', 'md-icon-button--narrow': props.width === 'narrow', 'md-icon-button--wide': props.width === 'wide' },
+      ]
+    : []
+);
 
 const buttonClasses = computed(() => ({
   'md-icon-button--filled': props.filled,
@@ -214,8 +237,12 @@ const handleClick = (event) => {
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../ripple/ripple';
+@use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
+@use './icon-button-sizes' as sizes;
 
 $theme: tokens.md-comp-icon-button-values(theme.dependencies());
+$standard-theme: tokens.md-comp-icon-button-standard-values(theme.dependencies());
 $filled-theme: tokens.md-comp-filled-icon-button-values(theme.dependencies());
 $tonal-theme: tokens.md-comp-filled-tonal-icon-button-values(theme.dependencies());
 $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies());
@@ -231,8 +258,13 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   background-color: transparent;
   @include surface.root-static-styles;
   @include icon-static-styles(state-layer-width, state-layer-height, state-layer-shape, unselected-icon-color);
+  @include density.scale;
+  --_md-icon-button-size: #{density.size(map.get($theme, state-layer-width), 28px)};
+  --_md-icon-button-target: #{density.size(48px, 36px)};
+  width: var(--_md-icon-button-size);
+  height: var(--_md-icon-button-size);
   border-radius: map.get($theme, state-layer-shape);
-  margin: max(0px, (48px - #{map.get($theme, state-layer-width)}) / 2);
+  margin: calc((var(--_md-icon-button-target) - var(--_md-icon-button-size)) / 2);
   align-items: center;
   border: none;
   box-sizing: border-box;
@@ -243,6 +275,10 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   overflow: hidden;
   text-decoration: none;
   padding: 0;
+
+  &:focus-visible {
+    @include focus.ring;
+  }
 
   .md-icon-button__icon {
     display: inline-flex;
@@ -276,39 +312,36 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   }
 
   &--selected {
-    color: map.get($theme, selected-icon-color);
+    color: map.get($standard-theme, selected-icon-color);
 
     @include ripple.ripple(
-      $theme,
+      $standard-theme,
       (
-        hover-state-layer-color: selected-hover-state-layer-color,
-        focus-state-layer-color: selected-focus-state-layer-color,
+        hover-state-layer-color: selected-hovered-state-layer-color,
+        focus-state-layer-color: selected-focused-state-layer-color,
         pressed-state-layer-color: selected-pressed-state-layer-color,
-        hover-state-layer-opacity: selected-hover-state-layer-opacity,
-        focus-state-layer-opacity: selected-focus-state-layer-opacity,
-        pressed-state-layer-opacity: selected-pressed-state-layer-opacity,
+        hover-state-layer-opacity: hovered-state-layer-opacity,
+        focus-state-layer-opacity: focused-state-layer-opacity,
+        pressed-state-layer-opacity: pressed-state-layer-opacity,
       )
     );
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):hover {
-      color: map.get($theme, selected-hover-icon-color);
+      color: map.get($standard-theme, selected-hovered-icon-color);
     }
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):focus {
-      color: map.get($theme, selected-focus-icon-color);
+      color: map.get($standard-theme, selected-focused-icon-color);
     }
 
     &:not(:disabled):not(.md-icon-button--disabled):not(.md-icon-button--soft-disabled):active {
-      color: map.get($theme, selected-pressed-icon-color);
+      color: map.get($standard-theme, selected-pressed-icon-color);
     }
   }
 
   &--filled {
-    width: map.get($filled-theme, container-width);
-    height: map.get($filled-theme, container-height);
     border-radius: map.get($filled-theme, container-shape);
     color: map.get($filled-theme, icon-color);
-    margin: max(0px, (48px - #{map.get($filled-theme, container-width)}) / 2);
 
     &::before {
       content: '';
@@ -399,11 +432,8 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   }
 
   &--tonal {
-    width: map.get($tonal-theme, container-width);
-    height: map.get($tonal-theme, container-height);
     border-radius: map.get($tonal-theme, container-shape);
     color: map.get($tonal-theme, icon-color);
-    margin: max(0px, (48px - #{map.get($tonal-theme, container-width)}) / 2);
 
     &::before {
       content: '';
@@ -494,11 +524,8 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
   }
 
   &--outlined {
-    width: map.get($outlined-theme, container-width);
-    height: map.get($outlined-theme, container-height);
     border-radius: map.get($outlined-theme, container-shape);
     color: map.get($outlined-theme, unselected-icon-color);
-    margin: max(0px, (48px - #{map.get($outlined-theme, container-width)}) / 2);
     border-width: map.get($outlined-theme, unselected-outline-width);
     border-color: map.get($outlined-theme, unselected-outline-color);
     border-style: solid;
@@ -612,6 +639,7 @@ $outlined-theme: tokens.md-comp-outlined-icon-button-values(theme.dependencies()
       }
     }
   }
-
 }
+
+@include sizes.styles;
 </style>

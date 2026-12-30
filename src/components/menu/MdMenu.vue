@@ -1,5 +1,5 @@
 <template>
-  <div ref="menuEl" class="md-menu" :class="{ 'md-menu--open': isOpen, 'md-menu--nested': nested }">
+  <div ref="menuEl" class="md-menu" :class="[{ 'md-menu--open': isOpen, 'md-menu--nested': nested }, menuVariant === 'expressive' && ['md-menu--expressive', `md-menu--${menuColor}`]]">
     <div v-if="hasActivator" ref="activatorEl" class="md-menu__activator">
       <slot name="activator" :onClick="onActivatorClick" :onKeydown="onActivatorKeydown" :open="open" :close="close" :toggle="toggle" :ariaExpanded="`${isOpen}`" :ariaHaspopup="'menu'" />
     </div>
@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useSlots, watch } from 'vue';
 
 const props = defineProps({
@@ -54,6 +55,30 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // The edge of the activator that the menu lines up with.
+  align: {
+    type: /** @type {import('vue').PropType<'start' | 'end'>} */ (String),
+    default: 'start',
+    validator: (value) => ['start', 'end'].includes(value),
+  },
+  // The side of the activator to prefer. The menu flips when it only fits on the other one.
+  side: {
+    type: /** @type {import('vue').PropType<'bottom' | 'top'>} */ (String),
+    default: 'bottom',
+    validator: (value) => ['bottom', 'top'].includes(value),
+  },
+  // Submenus take the variant and color of the menu around them. The defaults are `baseline` and `standard`.
+  variant: {
+    type: /** @type {import('vue').PropType<'baseline' | 'expressive'>} */ (String),
+    default: undefined,
+    validator: (value) => ['baseline', 'expressive'].includes(value),
+  },
+  // For the expressive variant.
+  color: {
+    type: /** @type {import('vue').PropType<'standard' | 'vibrant'>} */ (String),
+    default: undefined,
+    validator: (value) => ['standard', 'vibrant'].includes(value),
+  },
 });
 
 const slots = useSlots();
@@ -71,13 +96,16 @@ const mdSubMenuContextKey = 'mdSubMenuContext';
 const dialogOpen = inject('mdDialogOpen', null);
 const parentMenuContext = inject(mdMenuContextKey, null);
 const parentSubMenuContext = inject(mdSubMenuContextKey, null);
+const outerMenu = props.nested ? parentMenuContext : null;
+const menuVariant = computed(() => props.variant ?? outerMenu?.variant.value ?? 'baseline');
+const menuColor = computed(() => props.color ?? outerMenu?.color.value ?? 'standard');
 const hasActivator = computed(() => !!slots.activator);
 const emit = defineEmits(['update:modelValue', 'open', 'close', 'select']);
 
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
   modalSurface.value = !!menuEl.value.closest('dialog');
-  usePopover.value = modalSurface.value && typeof contentEl.value?.showPopover === 'function';
+  usePopover.value = typeof contentEl.value?.showPopover === 'function';
   nextTick(() => {
     if (isOpen.value) showSurface();
     if (isOpen.value && props.focusFirstItemOnOpen) focusFirstItem();
@@ -177,35 +205,109 @@ const closeAllSubMenus = () => {
   });
 };
 
+const VIEWPORT_MARGIN = 8;
+const ANCHOR_GAP = 4;
+const NESTED_OVERLAP = 8;
+let surfaceShown = false;
+let naturalHeight = 0;
+
+// Popovers escape clipping ancestors. Without popover support, only dialogs need fixed positioning.
+const isPositioned = () => usePopover.value || modalSurface.value;
+const getAnchor = () => (props.nested ? menuEl.value?.parentElement : activatorEl.value || menuEl.value);
+
+const measureSurface = () => {
+  const content = contentEl.value;
+  const anchor = getAnchor();
+  if (!content || !anchor) return;
+  const isListbox = props.contentRole === 'listbox' || !!content.querySelector('[role="listbox"]');
+  content.style.width = isListbox ? `${anchor.getBoundingClientRect().width}px` : '';
+  // Start from the edge so shrink-to-fit sees the whole viewport.
+  content.style.left = '0';
+  content.style.right = 'auto';
+  content.style.maxHeight = 'none';
+  content.style.removeProperty('--md-menu-available-height');
+  // Offset dimensions ignore the opening transform.
+  naturalHeight = content.offsetHeight;
+};
+
 const positionSurface = () => {
-  if (!modalSurface.value || !isOpen.value || !contentEl.value) return;
-  const anchor = props.nested ? menuEl.value.parentElement : activatorEl.value || menuEl.value;
+  const content = contentEl.value;
+  const anchor = getAnchor();
+  if (!isPositioned() || !isOpen.value || !content || !anchor) return;
+
   const rect = anchor.getBoundingClientRect();
-  const isListbox = props.contentRole === 'listbox' || !!contentEl.value.querySelector('[role="listbox"]');
-  if (isListbox) contentEl.value.style.width = `${rect.width}px`;
-  const surface = contentEl.value.getBoundingClientRect();
+  const width = content.offsetWidth;
+  const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
+  const rtl = isRtl(anchor);
+  const alignsRight = !props.nested && rtl === (props.align === 'start');
+  let left = rect.left;
+  let top;
+  let bottom = 'auto';
+  let maxHeight;
+
+  if (props.nested) {
+    const after = rect.right - NESTED_OVERLAP;
+    const before = rect.left - width + NESTED_OVERLAP;
+    const afterFits = after <= maxLeft;
+    const beforeFits = before >= VIEWPORT_MARGIN;
+    if (rtl) left = beforeFits || !afterFits ? before : after;
+    else left = afterFits || !beforeFits ? after : before;
+    maxHeight = window.innerHeight - VIEWPORT_MARGIN * 2;
+    top = `${Math.max(VIEWPORT_MARGIN, Math.min(rect.top, window.innerHeight - VIEWPORT_MARGIN - Math.min(naturalHeight, maxHeight)))}px`;
+  } else {
+    const below = window.innerHeight - rect.bottom - ANCHOR_GAP - VIEWPORT_MARGIN;
+    const above = rect.top - ANCHOR_GAP - VIEWPORT_MARGIN;
+    const opensAbove = props.side === 'top' ? above >= naturalHeight || above >= below : below < naturalHeight && above > below;
+    maxHeight = Math.max(0, opensAbove ? above : below);
+    top = opensAbove ? 'auto' : `${rect.bottom + ANCHOR_GAP}px`;
+    if (opensAbove) bottom = `${window.innerHeight - rect.top + ANCHOR_GAP}px`;
+  }
+
+  // The aligned edge is the fixed one, so it stays in place when the width changes, such as after a font loads.
+  const { clientLeft, clientWidth } = document.documentElement;
+  const right = clientLeft + clientWidth - rect.right;
+  const horizontal = alignsRight
+    ? { left: 'auto', right: `${Math.max(VIEWPORT_MARGIN, Math.min(right, clientWidth - width - VIEWPORT_MARGIN))}px` }
+    : { left: `${Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))}px`, right: 'auto' };
+
   surfaceStyle.value = {
-    ...(isListbox ? { width: `${rect.width}px` } : {}),
+    ...(content.style.width ? { width: content.style.width } : {}),
     position: 'fixed',
-    inset: 'auto',
-    margin: '0',
-    border: '0',
-    padding: '0',
-    left: `${Math.max(0, Math.min(props.nested ? rect.right - 8 : rect.left, window.innerWidth - surface.width))}px`,
-    top: `${Math.max(0, Math.min(props.nested ? rect.top : rect.bottom + 4, window.innerHeight - surface.height))}px`,
+    overflow: 'auto',
+    ...horizontal,
+    top,
+    bottom,
+    maxHeight: `${maxHeight}px`,
+    '--md-menu-available-height': `${maxHeight}px`,
   };
 };
-const showSurface = () => {
-  if (!modalSurface.value || !isOpen.value || !contentEl.value?.isConnected) return;
-  if (usePopover.value && !contentEl.value.matches(':popover-open')) contentEl.value.showPopover();
+
+const onViewportResize = () => {
+  measureSurface();
   positionSurface();
-  window.addEventListener('resize', positionSurface);
-  window.addEventListener('scroll', positionSurface, true);
+};
+const onViewportScroll = (event) => {
+  // Scrolling the menu itself does not move its anchor.
+  if (event.target instanceof Node && contentEl.value?.contains(event.target)) return;
+  positionSurface();
+};
+
+const showSurface = () => {
+  if (surfaceShown || !isPositioned() || !isOpen.value || !contentEl.value?.isConnected) return;
+  surfaceShown = true;
+  // v-show updates after this post-flush watcher, and a hidden surface cannot be measured.
+  contentEl.value.style.display = '';
+  if (usePopover.value && !contentEl.value.matches(':popover-open')) contentEl.value.showPopover();
+  measureSurface();
+  positionSurface();
+  window.addEventListener('resize', onViewportResize);
+  window.addEventListener('scroll', onViewportScroll, true);
 };
 const hideSurface = () => {
   if (typeof window === 'undefined') return;
-  window.removeEventListener('resize', positionSurface);
-  window.removeEventListener('scroll', positionSurface, true);
+  surfaceShown = false;
+  window.removeEventListener('resize', onViewportResize);
+  window.removeEventListener('scroll', onViewportScroll, true);
   if (usePopover.value && contentEl.value?.matches(':popover-open')) contentEl.value.hidePopover();
 };
 
@@ -329,7 +431,7 @@ const onMenuKeydown = (event) => {
     return;
   }
 
-  if (event.key === 'ArrowLeft' && parentSubMenuContext?.closeAndFocusTrigger) {
+  if (event.key === (isRtl(contentEl.value) ? 'ArrowRight' : 'ArrowLeft') && parentSubMenuContext?.closeAndFocusTrigger) {
     event.preventDefault();
     parentSubMenuContext.closeAndFocusTrigger();
     return;
@@ -371,6 +473,8 @@ const handleOutsideClick = (event) => {
 };
 
 provide(mdMenuContextKey, {
+  variant: menuVariant,
+  color: menuColor,
   onItemSelect(payload) {
     emit('select', payload);
     parentMenuContext?.onDescendantItemSelect?.(payload);
@@ -427,6 +531,7 @@ defineExpose({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use './menu-expressive' as expressive;
 
 $theme: tokens.md-comp-menu-values();
 
@@ -448,12 +553,17 @@ $theme: tokens.md-comp-menu-values();
   }
 
   &__content {
+    // Browsers give popovers a border and padding, which would skew the first measurement.
+    margin: 0;
+    border: 0;
+    padding: 0;
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
+    inset-inline-start: 0;
     box-shadow: elevation.resolve-box-shadow(map.get($theme, container-elevation), map.get($theme, container-shadow-color));
     border-radius: inherit;
     background-color: var(--md-menu-container-color);
+    color: inherit;
     transform-origin: top;
     transition: transform 0.25s ease-in-out;
     overflow: visible;
@@ -466,6 +576,11 @@ $theme: tokens.md-comp-menu-values();
       background-color: transparent;
       opacity: 0.11;
       pointer-events: none;
+    }
+
+    // Zero added specificity keeps a list's own height rule in charge.
+    :where(.md-list) {
+      max-height: 280px;
     }
 
     .md-list {
@@ -491,10 +606,16 @@ $theme: tokens.md-comp-menu-values();
 
     #{$this}__content {
       top: 0;
-      left: calc(100% - 8px);
+      inset-inline-start: calc(100% - 8px);
       transform-origin: left top;
+
+      &:dir(rtl) {
+        transform-origin: right top;
+      }
       z-index: 1;
     }
   }
 }
+
+@include expressive.styles;
 </style>

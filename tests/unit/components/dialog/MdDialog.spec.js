@@ -33,6 +33,41 @@ describe('MdDialog', () => {
     expect(dialog.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('fills the window with a bar for the title, close button and action', async () => {
+    const wrapper = render({
+      props: { modelValue: true, fullScreen: true, closeLabel: 'Kapat' },
+      slots: { header: 'New event', default: '<input id="title">', action: '<button id="save">Save</button>' },
+    });
+    await nextTick();
+    expect(document.activeElement.id).toBe('title');
+    expect(computeAccessibleName(wrapper.get('dialog').element)).toBe('New event');
+    expect(wrapper.find('.md-modal__bar #save').exists()).toBe(true);
+    expect(wrapper.find('.md-modal__footer').exists()).toBe(false);
+    await wrapper.get('[aria-label="Kapat"]').trigger('click');
+    expect(wrapper.emitted('cancel')).toEqual([[{ source: 'close-button' }]]);
+    expect(wrapper.emitted('update:modelValue')).toEqual([[false]]);
+  });
+
+  it('is a basic dialog with the action in the footer while the window is wide', async () => {
+    let notify;
+    const list = { matches: false, addEventListener: (_, listener) => (notify = listener), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => list);
+    const wrapper = render({
+      props: { modelValue: true, fullScreen: 'compact' },
+      slots: { default: '<input>', footer: ({ fullScreen }) => String(fullScreen), action: '<button id="save">Save</button>' },
+    });
+    await nextTick();
+    const input = wrapper.get('input').element;
+    expect(wrapper.get('.md-modal__footer').text()).toBe('falseSave');
+    list.matches = true;
+    notify();
+    await nextTick();
+    expect(wrapper.get('dialog').classes()).toContain('md-modal--full-screen');
+    expect(wrapper.get('.md-modal__footer').text()).toBe('true');
+    expect(wrapper.get('input').element).toBe(input);
+    vi.unstubAllGlobals();
+  });
+
   it('honors a consumer accessible name instead of the whole header', async () => {
     const wrapper = render({ props: { modelValue: true }, attrs: { 'aria-label': 'Delete project' }, slots: { header: 'Title and subtitle' } });
     await nextTick();

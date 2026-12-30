@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, inject, ref, useSlots, watch } from 'vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdRipple from '../ripple/MdRipple.vue';
@@ -87,7 +88,7 @@ const props = defineProps({
   trailingIcon: { type: String, default: '' },
   value: { type: [String, Number, Boolean, Object], default: undefined },
   variant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'assist' | 'filter' | 'input' | 'suggestion'>} */ (String),
     default: 'filter',
     validator: (value) => ['assist', 'filter', 'input', 'suggestion'].includes(value),
   },
@@ -204,7 +205,7 @@ const handleKeydown = (event) => {
       return;
     }
 
-    const rtl = getComputedStyle(chipEl.value).direction === 'rtl';
+    const rtl = isRtl(chipEl.value);
     const toRemove = event.target === chipEl.value && event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
     const toPrimary = event.target === removeEl.value && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
     if (toRemove || toPrimary) {
@@ -235,6 +236,8 @@ const handleKeydown = (event) => {
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/elevation';
 @use '../ripple/ripple';
+@use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $assist-theme: tokens.md-comp-assist-chip-values(theme.dependencies());
 $filter-theme: tokens.md-comp-filter-chip-values(theme.dependencies());
@@ -243,7 +246,11 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
 
 .md-chip {
   $this: &;
-  --md-chip-container-height: 32px;
+  @include density.scale;
+  --md-chip-painted-height: #{density.size(32px, 24px)};
+  --md-chip-outer-height: #{density.size(48px, 36px)};
+  --md-chip-inset: calc((var(--md-chip-outer-height) - var(--md-chip-painted-height)) / 2);
+  --md-chip-container-height: var(--md-chip-painted-height);
   --md-chip-container-shape: 8px;
   --md-chip-label-color: currentcolor;
   --md-chip-label-disabled-color: currentcolor;
@@ -270,23 +277,30 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   cursor: pointer;
   display: inline-flex;
   gap: 8px;
-  height: max(48px, var(--md-chip-container-height));
+  height: var(--md-chip-outer-height);
+  // Keep the negative z-index background above the page behind the chip.
+  isolation: isolate;
+  justify-content: center;
   min-width: 48px;
   outline: none;
   overflow: hidden;
-  padding: 0 12px;
+  padding: 0 16px;
   position: relative;
   text-decoration: none;
   vertical-align: middle;
 
+  &:focus-visible {
+    @include focus.ring(-1px);
+  }
+
   > .md-ripple {
-    inset-block: 8px;
+    inset-block: var(--md-chip-inset);
   }
 
   &__outline,
   &__background {
     border-radius: var(--md-chip-container-shape);
-    inset: 8px 0;
+    inset: var(--md-chip-inset) 0;
     position: absolute;
   }
 
@@ -313,10 +327,12 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &__leading {
+    margin-inline-start: -8px;
     color: var(--md-chip-leading-icon-color);
   }
 
   &__trailing {
+    margin-inline-end: -8px;
     color: var(--md-chip-trailing-icon-color);
   }
 
@@ -353,11 +369,11 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     cursor: inherit;
     display: inline-flex;
     justify-content: center;
-    margin-block: -8px;
-    margin-inline-end: -12px;
+    margin-block: calc(var(--md-chip-inset) * -1);
+    margin-inline-end: -16px;
     padding: 0;
-    inline-size: 48px;
-    block-size: 48px;
+    inline-size: var(--md-chip-outer-height);
+    block-size: var(--md-chip-outer-height);
     flex-shrink: 0;
     z-index: 1;
 
@@ -414,7 +430,6 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &--assist {
-    --md-chip-container-height: #{map.get($assist-theme, container-height)};
     --md-chip-container-shape: #{map.get($assist-theme, container-shape)};
     --md-chip-label-color: #{theme.value('on-surface')};
     --md-chip-label-disabled-color: #{theme.value('on-surface')};
@@ -449,7 +464,6 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &--suggestion {
-    --md-chip-container-height: #{map.get($suggestion-theme, container-height)};
     --md-chip-container-shape: #{map.get($suggestion-theme, container-shape)};
     --md-chip-label-color: #{theme.value('on-surface-variant')};
     --md-chip-label-disabled-color: #{theme.value('on-surface')};
@@ -483,7 +497,6 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &--filter {
-    --md-chip-container-height: #{map.get($filter-theme, container-height)};
     --md-chip-container-shape: #{map.get($filter-theme, container-shape)};
     --md-chip-label-color: #{theme.value('on-surface-variant')};
     --md-chip-label-disabled-color: #{theme.value('on-surface')};
@@ -521,6 +534,8 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     );
 
     &.md-chip--selected {
+      --md-chip-outline-width: #{map.get($filter-theme, flat-selected-outline-width)};
+
       .md-ripple {
         --md-ripple-hover-state-layer-color: #{map.get($filter-theme, selected-hover-state-layer-color)};
         --md-ripple-focus-state-layer-color: #{map.get($filter-theme, selected-focus-state-layer-color)};
@@ -533,7 +548,6 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
   }
 
   &--input {
-    --md-chip-container-height: #{map.get($input-theme, container-height)};
     --md-chip-container-shape: #{map.get($input-theme, container-shape)};
     --md-chip-label-color: #{theme.value('on-surface-variant')};
     --md-chip-label-disabled-color: #{theme.value('on-surface')};
@@ -566,6 +580,8 @@ $suggestion-theme: tokens.md-comp-suggestion-chip-values(theme.dependencies());
     );
 
     &.md-chip--selected {
+      --md-chip-outline-width: #{map.get($input-theme, selected-outline-width)};
+
       .md-ripple {
         --md-ripple-hover-state-layer-color: #{map.get($input-theme, selected-hover-state-layer-color)};
         --md-ripple-focus-state-layer-color: #{map.get($input-theme, selected-focus-state-layer-color)};

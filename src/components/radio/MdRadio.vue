@@ -148,6 +148,7 @@ useFormReset(() => inputEl.value, onFormReset);
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-radio-button-values(theme.dependencies());
 $sys-color: theme.values();
@@ -163,6 +164,8 @@ $sys-color: theme.values();
   cursor: pointer;
   justify-content: center;
   display: inline-flex;
+
+  @include focus.input-ring;
 
   input {
     position: absolute;

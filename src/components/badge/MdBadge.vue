@@ -33,6 +33,10 @@ $theme: tokens.md-comp-badge-values();
     inset-block-start: 0;
     inset-inline-end: 0;
     transform: translate(50%, -50%);
+
+    &:dir(rtl) {
+      transform: translate(-50%, -50%);
+    }
   }
 
   &--large {

@@ -1,5 +1,7 @@
 // Thanks https://github.com/material-components/material-web/
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
 @use 'sass:meta';
 @use 'sass:string';
 
@@ -54,7 +56,8 @@ $_dp-to-level-map: (
     @return null;
   }
 
-  $level: map.get($_dp-to-level-map, $dp);
+  // Tokens give elevations in px.
+  $level: map.get($_dp-to-level-map, if(sass(math.is-unitless($dp)): $dp; else: math.div($dp, 1px)));
   @if $level == null {
     @error '#{$dp} is not a valid elevation dp level. Must be one of #{map.keys($_dp-to-level-map)}.';
   }
@@ -67,7 +70,7 @@ $_dp-to-level-map: (
     @return false;
   }
 
-  @if (str-index(string.quote($string), 'var(')) {
+  @if (string.index(string.quote($string), 'var(')) {
     @return true;
   } @else {
     @return false;
@@ -75,10 +78,10 @@ $_dp-to-level-map: (
 }
 
 @function str-replace($string, $search, $replace: '') {
-  $index: str-index($string, $search);
+  $index: string.index($string, $search);
 
   @if $index {
-    @return str-slice($string, 1, $index - 1) + $replace + str-replace(str-slice($string, $index + str-length($search)), $search, $replace);
+    @return string.slice($string, 1, $index - 1) + $replace + str-replace(string.slice($string, $index + string.length($search)), $search, $replace);
   }
 
   @return $string;
@@ -86,8 +89,8 @@ $_dp-to-level-map: (
 
 // Trims the start/left of the string:
 @function str-trimStart($str) {
-  @if (str-slice($str, 1, 1) == ' ') {
-    @return str-trimStart(str-slice($str, 2));
+  @if (string.slice($str, 1, 1) == ' ') {
+    @return str-trimStart(string.slice($str, 2));
   } @else {
     @return $str;
   }
@@ -95,8 +98,8 @@ $_dp-to-level-map: (
 
 // Trims the end/right of the string:
 @function str-trimEnd($str) {
-  @if (str-slice($str, str-length($str), -1) == ' ') {
-    @return str-trimEnd(str-slice($str, 1, -2));
+  @if (string.slice($str, string.length($str), -1) == ' ') {
+    @return str-trimEnd(string.slice($str, 1, -2));
   } @else {
     @return $str;
   }
@@ -111,20 +114,20 @@ $_dp-to-level-map: (
   $var: string.quote($var);
   $var: str-replace($var, 'var(');
   $var: str-replace($var, ')');
-  $indexStart: str-index($var, '--');
-  $indexEnd: str-index($var, ',');
-  @return unquote(str-trim(str-replace($var, str-slice($var, $indexStart, $indexEnd))));
+  $indexStart: string.index($var, '--');
+  $indexEnd: string.index($var, ',');
+  @return string.unquote(str-trim(str-replace($var, string.slice($var, $indexStart, $indexEnd))));
 }
 
 @function hex-to-dec($string) {
   $hex: '0' '1' '2' '3' '4' '5' '6' '7' '8' '9' 'a' 'b' 'c' 'd' 'e' 'f';
-  $string: to-lower-case($string);
-  $length: str-length($string);
+  $string: string.to-lower-case($string);
+  $length: string.length($string);
 
   $dec: 0;
   @for $i from 1 through $length {
     $factor: 1 + (15 * ($length - $i));
-    $index: index($hex, str-slice($string, $i, $i));
+    $index: list.index($hex, string.slice($string, $i, $i));
     $dec: $dec + $factor * ($index - 1);
   }
 
@@ -132,20 +135,20 @@ $_dp-to-level-map: (
 }
 
 @function hex-to-color($string, $opacity: 1) {
-  @return rgba(hex-to-dec(str-slice($string, 1, 2)), hex-to-dec(str-slice($string, 3, 4)), hex-to-dec(str-slice($string, 5, 6)), $opacity);
+  @return rgba(hex-to-dec(string.slice($string, 1, 2)), hex-to-dec(string.slice($string, 3, 4)), hex-to-dec(string.slice($string, 5, 6)), $opacity);
 }
 
 @function color-var-hex-to-rgba($var, $opacity: 1) {
   $hexColor: get-var-fallback($var);
 
-  @if str-length($hexColor) == 4 {
-    $first: str-slice($hexColor, 2, 2);
-    $second: str-slice($hexColor, 3, 3);
-    $third: str-slice($hexColor, 4, 4);
-    $hexColor: unquote('#{$first}#{$first}#{$second}#{$second}#{$third}#{$third}');
+  @if string.length($hexColor) == 4 {
+    $first: string.slice($hexColor, 2, 2);
+    $second: string.slice($hexColor, 3, 3);
+    $third: string.slice($hexColor, 4, 4);
+    $hexColor: string.unquote('#{$first}#{$first}#{$second}#{$second}#{$third}#{$third}');
   }
-  @if str-length($hexColor) == 7 {
-    $hexColor: unquote(str-replace($hexColor, '#', ''));
+  @if string.length($hexColor) == 7 {
+    $hexColor: string.unquote(str-replace($hexColor, '#', ''));
   }
 
   @return hex-to-color($hexColor, $opacity);

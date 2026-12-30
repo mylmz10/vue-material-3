@@ -1,6 +1,6 @@
 <template>
   <div class="md-snackbar__announcement" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</div>
-  <Transition>
+  <Transition name="md-snackbar">
     <div v-if="modelValue" v-bind="$attrs" class="md-snackbar" :class="{ 'md-snackbar--multiline': multiLine, 'md-snackbar--longer-action': longerAction }">
       <div ref="messageEl" class="md-snackbar__supporting-text">
         <slot>{{ text }}</slot>
@@ -9,7 +9,7 @@
         <div class="md-snackbar__state-layer"></div>
         {{ actionText }}
       </button>
-      <button type="button" class="md-snackbar__actions" aria-label="Close snackbar" @click="close">
+      <button type="button" class="md-snackbar__actions" :aria-label="closeLabel" @click="close">
         <MdIcon class="md-snackbar__icon">close</MdIcon>
         <div class="md-snackbar__state-layer"></div>
       </button>
@@ -45,6 +45,10 @@ const props = defineProps({
   },
   longerAction: {
     type: Boolean,
+  },
+  closeLabel: {
+    type: String,
+    default: 'Close snackbar',
   },
 });
 
@@ -112,6 +116,7 @@ onBeforeUnmount(() => {
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-snackbar-values();
 
@@ -181,8 +186,7 @@ $theme: tokens.md-comp-snackbar-values();
     user-select: none;
 
     &:focus-visible {
-      outline: 2px solid #{theme.value('inverse-primary')};
-      outline-offset: 2px;
+      @include focus.ring(-3px, theme.value('inverse-primary'));
     }
 
     #{$this}__icon {
@@ -222,8 +226,7 @@ $theme: tokens.md-comp-snackbar-values();
     user-select: none;
 
     &:focus-visible {
-      outline: 2px solid #{theme.value('inverse-primary')};
-      outline-offset: 2px;
+      @include focus.ring(-3px, theme.value('inverse-primary'));
     }
 
     &:hover {
@@ -247,8 +250,7 @@ $theme: tokens.md-comp-snackbar-values();
   &__supporting-text {
     color: #{theme.value('inverse-on-surface')};
     font-size: map.get($theme, supporting-text-size);
-    margin-left: 16px;
-    margin-right: 16px;
+    margin-inline: 16px;
     flex-grow: 1;
   }
 
@@ -262,18 +264,18 @@ $theme: tokens.md-comp-snackbar-values();
     }
 
     .md-snackbar__action-text {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
   }
 }
 
-.v-enter-active,
-.v-leave-active {
+.md-snackbar-enter-active,
+.md-snackbar-leave-active {
   transition: opacity 0.2s ease;
 }
 
-.v-enter-from,
-.v-leave-to {
+.md-snackbar-enter-from,
+.md-snackbar-leave-to {
   opacity: 0;
 }
 </style>

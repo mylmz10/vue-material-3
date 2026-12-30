@@ -15,6 +15,13 @@ describe('list components', () => {
     expect(wrapper.get('.custom-item').text()).toBe('Content');
   });
 
+  it('is segmented only when asked', async () => {
+    const wrapper = mount(MdList);
+    expect(wrapper.classes()).toEqual(['md-list']);
+    await wrapper.setProps({ variant: 'segmented' });
+    expect(wrapper.classes()).toContain('md-list--segmented');
+  });
+
   it('renders list item variants and emits click', async () => {
     const wrapper = mount(MdListItem, {
       props: {

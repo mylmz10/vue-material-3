@@ -95,12 +95,27 @@ const onFocusout = () => {
 </script>
 
 <style lang="scss">
+@use '../../styles/density/density' as density;
+
 .md-field {
+  @include density.scale;
+  --md-field-container-height: max(44px, calc(var(--md-filled-field-container-height, 56px) + var(--_md-density-scale) * 4px));
+  --md-field-density-shift: calc((var(--md-field-container-height) - 56px) / 2);
+  // A filled label and its text keep their distance in a dense field instead of moving into each other.
+  --md-field-filled-shift: max(0px, var(--md-field-density-shift));
+  // Transforms have no logical form.
+  --md-field-direction: 1;
+  --md-field-leading-edge: left;
   display: inline-flex;
   flex-direction: column;
   // Allow the use of block/inline reflexive RTL properties without impacting
   // structure when languages change.
   writing-mode: horizontal-tb;
+
+  &:dir(rtl) {
+    --md-field-direction: -1;
+    --md-field-leading-edge: right;
+  }
 
   &__container {
     align-items: center;
@@ -108,7 +123,7 @@ const onFocusout = () => {
     display: flex;
     flex: 1;
     position: relative;
-    flex-basis: var(--md-filled-field-container-height, 56px);
+    flex-basis: var(--md-field-container-height);
   }
 
   $this: &;
@@ -143,9 +158,11 @@ const onFocusout = () => {
 
     #{$this}__label {
       position: absolute;
-      left: var(--md-field-label-offset, 0px);
+      inset-inline-start: var(--md-field-label-offset, 0px);
       padding: 0 16px;
       pointer-events: none;
+      // Scale from the leading edge so the offset does not depend on label length.
+      transform-origin: var(--md-field-leading-edge) center;
       transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
       transition-duration: 0.3s;
       font-size: 16px;
@@ -180,7 +197,7 @@ const onFocusout = () => {
   &--populated {
     #{$this}__middle {
       #{$this}__label {
-        transform: translateY(-27px) translateX(-15%) scale(0.75);
+        transform: translateY(calc(-27px - var(--md-field-density-shift))) translateX(calc(-3px * var(--md-field-direction))) scale(0.75);
       }
       #{$this}__content {
       }
@@ -192,11 +209,11 @@ const onFocusout = () => {
     &#{$this}--filled {
       #{$this}__middle {
         #{$this}__label {
-          transform: translateY(-13px) translateX(-21%) scale(0.75);
+          transform: translateY(calc(-13px - var(--md-field-filled-shift))) translateX(calc(4px * var(--md-field-direction))) scale(0.75);
           background: none;
         }
         #{$this}__content {
-          transform: translateY(6px) translateX(0);
+          transform: translateY(calc(6px + var(--md-field-filled-shift))) translateX(0);
         }
       }
     }

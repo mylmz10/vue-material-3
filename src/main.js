@@ -5,6 +5,7 @@ export { default as MdElevatedButton } from './components/button/MdElevatedButto
 export { default as MdFilledButton } from './components/button/MdFilledButton.vue';
 export { default as MdFilledTonalButton } from './components/button/MdFilledTonalButton.vue';
 export { default as MdSearch } from './components/search/MdSearch.vue';
+export { default as MdSearchView } from './components/search/MdSearchView.vue';
 export { default as MdTextButton } from './components/button/MdTextButton.vue';
 export { default as MdOutlinedButton } from './components/button/MdOutlinedButton.vue';
 export { default as MdCard } from './components/card/MdCard.vue';
@@ -21,6 +22,9 @@ export { default as MdNavigationDrawer } from './components/navigation-drawer/Md
 export { default as MdList } from './components/list/MdList.vue';
 export { default as MdListItem } from './components/list/MdListItem.vue';
 export { default as MdListDivider } from './components/list/MdListDivider.vue';
+export { default as MdListDragHandle } from './components/list/MdListDragHandle.vue';
+export { default as MdListGroup } from './components/list/MdListGroup.vue';
+export { default as MdListSwipeItem } from './components/list/MdListSwipeItem.vue';
 export { default as MdIconButton } from './components/icon-button/MdIconButton.vue';
 export { default as MdCheckbox } from './components/checkbox/MdCheckbox.vue';
 export { default as MdRadio } from './components/radio/MdRadio.vue';
@@ -38,10 +42,17 @@ export { default as MdCircularProgressIndicator } from './components/progress-in
 export { default as MdAvatar } from './components/avatar/MdAvatar.vue';
 export { default as MdSegmentedButton } from './components/segmented-button/MdSegmentedButton.vue';
 export { default as MdSegmentedButtonSet } from './components/segmented-button/MdSegmentedButtonSet.vue';
+export { default as MdButtonGroup } from './components/button-group/MdButtonGroup.vue';
+export { default as MdFabMenu } from './components/fab-menu/MdFabMenu.vue';
+export { default as MdToolbar } from './components/toolbar/MdToolbar.vue';
+export { default as MdLoadingIndicator } from './components/loading-indicator/MdLoadingIndicator.vue';
+export { default as MdScrollField } from './components/scroll-field/MdScrollField.vue';
+export { default as MdSplitButton } from './components/split-button/MdSplitButton.vue';
 export { default as MdDialog } from './components/dialog/MdDialog.vue';
 export { default as MdNavigationBar } from './components/navigation-bar/MdNavigationBar.vue';
 export { default as MdNavigationTab } from './components/navigation-tab/MdNavigationTab.vue';
 export { default as MdMenu } from './components/menu/MdMenu.vue';
+export { default as MdMenuGroup } from './components/menu/MdMenuGroup.vue';
 export { default as MdMenuItem } from './components/menu/MdMenuItem.vue';
 export { default as MdSubMenu } from './components/menu/MdSubMenu.vue';
 export { default as MdSlider } from './components/slider/MdSlider.vue';
@@ -63,3 +74,18 @@ export { default as MdTopAppBar } from './components/top-app-bar/MdTopAppBar.vue
 export { default as MdCarousel } from './components/carousel/MdCarousel.vue';
 export { default as MdBottomSheet } from './components/bottom-sheet/MdBottomSheet.vue';
 export { default as MdSideSheet } from './components/side-sheet/MdSideSheet.vue';
+
+// Last, so these rules follow every component's own.
+import './styles/forced-colors/forced-colors.scss';
+
+/** @typedef {import('./types').ItemValue} ItemValue */
+/** @typedef {import('./types').NavigationItem} NavigationItem */
+/** @typedef {import('./types').SegmentedButtonItem} SegmentedButtonItem */
+/** @typedef {import('./types').ButtonGroupItem} ButtonGroupItem */
+/** @typedef {import('./types').FabMenuItem} FabMenuItem */
+/** @typedef {import('./types').CarouselItem} CarouselItem */
+/** @typedef {import('./types').TopAppBarAction} TopAppBarAction */
+/** @typedef {import('./types').DateRange} DateRange */
+/** @typedef {import('./types').SliderRange} SliderRange */
+/** @typedef {import('./types').DatePickerLabels} DatePickerLabels */
+/** @typedef {import('./types').TimePickerLabels} TimePickerLabels */

@@ -60,18 +60,20 @@ const activeIndex = ref(0);
 
 ### Props
 
-| Prop                  | Default        | Description                                              |
-| --------------------- | -------------- | -------------------------------------------------------- |
-| `MdTabs.modelValue`   | `undefined`    | Selected tab index.                                      |
-| `activationMode`      | `'auto'`       | `auto` selects on focus; `manual` selects on activation. |
-| `orientation`         | `'horizontal'` | Horizontal or vertical keyboard navigation.              |
-| `loop`                | `true`         | Wrap arrow-key focus at the ends.                        |
-| `panelId`             | `undefined`    | On a tab: ID of its associated content panel.            |
-| `disabled / selected` | `false`        | On a tab: disabled or initial selected state.            |
+| Prop                  | Default        | Description                                                            |
+| --------------------- | -------------- | ---------------------------------------------------------------------- |
+| `MdTabs.modelValue`   | `undefined`    | The selected tab's `value`, or its index when tabs have no `value`.    |
+| `activationMode`      | `'auto'`       | `auto` selects on focus; `manual` selects on activation.               |
+| `orientation`         | `'horizontal'` | Horizontal or vertical keyboard navigation.                            |
+| `scrollable`          | `false`        | Keep natural tab widths and scroll the row on overflow.                |
+| `loop`                | `true`         | Wrap arrow-key focus at the ends.                                      |
+| `value`               | `undefined`    | On a tab: text or number that `modelValue` holds while it is selected. |
+| `panelId`             | `undefined`    | On a tab: ID of its associated content panel.                          |
+| `disabled / selected` | `false`        | On a tab: disabled or initial selected state.                          |
 
 ### Events
 
-`MdTabs` emits `update:modelValue(index)` and `change({ index, reason })`. Individual tabs emit `click` and `focus`.
+`MdTabs` emits `update:modelValue` with the tab's `value` or index, and `change({ index, value, reason })`. Individual tabs emit `click` and `focus`.
 
 ### Slots
 

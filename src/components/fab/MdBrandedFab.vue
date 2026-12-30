@@ -3,24 +3,23 @@
     <MdRipple></MdRipple>
     <span class="md-branded-fab__icon">
       <slot name="icon">
-        <i class="material-icons">{{ icon }}</i>
+        <MdIcon :aria-hidden="label || $attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
       </slot>
     </span>
     <span v-if="label" class="md-branded-fab__label">{{ label }}</span>
-    <MdElevationOverlay></MdElevationOverlay>
   </button>
 </template>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },
   label: { type: String },
   disabled: { type: Boolean },
   size: {
-    type: String,
+    type: /** @type {import('vue').PropType<'medium' | 'large'>} */ (String),
     default: 'medium',
     validator: (value) => ['medium', 'large'].includes(value),
   },
@@ -33,6 +32,7 @@ defineProps({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 @mixin root-static-styles($theme) {
   @include surface.root-static-styles;
@@ -67,6 +67,10 @@ defineProps({
     justify-content: center;
   }
 
+  &:focus-visible {
+    @include focus.ring;
+  }
+
   &:hover {
     cursor: pointer;
   }
@@ -89,9 +93,6 @@ defineProps({
   &:not(.md-branded-fab--extended) {
     $theme: tokens.md-comp-fab-branded-values(theme.dependencies());
     @include root-static-styles($theme);
-
-    --surface-tint-layer-color: #{theme.value('surface-container-high')};
-    --overlay-opacity: 0.11;
 
     .md-branded-fab__icon {
       width: 28px;
@@ -121,6 +122,8 @@ defineProps({
   outline: none;
   vertical-align: middle;
   text-decoration: none;
+  // Icons are always left to right, so a margin on one would not mirror.
+  gap: 12px;
   padding: 0 16px;
   align-items: center;
   justify-content: center;
@@ -133,8 +136,11 @@ defineProps({
     box-shadow: elevation.resolve-box-shadow(map.get($theme, hover-container-elevation), map.get($theme, container-shadow-color));
   }
 
+  &:focus-visible {
+    @include focus.ring;
+  }
+
   .md-branded-fab__icon {
-    margin-right: 12px;
     color: #{theme.value('on-surface')};
     width: 28px;
     height: 28px;

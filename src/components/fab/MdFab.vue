@@ -1,19 +1,24 @@
 <template>
-  <button type="button" class="md-fab" :class="{ 'md-fab--small': size === 'small', 'md-fab--large': size === 'large' }" :disabled="disabled">
+  <button type="button" class="md-fab" :class="[`md-fab--${color}`, { 'md-fab--small': size === 'small', 'md-fab--large': size === 'large' }]" :disabled="disabled">
     <MdRipple></MdRipple>
-    <i class="material-icons md-fab__icon">{{ icon }}</i>
-    <MdElevationOverlay></MdElevationOverlay>
+    <!-- Without a consumer label, the ligature stays exposed as the name. -->
+    <MdIcon class="md-fab__icon" :aria-hidden="$attrs['aria-label'] || $attrs['aria-labelledby'] ? 'true' : undefined">{{ icon }}</MdIcon>
   </button>
 </template>
 
 <script setup>
-import MdElevationOverlay from '../elevation/MdElevationOverlay.vue';
 import MdRipple from '../ripple/MdRipple.vue';
+import MdIcon from '../icon/MdIcon.vue';
 
 defineProps({
   icon: { type: String },
   disabled: { type: Boolean },
-  size: { type: String },
+  size: { type: /** @type {import('vue').PropType<'small' | 'medium' | 'large'>} */ (String) },
+  color: {
+    type: /** @type {import('vue').PropType<'surface' | 'primary' | 'secondary' | 'tertiary'>} */ (String),
+    default: 'surface',
+    validator: (value) => ['surface', 'primary', 'secondary', 'tertiary'].includes(value),
+  },
 });
 </script>
 
@@ -23,6 +28,7 @@ defineProps({
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../elevation/surface';
 @use '../elevation/elevation';
+@use '../../styles/focus/focus-ring' as focus;
 
 @mixin root-static-styles($theme) {
   @include surface.root-static-styles;
@@ -54,6 +60,10 @@ defineProps({
     --mdc-icon-size: map.get($theme, icon-size);
   }
 
+  &:focus-visible {
+    @include focus.ring;
+  }
+
   &:hover {
     cursor: pointer;
   }
@@ -70,13 +80,11 @@ defineProps({
 }
 
 .md-fab {
-$theme: tokens.md-comp-fab-surface-values(theme.dependencies());
+  $theme: tokens.md-comp-fab-surface-values(theme.dependencies());
   @include root-static-styles($theme);
 
   --md-fab-container-color: #{theme.value('surface-container-high')};
   --md-fab-icon-color: #{theme.value('primary')};
-  --surface-tint-layer-color: #{theme.value('surface-container-high')};
-  --overlay-opacity: 0.11;
 }
 
 .md-fab:not(.md-fab--small):not(.md-fab--large) {
@@ -98,6 +106,26 @@ $theme: tokens.md-comp-fab-surface-values(theme.dependencies());
     height: 36px;
     font-size: 36px;
     --mdc-icon-size: 36px;
+  }
+}
+
+@each $color,
+  $theme
+    in (
+      'primary': tokens.md-comp-fab-primary-container-values(theme.dependencies()),
+      'secondary': tokens.md-comp-fab-secondary-container-values(theme.dependencies()),
+      'tertiary': tokens.md-comp-fab-tertiary-container-values(theme.dependencies())
+    )
+{
+  .md-fab--#{$color}.md-fab {
+    --md-fab-container-color: #{map.get($theme, container-color)};
+    --md-fab-icon-color: #{map.get($theme, icon-color)};
+
+    .md-ripple {
+      --md-ripple-hover-state-layer-color: #{map.get($theme, hovered-state-layer-color)};
+      --md-ripple-focus-state-layer-color: #{map.get($theme, focused-state-layer-color)};
+      --md-ripple-pressed-state-layer-color: #{map.get($theme, pressed-state-layer-color)};
+    }
   }
 }
 </style>

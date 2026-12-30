@@ -39,6 +39,10 @@ import MdRipple from '../ripple/MdRipple.vue';
 import { mdTabsContextKey } from './tabsContext';
 
 const props = defineProps({
+  value: {
+    type: [String, Number],
+    default: undefined,
+  },
   label: {
     type: [String, Number],
     default: '',
@@ -74,6 +78,7 @@ const tabId = props.id || `md-primary-tab-${generatedId}`;
 const register = () => {
   tabsContext?.registerTab?.({
     id: tabId,
+    value: props.value,
     disabled: props.disabled,
     panelId: props.panelId,
     el: tabEl.value,
@@ -85,9 +90,10 @@ const unregister = () => {
 };
 
 watch(
-  () => [props.disabled, props.panelId],
+  () => [props.value, props.disabled, props.panelId],
   () => {
     tabsContext?.updateTab?.(tabId, {
+      value: props.value,
       disabled: props.disabled,
       panelId: props.panelId,
       el: tabEl.value,
@@ -145,6 +151,8 @@ const onFocus = (event) => {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-primary-navigation-tab-values();
 
@@ -157,7 +165,7 @@ $theme: tokens.md-comp-primary-navigation-tab-values();
   color: #{theme.value('on-surface-variant')};
   cursor: pointer;
   display: flex;
-  height: map.get($theme, with-icon-and-label-text-container-height);
+  @include density.height(map.get($theme, with-icon-and-label-text-container-height), 52px);
   justify-content: center;
   min-width: 96px;
   padding: 0 12px;
@@ -177,6 +185,10 @@ $theme: tokens.md-comp-primary-navigation-tab-values();
     justify-content: center;
     min-height: 100%;
     position: relative;
+  }
+
+  &:focus-visible {
+    @include focus.ring(-3px);
   }
 
   &__icon {
@@ -233,7 +245,7 @@ $theme: tokens.md-comp-primary-navigation-tab-values();
   }
 
   &:not(&--with-icon) {
-    height: map.get($theme, container-height);
+    height: density.size(map.get($theme, container-height), 36px);
 
     .md-primary-tab__content {
       gap: 0;

@@ -7,6 +7,7 @@ Use Node 22 and the existing installed dependencies. No additional test package 
 ```sh
 npm run test:browser
 npm run test:visual
+npm run test:accessibility
 npm run test:package
 ```
 
@@ -24,7 +25,9 @@ npm run test:visual -- --update
 
 Review both JSON changes and PNG artifacts. Chrome reports its version in the log. Browser rendering can change when CI's preinstalled Chrome updates; inspect baseline failures instead of automatically accepting them. Tests do not claim Firefox/WebKit, screen-reader or physical-device coverage. Fixture text enlargement is a layout stress check, not a substitute for OS/browser 200% zoom testing.
 
-`test:package` builds and packs the actual artifact into a temporary directory, checks its public UMD/ES/CSS paths and Vue peer metadata, builds a consumer using only package imports, and renders it in Chrome to assert its CSS and components. It reuses already installed Vue/dayjs through symlinks; it never runs `npm install` or publishes. Missing Vue is declared as a required peer, and the compatibility range excludes Vue 3.4 because components use Vue 3.5 `useId`. It checks metadata and a supported installed runtime, not npm's resolver in every npm version.
+`test:accessibility` checks that every control shows a focus ring with at least 3:1 contrast in light and dark, that right-to-left pages mirror layout and arrow keys, and that state stays visible in high contrast mode. Chrome emulates high contrast through the `forced-colors` media feature; check a real Windows contrast theme by hand.
+
+`test:package` builds and packs the actual artifact into a temporary directory, checks its public UMD/ES/CSS paths and Vue peer metadata, builds a consumer using only package imports, type-checks a TypeScript consumer, loads the package in plain Node, measures a single-component import, and renders the consumer in Chrome to assert its CSS and components. It reuses already installed Vue/dayjs through symlinks; it never runs `npm install` or publishes. Missing Vue is declared as a required peer, and the compatibility range excludes Vue 3.4 because components use Vue 3.5 `useId`. It checks metadata and a supported installed runtime, not npm's resolver in every npm version.
 
 ## Storybook prerequisites
 

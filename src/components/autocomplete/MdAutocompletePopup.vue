@@ -7,11 +7,13 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
   open: Boolean,
   anchor: { type: Function, required: true },
+  gap: { type: Number, default: 4 },
+  maxHeight: { type: Number, default: 280 },
 });
 const emit = defineEmits(['dismiss']);
 const surface = ref(null);
@@ -35,16 +37,16 @@ const position = () => {
     return;
   }
   const width = Math.min(rect.width, Math.max(0, rightEdge - leftEdge));
-  const below = Math.max(0, bottomEdge - rect.bottom - 4);
-  const above = Math.max(0, rect.top - topEdge - 4);
+  const below = Math.max(0, bottomEdge - rect.bottom - props.gap);
+  const above = Math.max(0, rect.top - topEdge - props.gap);
   panel.style.width = `${width}px`;
-  const desired = Math.min(280, panel.scrollHeight);
+  const desired = Math.min(props.maxHeight, panel.scrollHeight);
   const opensAbove = below < desired && above > below;
   const height = opensAbove ? above : below;
   panel.style.left = `${Math.max(leftEdge, Math.min(rect.left, rightEdge - width))}px`;
-  panel.style.top = opensAbove ? 'auto' : `${Math.max(topEdge, rect.bottom + 4)}px`;
-  panel.style.bottom = opensAbove ? `${window.innerHeight - Math.min(rect.top - 4, bottomEdge)}px` : 'auto';
-  panel.style.maxHeight = `${Math.min(280, height)}px`;
+  panel.style.top = opensAbove ? 'auto' : `${Math.max(topEdge, rect.bottom + props.gap)}px`;
+  panel.style.bottom = opensAbove ? `${window.innerHeight - Math.min(rect.top - props.gap, bottomEdge)}px` : 'auto';
+  panel.style.maxHeight = `${Math.min(props.maxHeight, height)}px`;
   panel.style.transformOrigin = opensAbove ? 'bottom' : 'top';
 };
 
@@ -67,32 +69,34 @@ const stop = () => {
   if (nativePopover.value && surface.value?.matches(':popover-open')) surface.value.hidePopover();
 };
 
-onMounted(() => {
+const start = () => {
+  const panel = surface.value;
+  if (nativePopover.value && !panel.matches(':popover-open')) panel.showPopover();
+  position();
+  document.addEventListener('mousedown', onOutsidePress);
+  window.addEventListener('resize', position);
+  window.addEventListener('scroll', onScroll, true);
+  window.visualViewport?.addEventListener('resize', position);
+  window.visualViewport?.addEventListener('scroll', position);
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(position);
+    const anchor = props.anchor();
+    if (anchor) observer.observe(anchor);
+    if (panel.firstElementChild) observer.observe(panel.firstElementChild);
+  }
+};
+
+onMounted(async () => {
   nativePopover.value = typeof surface.value?.showPopover === 'function';
+  if (!props.open) return;
+  // The element becomes a popover with the next render. By then it may be closed or gone.
+  await nextTick();
+  if (props.open && surface.value) start();
 });
 
 watch(
   () => props.open,
-  (open) => {
-    if (!open) {
-      stop();
-      return;
-    }
-    const panel = surface.value;
-    if (nativePopover.value && !panel.matches(':popover-open')) panel.showPopover();
-    position();
-    document.addEventListener('mousedown', onOutsidePress);
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', onScroll, true);
-    window.visualViewport?.addEventListener('resize', position);
-    window.visualViewport?.addEventListener('scroll', position);
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(position);
-      const anchor = props.anchor();
-      if (anchor) observer.observe(anchor);
-      if (panel.firstElementChild) observer.observe(panel.firstElementChild);
-    }
-  },
+  (open) => (open ? start() : stop()),
   { flush: 'post' }
 );
 onBeforeUnmount(stop);
@@ -117,6 +121,7 @@ onBeforeUnmount(stop);
   box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
 
   .md-list {
+    --md-sys-density-scale: 0;
     min-width: 0;
     max-height: none;
     overflow: visible;

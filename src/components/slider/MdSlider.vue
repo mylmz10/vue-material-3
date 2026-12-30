@@ -6,6 +6,13 @@
       'md-slider--disabled': disabled,
       'md-slider--labeled': labeled,
       'md-slider--range': range,
+      'md-slider--ticks': tickValues.length > 0,
+      'md-slider--sized': size,
+      [`md-slider--${size}`]: size,
+      'md-slider--vertical': vertical,
+      'md-slider--centered': isCentered,
+      'md-slider--below-center': isCentered && endPercent < 50,
+      'md-slider--with-icon': insetIcon,
     }"
     :style="sliderStyle"
     @mouseenter="hovered = true"
@@ -14,29 +21,33 @@
     @pointermove="onPointerMove"
   >
     <div v-if="labeled" class="md-slider__label-container">
-      <div
-        v-if="range"
-        class="md-slider__label md-slider__label--start"
-        :class="{ 'md-slider__label--visible': showStartLabel }"
-        :style="{ left: `${startPercent}%` }"
-      >
+      <div v-if="range" class="md-slider__label md-slider__label--start" :class="{ 'md-slider__label--visible': showStartLabel }" :style="{ insetInlineStart: `${startPercent}%` }">
         <span>{{ startLabel }}</span>
       </div>
-      <div class="md-slider__label md-slider__label--end" :class="{ 'md-slider__label--visible': showEndLabel }" :style="{ left: `${endPercent}%` }">
+      <div class="md-slider__label md-slider__label--end" :class="{ 'md-slider__label--visible': showEndLabel }" :style="{ insetInlineStart: `${endPercent}%` }">
         <span>{{ endLabel }}</span>
       </div>
     </div>
 
     <div class="md-slider__track-container">
-      <div class="md-slider__track md-slider__track--inactive"></div>
-      <div class="md-slider__track md-slider__track--active" :style="activeTrackStyle"></div>
+      <div class="md-slider__track md-slider__track--inactive">
+        <span v-if="insetIcon" class="md-slider__icon" aria-hidden="true"
+          ><MdIcon>{{ insetIcon }}</MdIcon></span
+        >
+      </div>
+      <div v-if="size && (range || isCentered)" class="md-slider__track md-slider__track--inactive md-slider__track--before"></div>
+      <div class="md-slider__track md-slider__track--active" :style="size ? undefined : activeTrackStyle">
+        <span v-if="insetIcon" class="md-slider__icon" aria-hidden="true"
+          ><MdIcon>{{ insetIcon }}</MdIcon></span
+        >
+      </div>
       <div v-if="hasTicks && tickValues.length > 0" class="md-slider__tick-container">
         <div
           v-for="tick in tickValues"
           :key="`tick-${tick}`"
           class="md-slider__tick"
           :class="{ 'md-slider__tick--active': isTickActive(tick) }"
-          :style="{ left: `${toPercent(tick)}%` }"
+          :style="size ? { '--md-slider-tick-percent': `${toPercent(tick)}%` } : { insetInlineStart: `${toPercent(tick)}%` }"
         ></div>
       </div>
     </div>
@@ -55,6 +66,7 @@
       :name="startInputName"
       :form="form || undefined"
       :required="required"
+      :aria-orientation="vertical ? 'vertical' : undefined"
       :aria-label="ariaLabelStart || `${ariaLabel || 'slider'} start`"
       @input="onStartInput"
       @change="onStartChange"
@@ -75,6 +87,7 @@
       :name="endInputName"
       :form="form || undefined"
       :required="required"
+      :aria-orientation="vertical ? 'vertical' : undefined"
       :aria-label="ariaLabelEnd || ariaLabel || 'slider'"
       @input="onEndInput"
       @change="onEndChange"
@@ -85,24 +98,41 @@
 </template>
 
 <script setup>
+import { isRtl } from '../../composables/isRtl';
 import { computed, ref, watch } from 'vue';
 import { useFormReset } from '../../composables/useFormReset';
+import MdIcon from '../icon/MdIcon.vue';
 
 const props = defineProps({
   ariaLabel: { type: String, default: '' },
   ariaLabelEnd: { type: String, default: '' },
   ariaLabelStart: { type: String, default: '' },
+  // Fills the track from the middle instead of the start. Not for ranges.
+  centered: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   form: { type: String, default: '' },
+  // An icon inside the track. It needs a `size` of `medium` or more, and does not go with `range` or `centered`.
+  icon: { type: String, default: '' },
   labeled: { type: Boolean, default: false },
   max: { type: Number, default: 100 },
   min: { type: Number, default: 0 },
-  modelValue: { type: [Number, Object, Array], default: undefined },
+  modelValue: { type: /** @type {import('vue').PropType<number | import('../../types').SliderRange | number[]>} */ ([Number, Object, Array]), default: undefined },
   name: { type: String, default: '' },
   nameEnd: { type: String, default: '' },
   nameStart: { type: String, default: '' },
+  orientation: {
+    type: /** @type {import('vue').PropType<'horizontal' | 'vertical'>} */ (String),
+    default: 'horizontal',
+    validator: (value) => ['horizontal', 'vertical'].includes(value),
+  },
   range: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  // Draws the bar-shaped handle of M3 Expressive between tracks of this height. Without it the handle stays round.
+  size: {
+    type: /** @type {import('vue').PropType<'xsmall' | 'small' | 'medium' | 'large' | 'xlarge'>} */ (String),
+    default: undefined,
+    validator: (value) => ['xsmall', 'small', 'medium', 'large', 'xlarge'].includes(value),
+  },
   step: { type: Number, default: 1 },
   ticks: { type: Boolean, default: false },
   value: { type: Number, default: undefined },
@@ -125,6 +155,10 @@ const hovered = ref(false);
 const startFocused = ref(false);
 const endFocused = ref(false);
 const activeThumb = ref('');
+
+const vertical = computed(() => props.orientation === 'vertical');
+const isCentered = computed(() => props.centered && !props.range);
+const insetIcon = computed(() => (['medium', 'large', 'xlarge'].includes(props.size) && !props.range && !props.centered ? props.icon : ''));
 
 const normalizedStep = computed(() => (Number.isFinite(props.step) && props.step > 0 ? props.step : 1));
 
@@ -210,7 +244,7 @@ watch(
     }
 
     endValue.value = normalizeSliderValue(newValue, endValue.value);
-  },
+  }
 );
 
 watch(
@@ -221,7 +255,7 @@ watch(
     }
 
     endValue.value = normalizeSliderValue(newValue, endValue.value);
-  },
+  }
 );
 
 watch(
@@ -240,7 +274,7 @@ watch(
 
     startValue.value = normalizedStart;
     endValue.value = normalizedEnd;
-  },
+  }
 );
 
 const toPercent = (value) => {
@@ -270,10 +304,13 @@ const startOnTop = computed(() => {
   return startValue.value >= endValue.value;
 });
 
-const activeTrackStyle = computed(() => ({
-  left: `${Math.min(startPercent.value, endPercent.value)}%`,
-  width: `${Math.max(endPercent.value - startPercent.value, 0)}%`,
-}));
+const activeTrackStyle = computed(() => {
+  const origin = isCentered.value ? 50 : startPercent.value;
+  return {
+    insetInlineStart: `${Math.min(origin, endPercent.value)}%`,
+    inlineSize: `${isCentered.value ? Math.abs(endPercent.value - origin) : Math.max(endPercent.value - origin, 0)}%`,
+  };
+});
 
 const initialValues = { start: startValue.value, end: endValue.value };
 useFormReset(
@@ -293,6 +330,7 @@ useFormReset(
 const sliderStyle = computed(() => ({
   '--slider-start-percent': `${startPercent.value}%`,
   '--slider-end-percent': `${endPercent.value}%`,
+  '--md-slider-end-number': insetIcon.value ? endPercent.value : undefined,
   '--md-slider-split-percent': `${(startPercent.value + endPercent.value) / 2}%`,
 }));
 
@@ -310,12 +348,18 @@ const tickValues = computed(() => {
     return [];
   }
 
-  return Array.from({ length: count }, (_, index) => Number((min + index * stepValue).toFixed(stepPrecision.value)));
+  const values = Array.from({ length: count }, (_, index) => Number((min + index * stepValue).toFixed(stepPrecision.value)));
+  // The bar-shaped handle has a gap around it, where a tick would float.
+  return props.size ? values.filter((value) => value !== endValue.value && !(props.range && value === startValue.value)) : values;
 });
 
 const isTickActive = (value) => {
   if (props.range) {
     return value >= startValue.value && value <= endValue.value;
+  }
+  if (isCentered.value) {
+    const center = (normalizedMin.value + normalizedMax.value) / 2;
+    return value >= Math.min(center, endValue.value) && value <= Math.max(center, endValue.value);
   }
   return value <= endValue.value;
 };
@@ -463,12 +507,17 @@ const onEndBlur = (event) => {
 
 const getPointerPercent = (event) => {
   const rect = sliderEl.value?.getBoundingClientRect();
-  if (!rect || rect.width <= 0) {
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
     return endPercent.value;
   }
 
+  if (vertical.value) {
+    return ((rect.bottom - Math.min(rect.bottom, Math.max(rect.top, event.clientY))) / rect.height) * 100;
+  }
+
   const clampedX = Math.min(rect.right, Math.max(rect.left, event.clientX));
-  return ((clampedX - rect.left) / rect.width) * 100;
+  const distance = isRtl(sliderEl.value) ? rect.right - clampedX : clampedX - rect.left;
+  return (distance / rect.width) * 100;
 };
 
 const updateActiveThumbFromPointer = (event) => {
@@ -534,23 +583,32 @@ defineExpose({
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
+@use './slider-sizes' as sizes;
+@use './slider-vertical' as vertical;
 
 $theme: tokens.md-comp-slider-values(theme.dependencies());
 
 .md-slider {
-  --md-slider-track-height: #{map.get($theme, active-track-height)};
-  --md-slider-thumb-size: #{map.get($theme, handle-width)};
+  // The current tokens describe the bar-shaped handle of M3 Expressive, which `size` turns on. This is the round one.
+  --md-slider-track-height: 4px;
+  --md-slider-thumb-size: 20px;
   --md-slider-state-layer-size: #{map.get($theme, state-layer-size)};
   --md-slider-label-height: #{map.get($theme, label-container-height)};
   --md-slider-hover-overlay-color: color-mix(in srgb, #{theme.value('primary')} 12%, transparent);
   --md-slider-focus-overlay-color: color-mix(in srgb, #{theme.value('primary')} 20%, transparent);
   --md-slider-pressed-overlay-color: color-mix(in srgb, #{theme.value('primary')} 30%, transparent);
   --md-slider-top-offset: 0px;
+  --md-slider-center-shift: -50%;
   box-sizing: border-box;
   position: relative;
   inline-size: 100%;
   min-block-size: var(--md-slider-state-layer-size);
   user-select: none;
+
+  &:dir(rtl) {
+    --md-slider-center-shift: 50%;
+  }
 
   &--labeled {
     --md-slider-top-offset: calc(var(--md-slider-label-height) + 8px);
@@ -578,7 +636,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     background: #{theme.value('primary')};
     color: #{theme.value('on-primary')};
     font: map.get($theme, label-label-text-type);
-    transform: translateX(-50%) scale(0);
+    transform: translateX(var(--md-slider-center-shift)) scale(0);
     transform-origin: center bottom;
     transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
 
@@ -598,7 +656,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     }
 
     &--visible {
-      transform: translateX(-50%) scale(1);
+      transform: translateX(var(--md-slider-center-shift)) scale(1);
     }
   }
 
@@ -643,7 +701,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     border-radius: map.get($theme, with-tick-marks-container-shape);
     background-color: map.get($theme, with-tick-marks-inactive-container-color);
     opacity: map.get($theme, with-tick-marks-inactive-container-opacity);
-    transform: translate(-50%, -50%);
+    transform: translate(var(--md-slider-center-shift), -50%);
     outline: solid map.get($theme, with-overlap-handle-outline-width) map.get($theme, with-tick-marks-inactive-container-color);
 
     &--active {
@@ -692,7 +750,7 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
       appearance: none;
       inline-size: var(--md-slider-thumb-size);
       block-size: var(--md-slider-thumb-size);
-      margin-top: calc((var(--md-slider-track-height) - var(--md-slider-thumb-size)) / 2);
+      margin-block-start: calc((var(--md-slider-track-height) - var(--md-slider-thumb-size)) / 2);
       border-radius: map.get($theme, handle-shape);
       background-color: #{theme.value('primary')};
       border: 0;
@@ -709,39 +767,58 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
       transition: box-shadow 120ms ease;
     }
 
-    &:hover::-webkit-slider-thumb,
-    &:hover::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-hover-overlay-color);
-    }
+    // One unknown vendor selector invalidates a whole list, so each engine needs its own rule.
+    @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+      &:hover#{$thumb} {
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-hover-overlay-color);
+      }
 
-    &:focus-visible::-webkit-slider-thumb,
-    &:focus-visible::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-focus-overlay-color);
-    }
+      &:focus-visible#{$thumb} {
+        @include focus.ring;
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-focus-overlay-color);
+      }
 
-    &:active::-webkit-slider-thumb,
-    &:active::-moz-range-thumb {
-      box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-pressed-overlay-color);
+      &:active#{$thumb} {
+        box-shadow: 0 0 0 calc(var(--md-slider-state-layer-size) / 4) var(--md-slider-pressed-overlay-color);
+      }
     }
   }
 
   &--range {
+    // Each input only covers its own half; keyboard focus adds room for the ring.
+    --md-slider-clip-start: calc(100% - var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2));
+    --md-slider-clip-end: calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2));
+
     .md-slider__input--start {
-      clip-path: polygon(
-        0 0,
-        calc(var(--md-slider-split-percent) + (var(--md-slider-thumb-size) / 2)) 0,
-        calc(var(--md-slider-split-percent) + (var(--md-slider-thumb-size) / 2)) 100%,
-        0 100%
-      );
+      clip-path: inset(0 var(--md-slider-clip-start) 0 0);
+
+      &:focus-visible {
+        clip-path: inset(0 calc(var(--md-slider-clip-start) - 5px) 0 -5px);
+      }
     }
 
     .md-slider__input--end {
-      clip-path: polygon(
-        calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2)) 0,
-        100% 0,
-        100% 100%,
-        calc(var(--md-slider-split-percent) - (var(--md-slider-thumb-size) / 2)) 100%
-      );
+      clip-path: inset(0 0 0 var(--md-slider-clip-end));
+
+      &:focus-visible {
+        clip-path: inset(0 -5px 0 calc(var(--md-slider-clip-end) - 5px));
+      }
+    }
+
+    &:dir(rtl) .md-slider__input--start {
+      clip-path: inset(0 0 0 var(--md-slider-clip-start));
+
+      &:focus-visible {
+        clip-path: inset(0 -5px 0 calc(var(--md-slider-clip-start) - 5px));
+      }
+    }
+
+    &:dir(rtl) .md-slider__input--end {
+      clip-path: inset(0 var(--md-slider-clip-end) 0 0);
+
+      &:focus-visible {
+        clip-path: inset(0 calc(var(--md-slider-clip-end) - 5px) 0 -5px);
+      }
     }
   }
 
@@ -765,13 +842,17 @@ $theme: tokens.md-comp-slider-values(theme.dependencies());
     }
 
     .md-slider__input {
-      &::-webkit-slider-thumb,
-      &::-moz-range-thumb {
-        background-color: #{theme.value('on-surface')};
-        opacity: map.get($theme, disabled-handle-opacity);
-        box-shadow: none;
+      @each $thumb in ('::-webkit-slider-thumb', '::-moz-range-thumb') {
+        &#{$thumb} {
+          background-color: #{theme.value('on-surface')};
+          opacity: map.get($theme, disabled-handle-opacity);
+          box-shadow: none;
+        }
       }
     }
   }
 }
+
+@include sizes.styles;
+@include vertical.styles;
 </style>

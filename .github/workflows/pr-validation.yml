@@ -42,6 +42,9 @@ jobs:
       - name: Browser integration tests
         run: npm run test:browser
 
+      - name: Browser accessibility checks
+        run: npm run test:accessibility
+
       - name: Visual geometry and state checks
         run: npm run test:visual
 

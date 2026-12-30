@@ -1,0 +1,63 @@
+@use 'sass:list';
+@use 'sass:math';
+
+// The seven shapes of the indeterminate loading indicator, as polar curves. Every shape
+// has the same number of points, so `clip-path` can morph one into the next.
+$points: 72;
+
+@function _wave($angle, $lobes, $depth) {
+  @return 1 - $depth + $depth * math.cos($lobes * $angle);
+}
+
+@function _pentagon($angle) {
+  $sum: 0;
+  @for $side from 0 to 5 {
+    $sum: $sum + math.pow(math.max(0, math.cos($angle - $side * 72deg)), 9);
+  }
+  // The rounded corners reach 1.145 times the radius of the sides.
+  @return math.div(math.pow($sum, math.div(-1, 9)), 1.145);
+}
+
+@function _pill($angle, $half-height) {
+  $x: math.abs(math.cos($angle));
+  $y: math.abs(math.sin($angle));
+  $center: 1 - $half-height;
+  @if $y > 0.001 and math.div($half-height, $y) * $x <= $center {
+    @return math.div($half-height, $y);
+  }
+  $along: $center * $x;
+  @return $along + math.sqrt($along * $along - $center * $center + $half-height * $half-height);
+}
+
+@function _oval($angle, $half-height) {
+  @return math.div($half-height, math.sqrt(math.pow($half-height * math.cos($angle), 2) + math.pow(math.sin($angle), 2)));
+}
+
+@function _radius($shape, $angle) {
+  @if $shape == 'soft-burst' {
+    @return _wave($angle, 10, 0.09);
+  } @else if $shape == 'cookie-9' {
+    @return _wave($angle, 9, 0.05);
+  } @else if $shape == 'pentagon' {
+    @return _pentagon($angle);
+  } @else if $shape == 'pill' {
+    @return _pill($angle + 45deg, 0.62);
+  } @else if $shape == 'sunny' {
+    @return _wave($angle, 8, 0.08);
+  } @else if $shape == 'cookie-4' {
+    @return _wave($angle + 45deg, 4, 0.12);
+  }
+  @return _oval($angle + 45deg, 0.68);
+}
+
+@function clip-path($shape) {
+  $result: ();
+  @for $index from 0 to $points {
+    $angle: math.div($index, $points) * 360deg;
+    $radius: _radius($shape, $angle) * 50%;
+    $x: math.div(math.round((50% + $radius * math.sin($angle)) * 10), 10);
+    $y: math.div(math.round((50% - $radius * math.cos($angle)) * 10), 10);
+    $result: list.append($result, $x $y, $separator: comma);
+  }
+  @return polygon(#{$result});
+}

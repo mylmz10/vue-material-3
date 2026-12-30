@@ -4,6 +4,11 @@ import { flushPromises, mount } from '@vue/test-utils';
 import MdSnackbar from '@/components/snackbar/MdSnackbar.vue';
 
 describe('MdSnackbar', () => {
+  it('uses a namespaced transition so its styles cannot reach consumer transitions', () => {
+    const wrapper = mount(MdSnackbar, { props: { modelValue: true } });
+    expect(wrapper.findComponent({ name: 'transition' }).attributes('name')).toBe('md-snackbar');
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });

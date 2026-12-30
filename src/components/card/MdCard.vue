@@ -6,10 +6,12 @@
       'md-card--filled': type === 'filled',
       'md-card--outlined': type === 'outlined',
       'md-card--interactive': interactive,
+      'md-card--disabled': disabled,
       'md-card--with-footer': actionButtonText || cancelButtonText,
     }"
     :role="interactive ? 'button' : undefined"
-    :tabindex="interactive ? 0 : undefined"
+    :tabindex="interactive ? (disabled ? -1 : 0) : undefined"
+    :aria-disabled="interactive && disabled ? 'true' : undefined"
     @click="handleClick"
     @keydown="handleKeydown"
   >
@@ -33,10 +35,12 @@
 
     <div v-if="actionButtonText || cancelButtonText" class="md-card__footer">
       <div class="md-card__action">
-        <MdOutlinedButton v-if="cancelButtonText" :label="cancelButtonText" @click.prevent.stop="$emit('cancel', $event)" />
-        <MdFilledButton v-if="actionButtonText" :label="actionButtonText" @click.stop.prevent="$emit('action', $event)" />
+        <MdOutlinedButton v-if="cancelButtonText" :disabled="disabled" :label="cancelButtonText" @click.prevent.stop="$emit('cancel', $event)" />
+        <MdFilledButton v-if="actionButtonText" :disabled="disabled" :label="actionButtonText" @click.stop.prevent="$emit('action', $event)" />
       </div>
     </div>
+
+    <MdRipple v-if="interactive" :accepts-press="isCardEvent" />
   </div>
 </template>
 
@@ -44,10 +48,11 @@
 import MdFilledButton from '../button/MdFilledButton.vue';
 import MdOutlinedButton from '../button/MdOutlinedButton.vue';
 import MdAvatar from '../avatar/MdAvatar.vue';
+import MdRipple from '../ripple/MdRipple.vue';
 
 const props = defineProps({
   type: {
-    type: String,
+    type: /** @type {import('vue').PropType<'elevated' | 'filled' | 'outlined'>} */ (String),
     default: 'elevated',
   },
   headerTitle: {
@@ -75,18 +80,27 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['action', 'cancel', 'click']);
 
-const handleClick = (event) => {
+// Controls inside the card keep their own behavior.
+const isCardEvent = (event) => {
   const control = event.target.closest('a[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"],[contenteditable=""],[role="button"],[role="link"]');
-  if (props.interactive && (event.defaultPrevented || (control && control !== event.currentTarget))) return;
+  return !control || control === event.currentTarget;
+};
+
+const handleClick = (event) => {
+  if (props.disabled || (props.interactive && (event.defaultPrevented || !isCardEvent(event)))) return;
   emit('click', event);
 };
 
 const handleKeydown = (event) => {
-  if (!props.interactive || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
+  if (!props.interactive || props.disabled || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
     return;
   }
 
@@ -100,9 +114,9 @@ const handleKeydown = (event) => {
 @use '../elevation/elevation';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 .md-card {
-  margin: 0 8px;
   cursor: default;
 
   $this: &;
@@ -132,7 +146,7 @@ const handleKeydown = (event) => {
     display: flex;
 
     .md-avatar {
-      margin-right: 8px;
+      margin-inline-end: 8px;
     }
 
     #{$this}__title-container {
@@ -194,8 +208,27 @@ const handleKeydown = (event) => {
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid #{theme.value('primary')};
-      outline-offset: 2px;
+      @include focus.ring;
+    }
+
+    // The state layer above already draws hover.
+    > .md-ripple {
+      --md-ripple-hover-state-layer-opacity: 0;
+      --md-ripple-focus-state-layer-opacity: 0;
+      --md-ripple-pressed-state-layer-color: #{theme.value('on-surface')};
+      --md-ripple-pressed-state-layer-opacity: #{map.get(tokens.md-comp-elevated-card-values(), pressed-state-layer-opacity)};
+    }
+  }
+
+  // The container and the content fade separately. Footer buttons have their own disabled colors.
+  &--disabled {
+    cursor: default;
+
+    &:before,
+    > #{$this}__header,
+    > #{$this}__image-container,
+    > #{$this}__content {
+      opacity: 0.38;
     }
   }
 
@@ -208,7 +241,11 @@ const handleKeydown = (event) => {
       background: #{theme.value('surface-container-low')};
     }
 
-    &#{$this}--interactive:hover {
+    &#{$this}--disabled:before {
+      background: #{theme.value('surface')};
+    }
+
+    &#{$this}--interactive:not(#{$this}--disabled):hover {
       box-shadow: elevation.resolve-box-shadow(map.get($theme, hover-container-elevation), map.get($theme, container-shadow-color));
 
       #{$this}__state-layer {
@@ -226,7 +263,11 @@ const handleKeydown = (event) => {
       background: #{theme.value('surface-container-highest')};
     }
 
-    &#{$this}--interactive:hover {
+    &#{$this}--disabled:before {
+      background: #{theme.value('surface-variant')};
+    }
+
+    &#{$this}--interactive:not(#{$this}--disabled):hover {
       box-shadow: elevation.resolve-box-shadow(map.get($theme, hover-container-elevation), map.get($theme, container-shadow-color));
 
       #{$this}__state-layer {
@@ -247,7 +288,11 @@ const handleKeydown = (event) => {
       background: #{theme.value('surface')};
     }
 
-    &#{$this}--interactive:hover {
+    &#{$this}--disabled {
+      border-color: color-mix(in srgb, #{theme.value('outline')} 12%, transparent);
+    }
+
+    &#{$this}--interactive:not(#{$this}--disabled):hover {
       box-shadow: elevation.resolve-box-shadow(map.get($theme, hover-container-elevation), map.get($theme, container-shadow-color));
 
       border-color: #{theme.value('outline-variant')};

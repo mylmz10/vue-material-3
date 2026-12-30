@@ -46,7 +46,7 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   modal: { type: Boolean, default: true },
   bottom: { type: Boolean, default: false },
-  edge: { type: String, default: 'end', validator: (value) => ['start', 'end'].includes(value) },
+  edge: { type: /** @type {import('vue').PropType<'start' | 'end'>} */ (String), default: 'end', validator: (value) => ['start', 'end'].includes(value) },
   headline: { type: String, default: '' },
   closeLabel: { type: String, default: 'Close sheet' },
   closeOnEscape: { type: Boolean, default: true },
@@ -177,16 +177,17 @@ onBeforeUnmount(() => {
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $motion: tokens.md-sys-motion-values();
 
 .md-sheet {
-  --md-sheet-container-color: #{theme.value('surface-container-low')};
+  --_md-sheet-container-color: #{theme.value('surface-container-low')};
   --md-sheet-label-color: #{theme.value('on-surface')};
   color: var(--md-sheet-label-color);
 
   &.md-modal .md-sheet__panel {
-    background: var(--md-sheet-container-color);
+    background: var(--md-sheet-container-color, var(--_md-sheet-container-color));
     min-block-size: 0;
     min-inline-size: 0;
     max-inline-size: none;
@@ -196,12 +197,10 @@ $motion: tokens.md-sys-motion-values();
     transform: translateY(var(--md-sheet-drag-offset, 0px));
     transition: max-block-size #{map.get($motion, duration-medium2)} #{map.get($motion, easing-emphasized)};
   }
-  &.md-modal .md-modal__header,
-  &.md-modal .md-modal__footer,
-  &.md-modal .md-elevation-overlay {
-    display: none;
-  }
-  &.md-modal .md-modal__content {
+  // Child selectors keep dialogs opened from sheet content intact.
+  &.md-modal > .md-sheet__panel > .md-modal__header,
+  &.md-modal > .md-sheet__panel > .md-modal__footer,
+  &.md-modal > .md-sheet__panel > .md-modal__content {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
@@ -219,7 +218,8 @@ $motion: tokens.md-sys-motion-values();
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 12px 16px 12px 24px;
+    padding-block: 12px;
+    padding-inline: 24px 16px;
     flex-shrink: 0;
   }
   &__headline {
@@ -255,8 +255,11 @@ $motion: tokens.md-sys-motion-values();
     background: transparent;
     color: inherit;
     &:focus-visible {
-      outline: 3px solid #{theme.value('secondary')};
-      outline-offset: -3px;
+      outline: none;
+    }
+    // Ring the visible handle; the full-width target would be clipped by the panel.
+    &:focus-visible .md-sheet__handle {
+      @include focus.ring(4px);
     }
     flex-shrink: 0;
     touch-action: none;
@@ -302,7 +305,7 @@ $motion: tokens.md-sys-motion-values();
     padding-block-end: env(safe-area-inset-bottom, 0px);
   }
   &--side.md-sheet--standard {
-    --md-sheet-container-color: #{theme.value('surface')};
+    --_md-sheet-container-color: #{theme.value('surface')};
   }
   &--side .md-sheet__headline {
     color: #{theme.value('on-surface-variant')};
@@ -321,7 +324,7 @@ $motion: tokens.md-sys-motion-values();
     max-block-size: 100%;
     inline-size: min(var(--md-side-sheet-width, 360px), calc(100% - 56px));
   }
-  &--side.md-modal .md-modal__content,
+  &--side.md-modal > .md-sheet__panel > .md-modal__content,
   &--side.md-modal .md-sheet__body {
     flex: 1;
   }
@@ -342,7 +345,7 @@ $motion: tokens.md-sys-motion-values();
   &--standard {
     box-sizing: border-box;
     position: relative;
-    background: var(--md-sheet-container-color);
+    background: var(--md-sheet-container-color, var(--_md-sheet-container-color));
     max-block-size: var(--md-sheet-max-height, calc(100dvh - 24px));
     transform: translateY(var(--md-sheet-drag-offset, 0px));
   }
@@ -356,7 +359,6 @@ $motion: tokens.md-sys-motion-values();
     inline-size: var(--md-side-sheet-width, 360px);
     max-inline-size: 100%;
     flex-shrink: 0;
-    background: #{theme.value('surface')};
   }
   &--standard.md-sheet--side.md-sheet--start {
     order: -1;

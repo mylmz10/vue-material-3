@@ -47,6 +47,8 @@ const handlePointerRelease = (event) => {
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
 @use '../ripple/ripple';
+@use '../../styles/density/density' as density;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-outlined-segmented-button-values(theme.dependencies());
 .md-segmented-button {
@@ -58,7 +60,7 @@ $theme: tokens.md-comp-outlined-segmented-button-values(theme.dependencies());
   display: flex;
   align-items: center;
   justify-content: center;
-  height: map.get($theme, container-height);
+  @include density.height(map.get($theme, container-height), 28px);
   min-width: 100px;
   $this: &;
 
@@ -69,22 +71,26 @@ $theme: tokens.md-comp-outlined-segmented-button-values(theme.dependencies());
   --md-segmented-button-disabled-color: #{theme.value('on-surface')};
   --md-segmented-button-ripple-color: #{theme.value('on-surface')};
 
+  &:focus-visible {
+    @include focus.ring(-4px);
+  }
+
   &:hover:not(:disabled) {
     cursor: pointer;
   }
 
   &:first-child,
   &:first-child .md-ripple {
-    border-top-left-radius: map.get($theme, shape);
-    border-bottom-left-radius: map.get($theme, shape);
+    border-start-start-radius: map.get($theme, shape);
+    border-end-start-radius: map.get($theme, shape);
   }
   &:not(:last-child) {
     overflow: hidden;
   }
   &:last-child,
   &:last-child .md-ripple {
-    border-top-right-radius: map.get($theme, shape);
-    border-bottom-right-radius: map.get($theme, shape);
+    border-start-end-radius: map.get($theme, shape);
+    border-end-end-radius: map.get($theme, shape);
   }
 
   @include ripple.ripple(
@@ -111,12 +117,12 @@ $theme: tokens.md-comp-outlined-segmented-button-values(theme.dependencies());
   }
 
   &:not(:first-child) &__outline {
-    border-left: none;
+    border-inline-start: none;
   }
 
   &__checkmark {
     width: 0;
-    margin-right: 0;
+    margin-inline-end: 0;
     transition: ease width 0.2s;
     display: flex;
     align-items: center;
@@ -124,7 +130,7 @@ $theme: tokens.md-comp-outlined-segmented-button-values(theme.dependencies());
 
     &#{$this}__checkmark--show {
       width: map.get($theme, with-icon-icon-size);
-      margin-right: 4px;
+      margin-inline-end: 4px;
       overflow: hidden;
 
       .md-icon {

@@ -15,41 +15,47 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 
 ## Component reference
 
-| Group                                            | Components                                                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [Autocomplete](/components/autocomplete)         | `MdFilledAutoComplete`, `MdOutlinedAutoComplete`                                                |
-| [Avatar](/components/avatar)                     | `MdAvatar`                                                                                      |
-| [Badge](/components/badge)                       | `MdBadge`                                                                                       |
-| [Bottom Sheet](/components/bottom-sheet)         | `MdBottomSheet`                                                                                 |
-| [Button](/components/button)                     | `MdElevatedButton`, `MdFilledButton`, `MdFilledTonalButton`, `MdOutlinedButton`, `MdTextButton` |
-| [Card](/components/card)                         | `MdCard`                                                                                        |
-| [Carousel](/components/carousel)                 | `MdCarousel`                                                                                    |
-| [Checkbox](/components/checkbox)                 | `MdCheckbox`                                                                                    |
-| [Chips](/components/chips)                       | `MdChip`, `MdAssistChip`, `MdChipSet`, `MdFilterChip`, `MdInputChip`, `MdSuggestionChip`        |
-| [Date Picker](/components/date-picker)           | `MdFilledDatePickerField`, `MdOutlinedDatePickerField`, `MdDatePicker`                          |
-| [Dialog](/components/dialog)                     | `MdDialog`                                                                                      |
-| [Divider](/components/divider)                   | `MdDivider`                                                                                     |
-| [FAB](/components/fab)                           | `MdFab`, `MdBrandedFab`, `MdFabExtended`                                                        |
-| [Icon Button](/components/icon-button)           | `MdIconButton`                                                                                  |
-| [Icon](/components/icon)                         | `MdIcon`                                                                                        |
-| [List](/components/list)                         | `MdList`, `MdListItem`, `MdListDivider`                                                         |
-| [Menu](/components/menu)                         | `MdMenu`, `MdMenuItem`, `MdSubMenu`                                                             |
-| [Navigation Rail](/components/navigation-rail)   | `MdNavigationRail`                                                                              |
-| [Navigation](/components/navigation)             | `MdNavigationBar`, `MdNavigationDrawer`, `MdNavigationTab`                                      |
-| [Progress](/components/progress)                 | `MdLinearProgressIndicator`, `MdCircularProgressIndicator`                                      |
-| [Radio](/components/radio)                       | `MdRadio`                                                                                       |
-| [Search](/components/search)                     | `MdSearch`                                                                                      |
-| [Segmented Button](/components/segmented-button) | `MdSegmentedButton`, `MdSegmentedButtonSet`                                                     |
-| [Select](/components/select)                     | `MdFilledSelect`, `MdOutlinedSelect`, `MdSelectOption`                                          |
-| [Side Sheet](/components/side-sheet)             | `MdSideSheet`                                                                                   |
-| [Slider](/components/slider)                     | `MdSlider`                                                                                      |
-| [Snackbar](/components/snackbar)                 | `MdSnackbar`                                                                                    |
-| [Switch](/components/switch)                     | `MdSwitch`                                                                                      |
-| [Tabs](/components/tabs)                         | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
-| [Text Field](/components/text-field)             | `MdFilledTextField`, `MdOutlinedTextField`                                                      |
-| [Time Picker](/components/time-picker)           | `MdFilledTimePickerField`, `MdOutlinedTimePickerField`, `MdTimePicker`                          |
-| [Tooltip](/components/tooltip)                   | `MdTooltip`                                                                                     |
-| [Top App Bar](/components/top-app-bar)           | `MdTopAppBar`                                                                                   |
+| Group                                              | Components                                                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [Autocomplete](/components/autocomplete)           | `MdFilledAutoComplete`, `MdOutlinedAutoComplete`                                                |
+| [Avatar](/components/avatar)                       | `MdAvatar`                                                                                      |
+| [Badge](/components/badge)                         | `MdBadge`                                                                                       |
+| [Bottom Sheet](/components/bottom-sheet)           | `MdBottomSheet`                                                                                 |
+| [Button Group](/components/button-group)           | `MdButtonGroup`                                                                                 |
+| [Button](/components/button)                       | `MdElevatedButton`, `MdFilledButton`, `MdFilledTonalButton`, `MdOutlinedButton`, `MdTextButton` |
+| [Card](/components/card)                           | `MdCard`                                                                                        |
+| [Carousel](/components/carousel)                   | `MdCarousel`                                                                                    |
+| [Checkbox](/components/checkbox)                   | `MdCheckbox`                                                                                    |
+| [Chips](/components/chips)                         | `MdChip`, `MdAssistChip`, `MdChipSet`, `MdFilterChip`, `MdInputChip`, `MdSuggestionChip`        |
+| [Date Picker](/components/date-picker)             | `MdFilledDatePickerField`, `MdOutlinedDatePickerField`, `MdDatePicker`                          |
+| [Dialog](/components/dialog)                       | `MdDialog`                                                                                      |
+| [Divider](/components/divider)                     | `MdDivider`                                                                                     |
+| [FAB Menu](/components/fab-menu)                   | `MdFabMenu`                                                                                     |
+| [FAB](/components/fab)                             | `MdFab`, `MdBrandedFab`, `MdFabExtended`                                                        |
+| [Icon Button](/components/icon-button)             | `MdIconButton`                                                                                  |
+| [Icon](/components/icon)                           | `MdIcon`                                                                                        |
+| [List](/components/list)                           | `MdList`, `MdListItem`, `MdListDivider`, `MdListDragHandle`, `MdListGroup`, `MdListSwipeItem`   |
+| [Loading Indicator](/components/loading-indicator) | `MdLoadingIndicator`                                                                            |
+| [Menu](/components/menu)                           | `MdMenu`, `MdMenuGroup`, `MdMenuItem`, `MdSubMenu`                                              |
+| [Navigation Rail](/components/navigation-rail)     | `MdNavigationRail`                                                                              |
+| [Navigation](/components/navigation)               | `MdNavigationBar`, `MdNavigationDrawer`, `MdNavigationTab`                                      |
+| [Progress](/components/progress)                   | `MdLinearProgressIndicator`, `MdCircularProgressIndicator`                                      |
+| [Radio](/components/radio)                         | `MdRadio`                                                                                       |
+| [Scroll Field](/components/scroll-field)           | `MdScrollField`                                                                                 |
+| [Search](/components/search)                       | `MdSearch`, `MdSearchView`                                                                      |
+| [Segmented Button](/components/segmented-button)   | `MdSegmentedButton`, `MdSegmentedButtonSet`                                                     |
+| [Select](/components/select)                       | `MdFilledSelect`, `MdOutlinedSelect`, `MdSelectOption`                                          |
+| [Side Sheet](/components/side-sheet)               | `MdSideSheet`                                                                                   |
+| [Slider](/components/slider)                       | `MdSlider`                                                                                      |
+| [Snackbar](/components/snackbar)                   | `MdSnackbar`                                                                                    |
+| [Split Button](/components/split-button)           | `MdSplitButton`                                                                                 |
+| [Switch](/components/switch)                       | `MdSwitch`                                                                                      |
+| [Tabs](/components/tabs)                           | `MdTabs`, `MdPrimaryTab`, `MdSecondaryTab`                                                      |
+| [Text Field](/components/text-field)               | `MdFilledTextField`, `MdOutlinedTextField`                                                      |
+| [Time Picker](/components/time-picker)             | `MdFilledTimePickerField`, `MdOutlinedTimePickerField`, `MdTimePicker`                          |
+| [Toolbar](/components/toolbar)                     | `MdToolbar`                                                                                     |
+| [Tooltip](/components/tooltip)                     | `MdTooltip`                                                                                     |
+| [Top App Bar](/components/top-app-bar)             | `MdTopAppBar`                                                                                   |
 
 ## Conventions
 
@@ -57,7 +63,7 @@ Typography and icon fonts are application prerequisites. Follow [Installation](/
 
 Use kebab-case attributes in templates (`supporting-text`) for camelCase props (`supportingText`). Components with a `modelValue` prop use `v-model`; named models include `v-model:selected` on icon buttons and chips, and `v-model:open` on standalone date/time pickers.
 
-Selection shapes vary: navigation and tabs use indices, selects use option values, and range sliders emit `{ valueStart, valueEnd }`. The navigation drawer uses `:opened` and `@change` rather than `v-model`. See each reference for its exact contract.
+Selection shapes vary: navigation, tabs, and segmented buttons use an item's `value` or, without one, its index; selects use option values; and range sliders emit `{ valueStart, valueEnd }`. See each reference for its exact contract.
 
 ### Events and slots
 

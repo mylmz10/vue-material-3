@@ -15,7 +15,25 @@ Floating action buttons represent the primary action on a screen.
     <template #icon><MdIcon style="color: var(--md-sys-color-primary); font-size: inherit">local_taxi</MdIcon></template>
   </MdBrandedFab>
   <MdFabExtended icon="add" label="Create" />
+  <MdFab aria-label="Edit" icon="edit" color="primary" />
+  <MdFab aria-label="Edit" icon="edit" color="secondary" />
+  <MdFab aria-label="Edit" icon="edit" color="tertiary" />
+  <MdFabExtended icon="edit" label="Compose" color="primary" />
 </div>
+
+## Extended FAB sizes
+
+<div class="md-doc-preview">
+  <MdFabExtended icon="edit" label="Small" color="primary" size="small" />
+  <MdFabExtended icon="edit" label="Medium" color="primary" size="medium" />
+  <MdFabExtended icon="edit" label="Large" color="primary" size="large" />
+</div>
+
+```vue
+<MdFabExtended icon="edit" label="Compose" color="primary" size="medium" />
+```
+
+The sizes are 56, 80, and 96px high. Without `size`, the extended FAB keeps its original 56px layout with a smaller label.
 
 ## Import
 
@@ -42,6 +60,7 @@ import { MdFab, MdBrandedFab, MdFabExtended, MdIcon } from 'vue-material-3';
   </MdBrandedFab>
 
   <MdFabExtended icon="add" label="Create" />
+  <MdFabExtended icon="edit" label="Compose" color="primary" />
 </template>
 ```
 
@@ -49,13 +68,15 @@ import { MdFab, MdBrandedFab, MdFabExtended, MdIcon } from 'vue-material-3';
 
 ### Props
 
-| Prop                  | Default     | Description                               |
-| --------------------- | ----------- | ----------------------------------------- |
-| `icon`                | `undefined` | Material Symbols icon name.               |
-| `disabled`            | `false`     | Disable the action.                       |
-| `MdFab.size`          | `undefined` | `small`, omitted normal size, or `large`. |
-| `MdBrandedFab.size`   | `'medium'`  | `medium` or `large`.                      |
-| `MdFabExtended.label` | `undefined` | Visible action label.                     |
+| Prop                  | Default     | Description                                                              |
+| --------------------- | ----------- | ------------------------------------------------------------------------ |
+| `icon`                | `undefined` | Material Symbols icon name.                                              |
+| `disabled`            | `false`     | Disable the action.                                                      |
+| `color`               | `'surface'` | `surface`, `primary`, `secondary`, or `tertiary`. Not on `MdBrandedFab`. |
+| `MdFab.size`          | `undefined` | `small`, omitted normal size, or `large`.                                |
+| `MdBrandedFab.size`   | `'medium'`  | `medium` or `large`.                                                     |
+| `MdFabExtended.label` | `undefined` | Visible action label.                                                    |
+| `MdFabExtended.size`  | `undefined` | `small`, `medium`, or `large`. Omit for the original layout.             |
 
 ### Events
 
@@ -69,7 +90,7 @@ Use native `@click` to handle the action.
 
 - `MdFab` supports `small`, default, and `large` sizes through the `size` prop.
 - `MdBrandedFab` supports default and `large` sizes through the `size` prop.
-- `MdFabExtended` uses its extended layout rather than the circular size variants.
+- `MdFabExtended` supports `small`, `medium`, and `large` sizes through the `size` prop.
 
 ## Storybook
 

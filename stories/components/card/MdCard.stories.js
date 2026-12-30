@@ -5,6 +5,7 @@ export default {
   component: MdCard,
   argTypes: {
     interactive: { control: 'boolean' },
+    disabled: { control: 'boolean' },
   },
 };
 
@@ -26,4 +27,5 @@ Card.args = {
   headerTitle: 'Header',
   headerSubTitle: 'Subhead',
   interactive: false,
+  disabled: false,
 };

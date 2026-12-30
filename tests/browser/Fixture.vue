@@ -21,6 +21,7 @@ const {
   MdPrimaryTab,
   MdSlider,
   MdChipSet,
+  MdFilterChip,
   MdInputChip,
   MdDatePicker,
   MdOutlinedTextField,
@@ -31,7 +32,14 @@ const {
   MdRadio,
   MdMenu,
   MdMenuItem,
+  MdFab,
+  MdFilledTextField,
   MdSubMenu,
+  MdFabExtended,
+  MdOutlinedDatePickerField,
+  MdSearch,
+  MdList,
+  MdListItem,
 } = components;
 const state = reactive({
   appbarVariant: 'large',
@@ -44,6 +52,8 @@ const state = reactive({
   carouselRequests: [],
   segment: 0,
   dialog: false,
+  tripSheet: false,
+  nestedDates: { start: '2026-10-05', end: '2026-10-08' },
   auditDialog: false,
   auditShort: false,
   auditTooltip: false,
@@ -70,6 +80,8 @@ const state = reactive({
   error: false,
   progress: 40,
   loading: false,
+  clippedSelect: 'a',
+  iconSubmits: 0,
 });
 
 function onCarouselSelection(index) {
@@ -94,6 +106,10 @@ window.fixture = { state, mounted, components };
     <MdSideSheet modal v-model="state.side" headline="Side sheet"
       ><p v-for="i in 40" :key="i">Scrollable content {{ i }}</p></MdSideSheet
     >
+    <button id="open-nested" @click="state.tripSheet = true">Open nested sheet</button>
+    <MdSideSheet id="nested-sheet" modal v-model="state.tripSheet" headline="Trip">
+      <MdOutlinedDatePickerField v-model="state.nestedDates" label="Dates" selection-mode="range" picker-variant="modal" />
+    </MdSideSheet>
     <button id="open-audit-dialog" @click="state.auditDialog = true">Open long dialog</button>
     <button id="open-audit-short" @click="state.auditShort = true">Open short dialog</button>
     <MdDialog v-model="state.auditDialog" aria-label="Audit long dialog">
@@ -228,6 +244,42 @@ window.fixture = { state, mounted, components };
       <MdCircularProgressIndicator :value="state.progress" :indeterminate="state.loading" aria-label="Upload" /><MdLinearProgressIndicator :value="state.progress" :indeterminate="state.loading" />
       <section id="radios"><MdRadio name="fixture-radio" value="a" checked /><MdRadio name="fixture-radio" value="b" /></section>
       <section id="time" class="md-time-picker-dialog"><MdTimePickerDial :hour24="state.dialHour" :minute="30" @select-hour="state.dialHour = $event" /></section>
+      <section id="clipped" style="overflow: hidden; height: 72px; width: 300px">
+        <MdOutlinedSelect v-model="state.clippedSelect" label="Clipped"
+          ><MdSelectOption v-for="value in ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']" :key="value" :value="value">{{ value }}</MdSelectOption></MdOutlinedSelect
+        >
+      </section>
+      <section id="edge-menu" style="display: flex; justify-content: flex-end">
+        <MdMenu
+          ><template #activator="{ onClick, onKeydown }"><button id="edge-menu-open" @click="onClick" @keydown="onKeydown">Edge</button></template
+          ><MdSubMenu label="More"><MdMenuItem label="Edge nested" /></MdSubMenu
+        ></MdMenu>
+      </section>
+      <section id="long-label" style="width: 340px">
+        <MdFilledTextField model-value="Ada" label="Delivery address title for the order" />
+        <MdOutlinedTextField model-value="Ada" label="Delivery address title for the order" />
+        <MdFilledTextField model-value="Ada" label="City" />
+      </section>
+      <form id="icon-form" @submit.prevent="state.iconSubmits++">
+        <MdIconButton aria-label="Default type" icon="star" /><MdIconButton aria-label="Submit type" type="submit" icon="send" /><MdFab icon="add" aria-label="Create" />
+      </form>
+      <section id="lists" style="--md-navigation-rail-container-color: rgb(1, 2, 3); --md-sheet-container-color: rgb(4, 5, 6)">
+        <MdList id="page-list"><MdListItem v-for="n in 8" :key="n" :headline="`Row ${n}`" /></MdList>
+        <MdMenu
+          ><template #activator="{ onClick }"><button id="list-menu-open" @click="onClick">List menu</button></template
+          ><MdList id="menu-list"><MdListItem v-for="n in 8" :key="n" :headline="`Row ${n}`" /></MdList
+        ></MdMenu>
+        <MdFab id="fab-surface" icon="add" aria-label="Surface" /><MdFab id="fab-primary" icon="add" color="primary" aria-label="Primary" />
+        <MdFabExtended id="fab-extended-primary" icon="add" color="primary" label="Create" />
+        <MdNavigationRail id="surface-rail" variant="expressive" :items="[{ label: 'Home', icon: 'home' }]" aria-label="Surface check" />
+        <MdNavigationRail id="expanded-rail" variant="expressive" expanded :items="[{ label: 'Home', icon: 'home' }]" aria-label="Pill check" />
+        <MdSideSheet id="surface-sheet" :model-value="true" headline="Surface check" />
+      </section>
+      <section id="filter-chip" style="padding: 8px; background: rgb(255, 255, 255)"><MdFilterChip selected label="Selected" /></section>
+      <section id="two-line" style="width: 300px"><MdSearch two-line supporting-text="Any week · Add guests, pets, and everything else" /></section>
+      <section id="scroll-tabs" style="width: 300px">
+        <MdTabs scrollable activation-mode="manual"><MdPrimaryTab v-for="n in 8" :key="n" icon="star" :label="`Category ${n}`" /></MdTabs>
+      </section>
       <section id="date"><MdDatePicker v-model="state.date" :min="state.dateMin" variant="docked" /></section>
     </section>
   </main>

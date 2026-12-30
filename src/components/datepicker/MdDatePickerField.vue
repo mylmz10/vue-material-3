@@ -16,13 +16,7 @@
         @change="handleFieldChange"
       >
         <template #end>
-          <button
-            type="button"
-            class="md-date-picker-field__icon-button"
-            :disabled="disabled"
-            :aria-label="isRangeSelection ? 'Open date range picker' : 'Open date picker'"
-            @click.stop="togglePicker"
-          >
+          <button type="button" class="md-date-picker-field__icon-button" :disabled="disabled" :aria-label="isRangeSelection ? text.openRangePicker : text.openPicker" @click.stop="togglePicker">
             <MdIcon>calendar_month</MdIcon>
           </button>
         </template>
@@ -37,6 +31,7 @@
           :selection-mode="selectionMode"
           :modelValue="modelValue"
           :locale="locale"
+          :labels="labels"
           :display-format="displayFormat"
           :min="min"
           :max="max"
@@ -54,6 +49,9 @@
       :entry-mode="pickerVariant === 'modal-input' ? 'input' : 'calendar'"
       :modelValue="modelValue"
       :locale="locale"
+      :labels="labels"
+      :cancel-text="cancelText"
+      :confirm-text="confirmText"
       :display-format="displayFormat"
       :min="min"
       :max="max"
@@ -69,6 +67,7 @@
 <script setup>
 import { useFormReset } from '../../composables/useFormReset';
 import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { DATE_PICKER_LABELS } from './datePickerLabels';
 import MdDatePicker from './MdDatePicker.vue';
 import MdFilledTextField from '../text-field/MdFilledTextField.vue';
 import MdIcon from '../icon/MdIcon.vue';
@@ -92,6 +91,14 @@ defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
   required: Boolean,
+  cancelText: {
+    type: String,
+    default: 'Cancel',
+  },
+  confirmText: {
+    type: String,
+    default: 'OK',
+  },
   disabled: {
     type: Boolean,
     default: false,
@@ -113,12 +120,17 @@ const props = defineProps({
     default: 'outlined',
   },
   isDateDisabled: {
-    type: Function,
+    type: /** @type {import('vue').PropType<((isoDate: string) => boolean) | null>} */ (Function),
     default: null,
   },
   label: {
     type: String,
     default: '',
+  },
+  // Replaces any of the fixed texts, for example `{ selectDate: 'Tarih seçin' }`.
+  labels: {
+    type: /** @type {import('vue').PropType<Partial<import('../../types').DatePickerLabels>>} */ (Object),
+    default: () => ({}),
   },
   locale: {
     type: String,
@@ -133,11 +145,11 @@ const props = defineProps({
     default: '',
   },
   modelValue: {
-    type: [String, Object],
+    type: /** @type {import('vue').PropType<string | import('../../types').DateRange | null>} */ ([String, Object]),
     default: null,
   },
   pickerVariant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'docked' | 'modal' | 'modal-input'>} */ (String),
     default: 'docked',
   },
   readonly: {
@@ -145,7 +157,7 @@ const props = defineProps({
     default: false,
   },
   selectionMode: {
-    type: String,
+    type: /** @type {import('vue').PropType<'single' | 'range'>} */ (String),
     default: 'single',
   },
   supportingText: {
@@ -166,6 +178,7 @@ const isOpen = ref(false);
 const inputValue = ref('');
 const localError = ref(false);
 
+const text = computed(() => ({ ...DATE_PICKER_LABELS, ...props.labels }));
 const isRangeSelection = computed(() => props.selectionMode === 'range');
 const hasSelection = computed(() => {
   if (!isRangeSelection.value) return !!parseModelValue(props.modelValue);
@@ -179,8 +192,8 @@ const fieldComponent = computed(() => (props.fieldVariant === 'filled' ? MdFille
 const resolvedReadonly = computed(() => props.readonly || isModalVariant.value);
 const resolvedSupportingText = computed(() => (localError.value ? '' : props.supportingText || defaultSupportingText.value));
 const resolvedError = computed(() => props.error || localError.value);
-const resolvedErrorText = computed(() => props.errorText || (isRangeSelection.value ? 'Enter a valid date range' : 'Enter a valid date'));
-const resolvedLabel = computed(() => props.label || (isRangeSelection.value ? 'Dates' : 'Date'));
+const resolvedErrorText = computed(() => props.errorText || (isRangeSelection.value ? text.value.invalidDateRange : text.value.invalidDate));
+const resolvedLabel = computed(() => props.label || (isRangeSelection.value ? text.value.dates : text.value.date));
 
 const syncInputValue = (value = props.modelValue) => {
   inputValue.value = isRangeSelection.value ? formatRangeDisplayValue(value, props.displayFormat, props.locale) : formatDisplayValue(value, props.displayFormat, props.locale);
@@ -374,7 +387,7 @@ $motion: tokens.md-sys-motion-values();
   }
 
   &__panel {
-    left: 0;
+    inset-inline-start: 0;
     padding-top: 8px;
     position: absolute;
     top: 100%;

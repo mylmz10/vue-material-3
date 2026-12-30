@@ -53,6 +53,31 @@ describe('MdNavigationRail', () => {
     expect(wrapper.findAll('[tabindex="0"]')).toHaveLength(1);
   });
 
+  it('opens a modal rail over the collapsed one and closes it after a choice', async () => {
+    const wrapper = mount(MdNavigationRail, {
+      attachTo: document.body,
+      props: { items, modelValue: 0, variant: 'expressive', modal: true },
+      attrs: { id: 'rail' },
+      slots: { header: ({ expanded }) => (expanded ? 'open' : 'closed') },
+    });
+    expect(wrapper.element.tagName).toBe('NAV');
+    expect(wrapper.attributes('id')).toBe('rail');
+    await wrapper.setProps({ expanded: true });
+    expect(wrapper.classes()).not.toContain('md-navigation-rail--expanded');
+    expect(wrapper.findAll('.md-navigation-rail__header').map((header) => header.text())).toEqual(['closed', 'open']);
+    await wrapper.findAll('dialog button')[2].trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[2]]);
+    expect(wrapper.emitted('update:expanded')).toEqual([[false]]);
+
+    await wrapper.setProps({ hideCollapsed: true });
+    expect(wrapper.element.tagName).toBe('DIV');
+    expect(wrapper.findAll('.md-navigation-rail__header')).toHaveLength(1);
+    await wrapper.setProps({ variant: 'baseline' });
+    expect(wrapper.find('dialog').exists()).toBe(false);
+    expect(wrapper.element.tagName).toBe('NAV');
+    wrapper.unmount();
+  });
+
   it('keeps focus and the active destination when expanding an icon-only Expressive rail', async () => {
     const wrapper = mount(MdNavigationRail, {
       attachTo: document.body,

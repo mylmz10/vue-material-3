@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -16,6 +16,7 @@ const headSha = 'b'.repeat(40);
 let fixture;
 beforeEach(() => {
   fixture = mkdtempSync(path.join(tmpdir(), 'release-recovery-'));
+  cpSync(new URL('../../../scripts/release', import.meta.url), path.join(fixture, 'scripts/release'), { recursive: true });
   writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({ name: 'vue-material-3', version: '1.2.3' }));
   writeFileSync(path.join(fixture, 'gh'), '#!/bin/sh\n[ "$TEST_RELEASE_EXISTS" = true ]\n', { mode: 0o755 });
   writeFileSync(
@@ -177,5 +178,66 @@ describe('literal reconcile tags', () => {
     const result = run(reconcile, { TAG_NAME: 'v1.2.3', TEST_TAG_EXISTS: 'false' });
     expect(result.status).not.toBe(0);
     expect(result.outputs.release_sha).toBeUndefined();
+  });
+});
+
+describe('release revert', () => {
+  const revert = (kind, env = {}) => {
+    // Records every command. The checkout also overwrites the running script, as another commit can.
+    writeFileSync(
+      path.join(fixture, 'git'),
+      `#!/bin/sh
+printf 'git %s\\n' "$*" >> commands
+case "$1 $2" in
+  "checkout master") printf 'echo replaced >> commands\\n%.0s' $(seq 200) > scripts/release/revert-release.sh ;;
+  "revert --no-edit") [ "$TEST_MERGE_COMMIT" != true ] ;;
+esac
+`,
+      { mode: 0o755 }
+    );
+    writeFileSync(
+      path.join(fixture, 'gh'),
+      `#!/bin/sh
+printf 'gh %s\\n' "$*" >> commands
+case "$1 $2" in
+  "pr create") [ "$TEST_PR_EXISTS" != true ] && echo https://example.test/pr/1 ;;
+  "pr list") echo https://example.test/pr/2 ;;
+esac
+`,
+      { mode: 0o755 }
+    );
+    const jobSteps = kind === 'rollback' ? steps : reconcileSteps;
+    const step = jobSteps.find((entry) => entry.run?.includes(`revert-release.sh ${kind}`));
+    const result = run(step, { RELEASE_SHA: tagSha, GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '42', ...env });
+    const log = path.join(fixture, 'commands');
+    return { ...result, commands: existsSync(log) ? readFileSync(log, 'utf8') : '' };
+  };
+
+  it.each([
+    ['rollback', 'chore(ci): rollback failed release v1.2.3'],
+    ['reconcile', 'chore(ci): reconcile release v1.2.3'],
+  ])('removes the release and opens one %s PR', (kind, title) => {
+    const { status, stderr, commands } = revert(kind);
+    expect(status, stderr).toBe(0);
+    expect(commands).not.toContain('replaced');
+    expect(commands).toContain('gh release delete v1.2.3 --yes');
+    expect(commands).toContain('git push origin :refs/tags/v1.2.3');
+    expect(commands).toContain(`git revert --no-edit ${tagSha}`);
+    expect(commands).toContain(`git push origin ci/${kind}-v1-2-3-42`);
+    expect(commands).toContain(`--title ${title}`);
+    expect(commands).toContain('gh pr merge https://example.test/pr/1 --auto --merge');
+  });
+
+  it('reverts a merge commit and reuses a PR that is already open', () => {
+    const { status, stderr, commands } = revert('rollback', { TEST_MERGE_COMMIT: 'true', TEST_PR_EXISTS: 'true' });
+    expect(status, stderr).toBe(0);
+    expect(commands).toContain(`git revert -m 1 --no-edit ${tagSha}`);
+    expect(commands).toContain('gh pr merge https://example.test/pr/2');
+  });
+
+  it('touches nothing without a release commit', () => {
+    const { status, commands } = revert('rollback', { RELEASE_SHA: '' });
+    expect(status).not.toBe(0);
+    expect(commands).toBe('');
   });
 });

@@ -1,29 +1,51 @@
 <template>
-  <button :aria-current="selected ? 'page' : undefined" type="button" class="md-navigation-tab" :class="{ 'md-navigation-tab--selected': selected }">
+  <ActionElement
+    :to="to"
+    :href="href"
+    :target="target"
+    :disabled="disabled"
+    :aria-current="selected ? 'page' : undefined"
+    class="md-navigation-tab"
+    :class="{ 'md-navigation-tab--selected': selected }"
+  >
     <MdRipple />
     <span class="md-navigation-tab__content">
       <span class="md-navigation-tab__active-indicator"></span>
-      <MdIcon class="md-navigation-tab__icon" v-if="activeIcon">{{ activeIcon }}</MdIcon>
+      <MdIcon v-if="shownIcon" class="md-navigation-tab__icon" aria-hidden="true">{{ shownIcon }}</MdIcon>
+      <MdBadge v-if="badge !== undefined && badge !== false" class="md-navigation-tab__badge" absolute :value="badge === true ? undefined : badge" aria-hidden="true" />
     </span>
     <span class="md-navigation-tab__label">{{ label }}</span>
-  </button>
+    <span v-if="badgeLabel" class="md-navigation-tab__badge-label">{{ badgeLabel }}</span>
+  </ActionElement>
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import ActionElement from '../../composables/ActionElement';
+import { linkProps } from '../../composables/link';
+import MdBadge from '../badge/MdBadge.vue';
 import MdIcon from '../icon/MdIcon.vue';
 import MdRipple from '../ripple/MdRipple.vue';
 
-defineProps({
-  label: [String, Number],
+const props = defineProps({
+  ...linkProps,
+  label: { type: [String, Number], default: undefined },
   selected: Boolean,
-  activeIcon: String,
+  icon: { type: String, default: undefined },
+  activeIcon: { type: String, default: undefined },
+  badge: { type: [Boolean, String, Number], default: undefined },
+  badgeLabel: { type: String, default: undefined },
+  disabled: Boolean,
 });
+
+const shownIcon = computed(() => (props.selected ? props.activeIcon || props.icon : props.icon || props.activeIcon));
 </script>
 
 <style lang="scss">
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 
 $theme: tokens.md-comp-navigation-bar-values();
 
@@ -44,6 +66,7 @@ $theme: tokens.md-comp-navigation-bar-values();
   padding: 8px 0px 12px;
   position: relative;
   text-align: center;
+  text-decoration: none;
   width: 100%;
   font: inherit;
 
@@ -57,6 +80,27 @@ $theme: tokens.md-comp-navigation-bar-values();
   --md-ripple-hover-state-layer-opacity: #{map.get($theme, hover-state-layer-opacity)};
   --md-ripple-focus-state-layer-opacity: #{map.get($theme, focus-state-layer-opacity)};
   --md-ripple-pressed-state-layer-opacity: #{map.get($theme, pressed-state-layer-opacity)};
+
+  &:focus-visible {
+    @include focus.ring(-3px);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.38;
+  }
+
+  &__badge {
+    z-index: 2;
+  }
+
+  &__badge-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 
   &__content {
     position: relative;

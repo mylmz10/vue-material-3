@@ -65,8 +65,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createCarouselLayout, createHeroLayout, getCarouselMask } from './carouselLayout';
 
 const props = defineProps({
-  layout: { type: String, default: 'multi-browse', validator: (value) => ['multi-browse', 'uncontained', 'hero', 'full-screen'].includes(value) },
-  items: { type: Array, default: () => [] },
+  layout: {
+    type: /** @type {import('vue').PropType<'multi-browse' | 'uncontained' | 'hero' | 'full-screen'>} */ (String),
+    default: 'multi-browse',
+    validator: (value) => ['multi-browse', 'uncontained', 'hero', 'full-screen'].includes(value),
+  },
+  items: { type: /** @type {import('vue').PropType<(import('../../types').CarouselItem | string)[]>} */ (Array), default: () => [] },
   modelValue: { type: Number, default: undefined },
   ariaLabel: { type: String, default: 'Carousel' },
   viewportLabel: String,
@@ -371,6 +375,7 @@ defineExpose({ select });
 @use 'sass:map';
 @use '../../styles/tokens';
 @use '../../styles/theme/md-sys-color' as theme;
+@use '../../styles/focus/focus-ring' as focus;
 $carousel: tokens.md-comp-carousel-item-values();
 .md-carousel {
   --md-carousel-item-width: 360px;
@@ -439,8 +444,7 @@ $carousel: tokens.md-comp-carousel-item-values();
     background: #{theme.value('surface')};
   }
   &__mask:focus-within {
-    outline: 2px solid #{theme.value('primary')};
-    outline-offset: -2px;
+    @include focus.ring(-3px);
   }
   &__content {
     inline-size: var(--md-carousel-large-width, 100%);
@@ -494,8 +498,7 @@ $carousel: tokens.md-comp-carousel-item-values();
     block-size: 48px;
   }
   &__viewport:focus-visible {
-    outline: 2px solid #{theme.value('primary')};
-    outline-offset: 2px;
+    @include focus.ring;
   }
   @media (prefers-reduced-motion: reduce) {
     &__image {

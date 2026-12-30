@@ -45,7 +45,7 @@
       "borderRadius": "0px"
     },
     ".md-chip": {
-      "width": 96,
+      "width": 92,
       "height": 48,
       "color": "rgb(29, 27, 32)",
       "background": "rgba(0, 0, 0, 0)",
@@ -127,7 +127,7 @@
       "borderRadius": "0px"
     },
     ".md-chip": {
-      "width": 96,
+      "width": 92,
       "height": 48,
       "color": "rgb(230, 224, 233)",
       "background": "rgba(0, 0, 0, 0)",
@@ -209,7 +209,7 @@
       "borderRadius": "0px"
     },
     ".md-chip": {
-      "width": 96,
+      "width": 92,
       "height": 48,
       "color": "rgb(29, 27, 32)",
       "background": "rgba(0, 0, 0, 0)",
@@ -291,7 +291,7 @@
       "borderRadius": "0px"
     },
     ".md-chip": {
-      "width": 122,
+      "width": 118,
       "height": 48,
       "color": "rgb(29, 27, 32)",
       "background": "rgba(0, 0, 0, 0)",

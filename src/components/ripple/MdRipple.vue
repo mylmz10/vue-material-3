@@ -7,6 +7,11 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 
+const props = defineProps({
+  // Return false to ignore a press, such as one on a control inside the host.
+  acceptsPress: { type: Function, default: undefined },
+});
+
 const mdRipple = ref(null);
 const mdRippleSurface = ref(null);
 const hovered = ref(false);
@@ -168,6 +173,7 @@ function handleRippleBlur() {
 function handleRippleActivate(positionEvent) {
   if (positionEvent.button !== undefined && positionEvent.button !== 0) return;
   if (host.matches(':disabled, [aria-disabled="true"]') || host.querySelector(':scope > input:disabled')) return;
+  if (props.acceptsPress && !props.acceptsPress(positionEvent)) return;
   host.ownerDocument.addEventListener('pointerup', handleRippleDeactivate, true);
   host.ownerDocument.addEventListener('pointercancel', handleRippleDeactivate, true);
   host.ownerDocument.defaultView?.addEventListener('blur', handleRippleDeactivate);

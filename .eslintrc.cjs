@@ -7,6 +7,7 @@ module.exports = {
     'vue/setup-compiler-macros': true,
   },
   globals: {
+    defineModel: 'readonly',
     defineOptions: 'readonly',
   },
   overrides: [

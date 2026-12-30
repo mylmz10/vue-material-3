@@ -55,11 +55,20 @@ import { MdCard } from 'vue-material-3';
 | `headerTitle / headerSubTitle`        | `undefined`  | Heading and secondary heading.                        |
 | `image / avatar`                      | `undefined`  | Image URLs.                                           |
 | `interactive`                         | `false`      | Make the card keyboard and pointer interactive.       |
+| `disabled`                            | `false`      | Block and fade the card and its footer actions.       |
 | `actionButtonText / cancelButtonText` | `undefined`  | Labels for built-in footer actions.                   |
 
 ### Events
 
-`action` and `cancel` report footer actions. `click` reports activation of an interactive card; nested controls keep their own behavior.
+`action` and `cancel` report footer actions. `click` reports activation of an interactive card; nested controls keep their own behavior. A disabled card reports nothing.
+
+### Disabled cards
+
+Use `disabled` while an action runs. An interactive card leaves the tab order and is announced as disabled, but it keeps focus if it already had it. Controls in the default slot are yours to disable.
+
+### Nested actions
+
+An interactive card is a button for assistive technology, so controls inside it can be hard to reach. When a card needs its own buttons or links, leave out `interactive` and put the main action on a button or link in the card.
 
 ### Slots
 
