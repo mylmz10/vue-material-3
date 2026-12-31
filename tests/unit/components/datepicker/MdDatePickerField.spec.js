@@ -148,10 +148,12 @@ describe('MdDatePickerField', () => {
     await wrapper.get('[data-iso="2026-03-14"]').trigger('click');
     await wrapper.get('[data-iso="2026-03-20"]').trigger('click');
 
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{
-      start: '2026-03-14',
-      end: '2026-03-20',
-    }]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+      {
+        start: '2026-03-14',
+        end: '2026-03-20',
+      },
+    ]);
   });
 
   it('opens the modal field variant and confirms the selected range when selectionMode is range', async () => {
@@ -172,10 +174,12 @@ describe('MdDatePickerField', () => {
     await wrapper.get('[data-iso="2026-03-23"]').trigger('click');
     await findButtonByText(wrapper, 'OK').trigger('click');
 
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{
-      start: '2026-03-18',
-      end: '2026-03-23',
-    }]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+      {
+        start: '2026-03-18',
+        end: '2026-03-23',
+      },
+    ]);
   });
 
   it('emits invalid-input for invalid manual range values when selectionMode is range', async () => {
@@ -240,19 +244,26 @@ describe('MdDatePickerField', () => {
   });
 
   it('does not walk a large range when there is no disabled-date predicate', () => {
-    expect(isRangeAllowed({
-      start: '0001-01-01',
-      end: '9999-12-31',
-    })).toBe(true);
+    expect(
+      isRangeAllowed({
+        start: '0001-01-01',
+        end: '9999-12-31',
+      })
+    ).toBe(true);
   });
 
   it('validates long ranges without an arbitrary duration limit', () => {
     const isDateDisabled = vi.fn(() => false);
 
-    expect(isRangeAllowed({
-      start: '2000-01-01',
-      end: '2020-01-01',
-    }, { isDateDisabled })).toBe(true);
+    expect(
+      isRangeAllowed(
+        {
+          start: '2000-01-01',
+          end: '2020-01-01',
+        },
+        { isDateDisabled }
+      )
+    ).toBe(true);
     expect(isDateDisabled.mock.calls.length).toBeGreaterThan(7300);
     expect(isRangeAllowed({ start: '2000-01-01', end: '2020-01-01' }, { isDateDisabled: (date) => date === '2015-06-01' })).toBe(false);
   });

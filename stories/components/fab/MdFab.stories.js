@@ -17,5 +17,5 @@ const Template = (args) => ({
 export const Fab = Template.bind({});
 Fab.args = {
   icon: 'local_taxi',
-  size: 'medium'
+  size: 'medium',
 };

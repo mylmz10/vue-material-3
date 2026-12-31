@@ -20,10 +20,7 @@ describe('segmented button components', () => {
   it('updates selected button in single-select set', async () => {
     const wrapper = mount(MdSegmentedButtonSet, {
       props: {
-        items: [
-          { label: 'Overview' },
-          { label: 'Specs' },
-        ],
+        items: [{ label: 'Overview' }, { label: 'Specs' }],
         modelValue: 0,
       },
     });
@@ -46,10 +43,7 @@ describe('segmented button components', () => {
     const wrapper = mount(MdSegmentedButtonSet, {
       props: {
         multiselect: true,
-        items: [
-          { label: 'Alpha' },
-          { label: 'Beta' },
-        ],
+        items: [{ label: 'Alpha' }, { label: 'Beta' }],
         modelValue: [],
       },
     });

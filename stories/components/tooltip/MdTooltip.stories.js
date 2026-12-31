@@ -1,20 +1,6 @@
 import MdTooltip from '../../../src/components/tooltip/MdTooltip.vue';
 
-const placementOptions = [
-  '',
-  'top',
-  'top-start',
-  'top-end',
-  'bottom',
-  'bottom-start',
-  'bottom-end',
-  'left',
-  'left-start',
-  'left-end',
-  'right',
-  'right-start',
-  'right-end',
-];
+const placementOptions = ['', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'];
 
 const renderTooltip = (args, triggerTemplate) => ({
   components: { MdTooltip },

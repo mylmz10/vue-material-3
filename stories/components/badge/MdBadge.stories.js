@@ -9,7 +9,7 @@ export default {
       control: {
         type: 'text',
       },
-    }
+    },
   },
 };
 
@@ -24,5 +24,5 @@ const Template = (args) => ({
 export const Badge = Template.bind({});
 Badge.args = {
   value: '10',
-  absolute: true
+  absolute: true,
 };

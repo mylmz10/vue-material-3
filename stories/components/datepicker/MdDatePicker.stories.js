@@ -42,9 +42,7 @@ const createFieldRender = (FieldComponent, args, fallbackValue = SINGLE_DEFAULT,
       delete rest.modelValue;
       return rest;
     });
-    const selectedValue = computed(() =>
-      typeof value.value === 'object' ? JSON.stringify(value.value) : (value.value || 'none')
-    );
+    const selectedValue = computed(() => (typeof value.value === 'object' ? JSON.stringify(value.value) : value.value || 'none'));
 
     watch(
       () => [args.selectionMode, args.modelValue],

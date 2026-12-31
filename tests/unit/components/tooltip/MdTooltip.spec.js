@@ -30,9 +30,12 @@ afterEach(() => {
 
 describe('MdTooltip', () => {
   it('describes the actual trigger and preserves consumer description changes', async () => {
-    const wrapper = mountTooltip({ id: 'tip-description', text: 'Helpful detail' }, {
-      default: '<span id="existing-description">Existing detail</span><button aria-describedby="existing-description">Trigger</button>',
-    });
+    const wrapper = mountTooltip(
+      { id: 'tip-description', text: 'Helpful detail' },
+      {
+        default: '<span id="existing-description">Existing detail</span><button aria-describedby="existing-description">Trigger</button>',
+      }
+    );
     const button = wrapper.get('button');
     expect(button.attributes('aria-describedby')).toBe('existing-description');
     button.element.focus();
@@ -50,9 +53,12 @@ describe('MdTooltip', () => {
 
   it('relinks replaced slot controls and cleans up on unmount', async () => {
     const key = ref('first');
-    const wrapper = mountTooltip({ modelValue: true, id: 'dynamic-tip', text: 'Detail' }, {
-      default: () => h('button', { key: key.value, 'aria-describedby': 'existing' }, key.value),
-    });
+    const wrapper = mountTooltip(
+      { modelValue: true, id: 'dynamic-tip', text: 'Detail' },
+      {
+        default: () => h('button', { key: key.value, 'aria-describedby': 'existing' }, key.value),
+      }
+    );
     await flushTooltipOpen();
     const first = wrapper.get('button').element;
     key.value = 'second';
@@ -65,9 +71,12 @@ describe('MdTooltip', () => {
   });
 
   it('preserves a tooltip ID token that was already supplied by the consumer', async () => {
-    const wrapper = mountTooltip({ id: 'consumer-tip', modelValue: true, text: 'Detail' }, {
-      default: '<button aria-describedby="help consumer-tip">Trigger</button>',
-    });
+    const wrapper = mountTooltip(
+      { id: 'consumer-tip', modelValue: true, text: 'Detail' },
+      {
+        default: '<button aria-describedby="help consumer-tip">Trigger</button>',
+      }
+    );
     await flushTooltipOpen();
     await wrapper.setProps({ modelValue: false });
     expect(wrapper.get('button').attributes('aria-describedby')).toBe('help consumer-tip');
