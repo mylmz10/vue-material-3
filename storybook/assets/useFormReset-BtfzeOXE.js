@@ -1,0 +1,1 @@
+import{J as a,a as u,v as f}from"./iframe-C6z_LBMo.js";function d(o,n){let e,t=!1;const s=r=>{o()?.form===r.target&&f(()=>{t&&!r.defaultPrevented&&n(r)})};a(()=>{t=!0,e=o()?.getRootNode(),e?.addEventListener("reset",s,!0)}),u(()=>{t=!1,e?.removeEventListener("reset",s,!0)})}export{d as u};

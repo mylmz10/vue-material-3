@@ -1,0 +1,3 @@
+import{_ as s}from"./MdList-CseIffEw.js";import{_ as t}from"./MdListItem-CzjZJouT.js";import"./iframe-C6z_LBMo.js";import"./preload-helper-PPVm8Dsz.js";import"./ActionElement-A8xyc4mH.js";import"./MdIcon-z96tpM9N.js";import"./MdRipple-DqjdX9aU.js";const c={title:"Components/List",component:t,args:{headline:"Account",supportingText:"Personal profile and security",icon:"person",trailingText:"Edit",selected:!1}},i=e=>({components:{MdList:s,MdListItem:t},setup(){return{args:e}},template:`<MdList>
+    <MdListItem v-bind="args" />
+  </MdList>`}),l=i.bind({}),L=["ListItem"];export{l as ListItem,L as __namedExportsOrder,c as default};

@@ -1,0 +1,3 @@
+import{_ as e}from"./MdMenuItem-B5gEDAo6.js";import"./iframe-C6z_LBMo.js";import"./preload-helper-PPVm8Dsz.js";import"./isRtl-oJTgKvcA.js";import"./MdIcon-z96tpM9N.js";import"./MdRipple-DqjdX9aU.js";const p={title:"Components/Menu",component:e,args:{label:"Menu Item",icon:"person",selected:!1,disabled:!1}},o=t=>({components:{MdMenuItem:e},setup(){return{args:t}},template:`<div style="max-width: 320px; border-radius: 12px; border: 1px solid #ddd; overflow: hidden;">
+    <MdMenuItem v-bind="args" />
+  </div>`}),a=o.bind({}),l=["MenuItem"];export{a as MenuItem,l as __namedExportsOrder,p as default};

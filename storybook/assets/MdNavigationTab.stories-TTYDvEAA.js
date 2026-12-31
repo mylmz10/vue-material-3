@@ -1,0 +1,3 @@
+import{_ as t}from"./MdNavigationTab-BtwHRKG0.js";import"./iframe-C6z_LBMo.js";import"./preload-helper-PPVm8Dsz.js";import"./ActionElement-A8xyc4mH.js";import"./MdBadge-BBBTlyo-.js";import"./MdIcon-z96tpM9N.js";import"./MdRipple-DqjdX9aU.js";const m={title:"Components/NavigationTab",component:t,args:{label:"Flights",activeIcon:"flight",selected:!1}},a=i=>({components:{MdNavigationTab:t},setup(){return{args:i}},template:`<div style="display: flex; max-width: 168px; background: #f3edf7; border-radius: 16px;">
+    <MdNavigationTab v-bind="args" />
+  </div>`}),c=a.bind({}),e=a.bind({});e.args={selected:!0};const b=["NavigationTab","SelectedNavigationTab"];export{c as NavigationTab,e as SelectedNavigationTab,b as __namedExportsOrder,m as default};

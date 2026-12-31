@@ -1,0 +1,1 @@
+import{M as o}from"./MdIcon-z96tpM9N.js";import"./iframe-C6z_LBMo.js";import"./preload-helper-PPVm8Dsz.js";const m={title:"Components/Icon",component:o,argTypes:{}},n=t=>({components:{MdIcon:o},setup(){return{args:t}},template:"<md-icon>star</md-icon>"}),e=n.bind({});e.args={};const p=["Icon"];export{e as Icon,p as __namedExportsOrder,m as default};
