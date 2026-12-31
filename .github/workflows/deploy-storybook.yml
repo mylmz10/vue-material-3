@@ -51,11 +51,14 @@ jobs:
       - name: Verify deployment matches npm latest
         id: deployment-version
         if: ${{ inputs.release_sha != '' || github.event_name != 'workflow_dispatch' }}
+        env:
+          # npm can take several minutes to list a version it has accepted: check every 15 seconds for 15 minutes.
+          NPM_CHECKS: '60'
         run: |
           set -euo pipefail
           PACKAGE_NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
-          for ATTEMPT in 1 2 3 4; do
+          for ATTEMPT in $(seq 1 "$NPM_CHECKS"); do
             RESPONSE=$(npm view "${PACKAGE_NAME}@latest" version --json --prefer-online --registry=https://registry.npmjs.org)
             LATEST=$(node -e 'const version = JSON.parse(process.argv[1]); if (typeof version !== "string" || !require("semver").valid(version)) process.exit(1); console.log(version)' "$RESPONSE")
             if [ "$LATEST" = "$VERSION" ]; then
@@ -67,11 +70,11 @@ jobs:
               echo "::notice::Skipping Pages deployment for ${VERSION}. npm latest is newer (${LATEST})."
               exit 0
             fi
-            if [ "$ORDER" = 0 ] || [ "$ATTEMPT" = 4 ]; then
+            if [ "$ORDER" = 0 ] || [ "$ATTEMPT" = "$NPM_CHECKS" ]; then
               break
             fi
             echo "Waiting for npm latest to reach ${VERSION} (currently ${LATEST})."
-            sleep 5
+            sleep 15
           done
           echo "::error::Expected npm latest to be ${VERSION}, found ${LATEST}. Retry the Pages deployment once npm reflects the release."
           exit 1
