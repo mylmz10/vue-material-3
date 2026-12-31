@@ -2,6 +2,62 @@
 
 ## Unreleased
 
+## [0.18.0](https://github.com/mylmz10/vue-material-3/compare/v0.17.0...v0.18.0) (2026-12-30)
+
+
+### Features
+
+* add FAB color roles and configurable navigation surfaces ([d0f9c0a](https://github.com/mylmz10/vue-material-3/commit/d0f9c0acfc5b1c4d69daa803178a9b83f135c18d))
+* add links, value selection, RTL, focus ring, high contrast and picker labels ([3b9ab80](https://github.com/mylmz10/vue-material-3/commit/3b9ab80cb9b50bef21de710e9d11739a30702026))
+* add Material 3 Expressive components and update tokens ([e02e34f](https://github.com/mylmz10/vue-material-3/commit/e02e34f8178a66e5de186531907d69f4b4b46f4d))
+* add required segmented selection and a search trailing icon prop ([8593327](https://github.com/mylmz10/vue-material-3/commit/8593327f8cd00b172194bd12422edf94a944d392))
+* add two-line search and scrollable tabs ([1f116de](https://github.com/mylmz10/vue-material-3/commit/1f116ded4e9f7b376738a481a8ab3e0d05b222b2))
+* **button-group:** add MdButtonGroup with standard and connected variants ([104e1a4](https://github.com/mylmz10/vue-material-3/commit/104e1a498ff9f99d68116c1631007e7c9113d695))
+* **button:** add sizes, shapes, leading icons and toggle ([6f0469b](https://github.com/mylmz10/vue-material-3/commit/6f0469b9e2d965b1b84c4d0047cd5b21123e78cc))
+* **card:** add a disabled state and press feedback ([da67ac5](https://github.com/mylmz10/vue-material-3/commit/da67ac5ef43736267fe39187efc580906bf49cde))
+* **density:** add opt-in --md-sys-density-scale for compact controls ([d4dd423](https://github.com/mylmz10/vue-material-3/commit/d4dd4232ddb37dc6b92998fc8165d5d55000c740))
+* **dialog:** add the full-screen dialog ([b5a8083](https://github.com/mylmz10/vue-material-3/commit/b5a808371c6ad6d516185eb91b63a53c38ce9ab0))
+* **fab-menu:** add MdFabMenu ([de61a70](https://github.com/mylmz10/vue-material-3/commit/de61a709acf43fe229150a9c75f20f14b7f803fd))
+* **fab:** add sizes to the extended FAB ([0b83105](https://github.com/mylmz10/vue-material-3/commit/0b8310560d8a52cc8e97e5de48f5c927d8d95148))
+* **icon-button:** add sizes, shapes and widths ([bbf5f8b](https://github.com/mylmz10/vue-material-3/commit/bbf5f8b5a42b257716398eb02e2ff02a7d132608))
+* **list:** add expandable items, swipe actions and reordering ([a5eb2b2](https://github.com/mylmz10/vue-material-3/commit/a5eb2b2c0c07bb3ffdd9aa048d8f4e7e24187627))
+* **list:** add the segmented list ([ba0df2e](https://github.com/mylmz10/vue-material-3/commit/ba0df2e2d0c65f256ab707d0ee2512b8d853ce37))
+* **loading-indicator:** add MdLoadingIndicator ([e47d3d4](https://github.com/mylmz10/vue-material-3/commit/e47d3d43f09dd6696afcc91885ec19bd7c429ff4))
+* **menu:** add a preferred side and pin the aligned edge ([cb0c1d7](https://github.com/mylmz10/vue-material-3/commit/cb0c1d7e4b7d2fa3d060f262b829e3be10764fe2))
+* **menu:** add the expressive menu, its vibrant colors and MdMenuGroup ([e221f7e](https://github.com/mylmz10/vue-material-3/commit/e221f7ef78a426bdb9fef06e73030d5d207ec6c4))
+* **menu:** align to either edge of the activator ([cb91ba6](https://github.com/mylmz10/vue-material-3/commit/cb91ba6417a0d91975947f2432523f91c8677cca))
+* **navigation-bar:** add the expressive bar with horizontal items ([75975ef](https://github.com/mylmz10/vue-material-3/commit/75975ef8e91a3c53e5a43a25d38d3531069db39a))
+* **navigation-rail:** open the expanded rail as a modal ([b347d42](https://github.com/mylmz10/vue-material-3/commit/b347d42276e258e5e7707ef3951184e52b0e4030))
+* **package:** ship ES modules per component and type declarations ([cbcb6de](https://github.com/mylmz10/vue-material-3/commit/cbcb6dea87780c17cbcf2f714e73d80c36718184))
+* **progress:** add wavy and thick indicators ([c3198e7](https://github.com/mylmz10/vue-material-3/commit/c3198e78328f7605e7f00bb017dd5fdba5140793))
+* **scroll-field:** add MdScrollField ([589268a](https://github.com/mylmz10/vue-material-3/commit/589268a0109820013d6426fc5215e16908dca9ee))
+* **search:** add MdSearchView with docked and full-screen layouts ([a1095d6](https://github.com/mylmz10/vue-material-3/commit/a1095d6b4eae86e7ee24a521bfc512ddea22eee5))
+* **slider:** add sizes with a bar-shaped handle ([3a437e7](https://github.com/mylmz10/vue-material-3/commit/3a437e70a74afc923f6ae224f1b4a2b98255282a))
+* **slider:** add vertical and centered sliders and an icon in the track ([ec8e8bb](https://github.com/mylmz10/vue-material-3/commit/ec8e8bb7efe00cf2058ef995dcd418e05944710a))
+* **split-button:** add MdSplitButton ([91a9a45](https://github.com/mylmz10/vue-material-3/commit/91a9a458c507eaee0bba205ec7744f88f8454673))
+* **tokens:** update Material tokens to version 34 ([c1e0e66](https://github.com/mylmz10/vue-material-3/commit/c1e0e6632223156b2e5982708d78cc56f992b6f8))
+* **toolbar:** add MdToolbar with floating and docked variants ([c33a4d8](https://github.com/mylmz10/vue-material-3/commit/c33a4d83ae0c9544a50943d43bc6c9c49c3d6703))
+* **top-app-bar:** add flexible and search variants, subtitles and centering ([1ea1b43](https://github.com/mylmz10/vue-material-3/commit/1ea1b43fd50c33649ae4e1cc569c578c94c17f89))
+
+
+### Bug Fixes
+
+* **button:** fade the outline of disabled outlined buttons ([1b93d3b](https://github.com/mylmz10/vue-material-3/commit/1b93d3b309a470c4f90490860eda090d3b3f5d44))
+* **chips:** show the selected state of filter chips ([0cfc234](https://github.com/mylmz10/vue-material-3/commit/0cfc2346758154c007defce355a01e32d4494f5a))
+* **components:** correct menu placement, field labels and icon defaults ([5407414](https://github.com/mylmz10/vue-material-3/commit/54074146ce5a92de16bc692179dd55fd7e0a9bee))
+* **fab-menu:** keep room for the close button of a small FAB ([38c21c4](https://github.com/mylmz10/vue-material-3/commit/38c21c428c74ad40021c962e10c987f341e3275f))
+* **fab:** color the icon of extended FABs like the label ([4fe7954](https://github.com/mylmz10/vue-material-3/commit/4fe79542c8e8d9dc714520f7716435a2597e6ea7))
+* **navigation:** match object values and ignore links that open a new tab ([a9627e8](https://github.com/mylmz10/vue-material-3/commit/a9627e8a7bfd474780d079a872e7e7573da759c3))
+* **scroll-field:** keep the position while scrolling and support negative numbers ([50e246a](https://github.com/mylmz10/vue-material-3/commit/50e246aa2f80dd03709764e9faff2d0eb158aedf))
+* **search:** show a view that is mounted open and submit its text once ([7dd7882](https://github.com/mylmz10/vue-material-3/commit/7dd7882e07030f94067750d00a56039abd4e19c3))
+* **select:** follow the density scale and keep dense filled labels clear of the text ([3d72dab](https://github.com/mylmz10/vue-material-3/commit/3d72dab853a9a3c684b88fa900c684457c0d8d91))
+* **sheet:** draw the focus ring around the drag handle ([adfefab](https://github.com/mylmz10/vue-material-3/commit/adfefab7cf0c973a36d40aaeca2ff22a706f4b3e))
+* **sheet:** keep headers and actions of dialogs opened from a modal sheet ([0ce5e0e](https://github.com/mylmz10/vue-material-3/commit/0ce5e0e338e89ef0f89862c77e11fb0e655b15b6))
+* **toolbar:** style buttons that sit inside a tooltip ([cebb2f2](https://github.com/mylmz10/vue-material-3/commit/cebb2f26ac2493acae3769128cca811391d6e263))
+* **top-app-bar:** color the search bar whatever the order of the styles ([d9da540](https://github.com/mylmz10/vue-material-3/commit/d9da5403f0770cfc483dbfc72c84195d928d9086))
+* **top-app-bar:** stop collapsing bars from jumping while scrolling ([3849139](https://github.com/mylmz10/vue-material-3/commit/384913999198bc8d9a65470d90cf376af52477b5))
+* **types:** export the button group and FAB menu item types ([a38349e](https://github.com/mylmz10/vue-material-3/commit/a38349ed1c6ad096d1db0d8ea5f430e7f81c183b))
+
 ## [0.17.0](https://github.com/mylmz10/vue-material-3/compare/v0.16.0...v0.17.0) (2026-11-17)
 
 
