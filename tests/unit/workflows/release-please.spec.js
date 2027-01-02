@@ -38,7 +38,7 @@ exit "$TEST_NPM_STATUS"
 `,
     { mode: 0o755 }
   );
-  writeFileSync(path.join(fixture, 'sleep'), '#!/bin/sh\n[ "$1" = 5 ]\n', { mode: 0o755 });
+  writeFileSync(path.join(fixture, 'sleep'), '#!/bin/sh\n[ "$1" = 15 ]\n', { mode: 0o755 });
   writeFileSync(
     path.join(fixture, 'git'),
     '#!/bin/sh\ncase "$*" in\n  "rev-parse HEAD") echo "$TEST_HEAD_SHA" ;;\n  "rev-parse --verify refs/tags/"*) test -n "$TEST_TAG_SHA" && echo "$TEST_TAG_SHA" ;;\n  *) exit 1 ;;\nesac\n',
@@ -128,6 +128,11 @@ describe('Pages deployment source', () => {
     expect(deploySteps.at(-1).if).toContain("github.event_name == 'workflow_dispatch' && inputs.release_sha == ''");
   });
 
+  it('gives npm 15 minutes to list the published version', () => {
+    expect(Number(check.env.NPM_CHECKS)).toBe(60);
+    expect(check.run).toContain('sleep 15');
+  });
+
   it.each([
     ['exact version', '"1.2.3"', '0', '1', 0, 'current=true\n', '1'],
     ['newer version', '"1.2.10"', '0', '1', 0, '', '1'],
@@ -146,6 +151,7 @@ describe('Pages deployment source', () => {
         ...process.env,
         PATH: `${fixture}${path.delimiter}${process.env.PATH}`,
         NODE_PATH: semverModules,
+        NPM_CHECKS: '4',
         GITHUB_OUTPUT: githubOutput,
         TEST_NPM_RESPONSE: response,
         TEST_NPM_STATUS: npmStatus,
